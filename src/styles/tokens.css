@@ -158,6 +158,8 @@
 
   /* ---------- Type ---------- */
   --fast-font-family: Inter, Arial, sans-serif;
+  /* Code and keys: the system's own monospace, so nothing is downloaded. Kbd and CodeSnippet use it. */
+  --fast-font-family-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 
   /* ---------- Layout ---------- */
   /* AppShell and SideNav: the header's height, the side navigation's width (collapsed to icons: the second), and

@@ -70,6 +70,7 @@
 /* The colours reference runtime variables, so `inline` keeps the `var()` in the utility. */
 @theme inline {
   --font-sans: var(--fast-font-family);
+  --font-mono: var(--fast-font-family-mono);
 
   /* Primary/Default, Hover, Active, Light (+ Pale and the AA text shades) */
   --color-primary: var(--fast-primary);

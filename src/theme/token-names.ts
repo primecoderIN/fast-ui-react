@@ -23,6 +23,7 @@ export const TOKEN_NAMES = [
   "fg-tertiary",
   "focus",
   "font-family",
+  "font-family-mono",
   "hero-from",
   "hero-to",
   "hero-via",

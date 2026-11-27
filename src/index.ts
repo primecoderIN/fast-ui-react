@@ -179,5 +179,41 @@ export {
 export { AppShell, type AppShellLabels, type AppShellProps } from "./patterns/AppShell/AppShell";
 export { Stepper, type StepperLabels, type StepperProps, type StepperStep } from "./patterns/Stepper/Stepper";
 
+// Dates, files and data display.
+export {
+  Calendar,
+  type CalendarLabels,
+  type CalendarProps,
+  type CalendarRangeProps,
+  type CalendarSingleProps,
+  type DateRangeValue,
+} from "./patterns/Calendar/Calendar";
+export {
+  DateRangePicker,
+  ENGLISH_RANGE_LABELS,
+  type DateRangePickerLabels,
+  type DateRangePickerProps,
+} from "./patterns/Calendar/DateRangePicker";
+export {
+  FileUpload,
+  type FileUploadLabels,
+  type FileUploadProps,
+  type FileUploadRejection,
+  type FileUploadRejectionReason,
+  type FileUploadStatus,
+} from "./patterns/FileUpload/FileUpload";
+export { formatFileSize, matchesAccept } from "./patterns/FileUpload/file-size";
+export { List, type ListItem, type ListProps } from "./patterns/List/List";
+export { TreeView, type TreeViewItem, type TreeViewProps } from "./patterns/TreeView/TreeView";
+export {
+  DescriptionList,
+  type DescriptionListItem,
+  type DescriptionListProps,
+} from "./patterns/DescriptionList/DescriptionList";
+export { Timeline, type TimelineEvent, type TimelineProps } from "./patterns/Timeline/Timeline";
+export { Carousel, type CarouselLabels, type CarouselProps } from "./patterns/Carousel/Carousel";
+export { Kbd, type KbdProps } from "./components/Kbd/Kbd";
+export { CodeSnippet, type CodeSnippetLabels, type CodeSnippetProps } from "./components/CodeSnippet/CodeSnippet";
+
 // ---- Hooks ----
 export { useAppToast } from "./hooks/useAppToast";

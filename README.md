@@ -187,6 +187,8 @@ hint or message. Each has a bound field in `/forms` that adds them.
 | `Slider` | `FormSliderField` | a number, or an array of numbers for a range |
 | `Rating` | `FormRatingField` | a number from 0 (none) to the number of stars |
 | `ColorPicker` | `FormColorField` | the colour as `"#rrggbb"`, or `""` |
+| `DateRangePicker` | `FormDateRangeField` | `{ start, end }`, `"yyyy-MM-dd"` each |
+| `FileUpload` | `FormFileUploadField` | an array of `File`s |
 | `ToggleButton`, `ToggleGroup` | none | pressed or not; an array of the pressed items' `value`s |
 
 Without react-hook-form, put a bare control in `FieldFrame` for its label, message and hint, and give the control
@@ -265,6 +267,29 @@ const labels: DateTimePickerLabels = { select: "בחר", today: "היום" /* ..
 
 `date-fns` is a dependency of the package. An app that imports a locale (`date-fns/locale/he`) lists `date-fns`
 in its own `package.json` too, so the import does not depend on how the package manager lays out `node_modules`.
+
+### Dates, files and data
+
+| For | Use |
+| --- | --- |
+| A month of days always on show, to pick a day or a range | `Calendar` (`mode="range"` for a range) |
+| A start and an end day in one field | `DateRangePicker` |
+| Choosing files, by button or by drop | `FileUpload` (`accept`, `maxSize`, `maxFiles`, progress and errors by file) |
+| Rows of text with an avatar and actions, optionally chosen | `List` |
+| A hierarchy that opens and closes, with the full keyboard | `TreeView` |
+| One record's details as term and value pairs | `DescriptionList` |
+| Events in order, joined by a line | `Timeline` |
+| Slides that scroll and snap | `Carousel` |
+| A keyboard key, code or a command | `Kbd`, `CodeSnippet` (a copy button) |
+
+`Calendar` and `DateRangePicker` hold days as text, `"2026-10-24"`, like `DateTimePicker`, with no time zone. A day's
+button is named with its weekday and its number, "Saturday 24 October 2026", so the name contains what the button
+shows.
+
+`FileUpload` never sends a file: the app does that, and reports how far it got through `statuses` (a `Map` from a
+`File` to `{ progress, error }`). What it refuses (a type not in `accept`, a file over `maxSize`, one past
+`maxFiles`) is reported through `onReject` with the reason, so the app words the message in its own language.
+`formatFileSize(bytes, locale)` writes a size for the user's locale and is exported for the app's own use.
 
 ### Layout and navigation
 
