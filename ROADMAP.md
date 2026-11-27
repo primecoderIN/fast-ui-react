@@ -1,6 +1,6 @@
 # fast-ui roadmap
 
-**Status:** phases 0 to 6 done; phases 7 to 9 planned (from a second comparison, below); phase 10 optional. Agreed on
+**Status:** phases 0 to 6 done; documentation overhauled (pending items in its section below); phases 7 to 9 planned (from a second comparison, below); phase 10 optional. Agreed on
 27 November 2026. One commit per phase, on `master`.
 
 **Scope:** fast-ui will get every component that other React libraries have and it lacks, from a comparison with 12 of
@@ -276,6 +276,36 @@ Each of these is a project of its own and would get its own plan before any code
 | `DataGrid` | A grid with cell editing, virtual scrolling, column resize and grouping | MUI X, PrimeReact (DataTable, TreeTable) |
 | Sortable lists and `Kanban` | Items dragged within and between lists, with the keyboard and announcements | React Spectrum (drag and drop primitives), HeroUI (paid) |
 | `VirtualList` | A list of thousands of rows that draws only the visible ones | MUI X, Ant Design, PrimeReact |
+
+## Documentation (overhaul done; items pending)
+
+A comparison with the docs of Mantine, shadcn/ui, Chakra UI, Base UI, React Spectrum, HeroUI, MUI and PrimeReact
+(Nov 2026) found that fast-ui had one 530-line README and a Storybook, and lacked the files a professional library
+has. Done in the documentation commit: a short README (badges, pitch, install, quick start, entries, what is in it,
+docs index); `docs/` with 19 guides (the README's sections split out, plus styling and customization, TypeScript, testing,
+accessibility, internationalization, browser support, architecture, FAQ and troubleshooting, releasing); a generated component reference
+(`docs/components.md`, from the doc comments); `llms.txt` and `llms-full.txt` (as Mantine, shadcn/ui, Chakra, Base
+UI, Spectrum, HeroUI and PrimeReact publish; ours ship inside the npm package, so no hosting is needed);
+`CONTRIBUTING.md`; `CHANGELOG.md`; the MIT `LICENSE` (package and MCP server); issue and pull request templates;
+package metadata (`license`, `repository`, `bugs`, `homepage`, `keywords`); tests that the generated files are current,
+every component is documented and every relative link and anchor resolves.
+
+| Pending | Needs | Notes |
+| --- | --- | --- |
+| `SECURITY.md` (how to report a vulnerability) | **A contact address or GitHub private vulnerability reporting.** The user will decide later | Do not create it, and do not put an email in the repository, until then |
+| `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) | **An enforcement contact.** The user will decide later | It names a contact; same rule |
+| Copyright holder in `LICENSE` | Currently "The @primecoder/fast-ui authors" | Replace with the legal owner (a company or a person) if there should be one; copy to `mcp/LICENSE` |
+| A CI workflow (`.github/workflows/ci.yml`): typecheck, `npm test`, `npm run docs -- --check` on pull requests | A decision to use GitHub Actions | Needs Node 24 and `npx playwright install --with-deps chromium`; not added, since it cannot be tried locally |
+| Hosted Storybook (`npm run build-storybook` to GitHub Pages or Chromatic) | A host | Lets `llms.txt` use absolute URLs and the docs link to live examples |
+| Publish to npm (the package is unpublished; version 0.1.0) | A registry and an owner (see `docs/releasing.md`) | Then add the npm version badge and, with GitHub Actions, npm provenance |
+| A hosted documentation site: live demos, search and versioned docs | A host and an owner | **The largest gap with every compared library** (Mantine, MUI, Chakra, shadcn/ui, Base UI, Spectrum, HeroUI all have one). Storybook already has the demos, props tables and Show code; `build-storybook` can be hosted first |
+| A keyboard and ARIA table on each component's page (Base UI, Spectrum, Mantine have one) | Writing it per component | The `Keyboard` stories test the keys today; a generated table from them is possible |
+| Recipes: a login form, a settings page, a dashboard, built from the components (shadcn/ui blocks, Mantine examples) | Decision, and tested stories | Each recipe should be a tested story, so it cannot rot |
+| Guides for Remix, React Router, TanStack Start and Astro (Mantine and shadcn/ui have them) | Trying each in a real app | `docs/getting-started.md` says they are untested; only Vite and Next.js are described |
+| A Figma kit (shadcn/ui, MUI, Ant, Chakra, Spectrum have one) | Design work | |
+| Per-component Markdown pages (Mantine's `llms/<name>.md`) | Only if an assistant needs finer retrieval than `llms-full.txt` | The MCP server already answers per component |
+| Migration guides | A first breaking release | Start at 1.0.0 |
+| Starter apps (Next.js, Vite) and `GitHub Discussions` | Decision | Mantine, shadcn/ui and Chakra have them |
 
 ## New design tokens
 

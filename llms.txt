@@ -1,0 +1,49 @@
+# @primecoder/fast-ui
+
+> A React 19 design system on Base UI and Tailwind CSS 4: tokens (colour, type, radius, shadows, dark theme, right to left, tenant branding), 128 components and patterns, and form fields for react-hook-form. ESM only, version 0.1.0.
+
+Things to know before writing code with it:
+
+- Import from `@primecoder/fast-ui`. Form fields bound to react-hook-form come from `@primecoder/fast-ui/forms`, charts from `@primecoder/fast-ui/charts`, the rich text editor from `@primecoder/fast-ui/editor` and `@primecoder/fast-ui/editor-forms`. Plain form fields (`TextField`, `SelectField` ...) are in the main entry and need no form library.
+- Import `@primecoder/fast-ui/styles.css` once at the app's entry and wrap the app in `DesignSystemProvider`. The app needs no Tailwind and no font of its own.
+- Components hold no text of their own: every string a user reads (labels, hints, error messages, button names) is a prop, so pass the app's translated text. Give an icon-only control an `aria-label`.
+- Props follow `value` / `onValueChange`, `checked` / `onCheckedChange`, `open` / `onOpenChange`. Use `aria-label`, never `ariaLabel`.
+- Style with tokens, not colour values: `bg-primary`, `text-fg-secondary`, `border-line`. Tailwind's own palette (`bg-red-500`) and type scale are switched off.
+- Components are Client Components (they start with "use client"), so Server Components can import them. The pure helpers (`createTheme`, `cn`) are safe in Server Components.
+- Do not invent props or exports: check `components.md` (or the MCP server's `get_export`) for the real ones.
+
+These files are plain Markdown and ship in the npm package (`node_modules/@primecoder/fast-ui/llms.txt`, with the guides under `docs/`). `llms-full.txt` is the same content in one file.
+
+## Guides
+
+- [Getting started](docs/getting-started.md): Install, import the stylesheet and font, wrap the app in the provider; which entries need which packages.
+- [Next.js](docs/nextjs.md): App Router and Pages Router, Server Components and the `use client` boundary.
+- [Theme, branding and tokens](docs/theming.md): Brand colours, fonts, dark mode, white-label tenants, a CSP nonce, and apps that run their own Tailwind 4.
+- [Prop conventions](docs/conventions.md): The prop names every component follows: value, checked, open, labels, no built-in text.
+- [Styling and customization](docs/customization.md): Styling a component: the theme, a token, a class, variants, state, composing.
+- [TypeScript](docs/typescript.md): Props types, generic form fields, token types and module settings.
+- [Forms](docs/forms.md): Plain fields for any form library, and the react-hook-form fields in the `/forms` entry.
+- [Dates, files and data](docs/dates-files-data.md): Calendar, date range, date and time picker, file upload, tree, carousel and data display.
+- [Charts](docs/charts.md): The `/charts` entry: line, area, bar, donut, gauge and sparkline charts.
+- [Advanced components](docs/advanced-components.md): Command palette, resizable panels, transfer list, cascader, mentions, tour, QR code and the rich text editor.
+- [Layout and navigation](docs/layout-and-navigation.md): Stack, grid, app shell, side navigation, menus, breadcrumbs, accordion, stepper.
+- [Internationalization](docs/internationalization.md): Translating text, right to left, locales for numbers and dates, fonts.
+- [Testing with Playwright](docs/testing.md): Finding every component in Playwright tests by role and name, with examples.
+- [Accessibility](docs/accessibility.md): What the components do, how it is tested, and what it does not promise.
+- [Browser support](docs/browser-support.md): Supported browsers and what is tested.
+- [Architecture](docs/architecture.md): The repository, the layers, the entries, what the build produces and the generated files.
+- [Troubleshooting and FAQ](docs/faq.md): Troubleshooting: no styles, Tailwind classes that do nothing, Next.js errors, missing optional packages.
+- [AI coding assistants](docs/ai-assistants.md): The MCP server and these llms.txt files.
+- [Releasing](docs/releasing.md): Versioning rules and the publish steps (for maintainers).
+
+## Reference
+
+- [Components](docs/components.md): every component with its import and a table of its props.
+- [Everything in one file](llms-full.txt): the guides and the component reference, for loading as a whole.
+
+## Optional
+
+- [MCP server](mcp/README.md): lets an assistant look up components, props, tokens and tested examples on demand.
+- [Changelog](CHANGELOG.md): what changed in each version.
+- [Roadmap](ROADMAP.md): what is planned next.
+- [Contributing](CONTRIBUTING.md): developing the package itself.

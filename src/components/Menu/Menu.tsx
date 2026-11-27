@@ -65,6 +65,7 @@ interface MenuItemProps {
   tone?: "default" | "danger";
 }
 
+/** One command of a `Menu`: a label with an optional icon. `tone="danger"` marks one that deletes or removes. */
 export const MenuItem = ({ children, icon, onClick, disabled, tone = "default" }: MenuItemProps) => (
   <BaseMenu.Item
     className={cn(MENU_ITEM, tone === "danger" && MENU_ITEM_DANGER)}

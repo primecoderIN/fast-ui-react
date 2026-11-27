@@ -255,26 +255,6 @@ for (const match of themeCss.matchAll(/--(color|radius|shadow|text|font)-([a-z0-
 
 // ---------------------------------------------------------------- guides
 
-const slug = (text) => text.toLowerCase().replace(/[`'"]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-
-/** A Markdown document split at its `##` and `###` headings; each section runs to the next heading. */
-const sectionsOf = (markdown) => {
-  const sections = [];
-  let current = null;
-  let inFence = false;
-  for (const line of markdown.split("\n")) {
-    if (line.startsWith("```")) inFence = !inFence;
-    const heading = !inFence && line.match(/^(#{2,3}) (.+)$/);
-    if (heading) {
-      current = { level: heading[1].length, title: heading[2].trim(), body: [] };
-      sections.push(current);
-    } else if (current) {
-      current.body.push(line);
-    }
-  }
-  return sections.map((s) => ({ ...s, body: s.body.join("\n").trim() }));
-};
-
 /** An MDX page as Markdown: without its imports and Storybook blocks. */
 const mdxToMarkdown = (mdx) =>
   mdx
@@ -283,20 +263,43 @@ const mdxToMarkdown = (mdx) =>
     .join("\n")
     .trim();
 
-const readme = read("README.md");
-const readmeSections = sectionsOf(readme);
-const intro = readme.split(/\n## /)[0].replace(/^# .+\n/, "").trim();
-const useIt = readmeSections.find((s) => s.level === 2 && /use it in an app/i.test(s.title));
+/** The Markdown guides, in reading order: `docs/<topic>.md`, whose first line is the title. */
+const DOC_TOPICS = [
+  "getting-started",
+  "nextjs",
+  "theming",
+  "conventions",
+  "customization",
+  "typescript",
+  "forms",
+  "dates-files-data",
+  "charts",
+  "advanced-components",
+  "layout-and-navigation",
+  "internationalization",
+  "accessibility",
+  "browser-support",
+  "architecture",
+  "faq",
+  "ai-assistants",
+  "releasing",
+];
+const docGuides = DOC_TOPICS.map((topic) => {
+  const markdown = read(`docs/${topic}.md`).replace(/\r\n/g, "\n");
+  const heading = markdown.match(/^# (.+)\n/);
+  if (!heading) throw new Error(`docs/${topic}.md must start with a "# Title" line`);
+  // A link to another page of docs/ means nothing to an assistant: point it at the guide instead.
+  const content = markdown
+    .slice(heading[0].length)
+    .trim()
+    .replace(/\[([^\]]+)\]\(components\.md(?:#[a-z0-9-]+)?\)/g, "$1 (the `list_exports` and `get_export` tools)")
+    .replace(/\[([^\]]+)\]\(([a-z-]+)\.md(?:#[a-z0-9-]+)?\)/g, "$1 (guide `$2`)")
+    .replace(/\[([^\]]+)\]\(\.\.\/[^)]+\)/g, "$1");
+  return { topic, title: heading[1].trim(), content };
+});
 
 const guides = [
-  {
-    topic: "getting-started",
-    title: "Getting started: install, stylesheet, font, provider",
-    content: `${intro}\n\n${useIt ? useIt.body : ""}`.trim(),
-  },
-  ...readmeSections
-    .filter((s) => s.body !== "" && !(s.level === 2 && /use it in an app/i.test(s.title)))
-    .map((s) => ({ topic: slug(s.title), title: s.title, content: s.body })),
+  ...docGuides,
   { topic: "design-principles", title: "Design principles and conventions", content: mdxToMarkdown(read("stories/introduction.mdx")) },
   { topic: "testing-apps", title: "Testing an app that uses the library", content: mdxToMarkdown(read("stories/testing.mdx")) },
 ];

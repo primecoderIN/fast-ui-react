@@ -1,0 +1,44 @@
+# AI coding assistants
+
+Two things help an assistant (Claude Code, Cursor, Copilot, Windsurf and others) use the package correctly: the
+`llms.txt` files, which need no setup, and an MCP server, which answers questions on demand. Both are generated from
+the source, so they match the version installed.
+
+## llms.txt and llms-full.txt
+
+The package ships two plain Markdown files, following the [llms.txt](https://llmstxt.org) convention:
+
+- **`llms.txt`** is a short index: the rules to know before writing code (what to import, no built-in text, tokens
+  instead of colour values) and a link with one line to each guide.
+- **`llms-full.txt`** is the guides, the design tokens and the reference of every component with its props, in one
+  file, for loading whole into a context window.
+
+They are in the installed package, so a project can point its assistant at them without a network:
+
+```
+node_modules/@primecoder/fast-ui/llms.txt
+node_modules/@primecoder/fast-ui/llms-full.txt
+```
+
+For example, in a `CLAUDE.md` or `AGENTS.md`: "UI components come from `@primecoder/fast-ui`; read
+`node_modules/@primecoder/fast-ui/llms.txt` before using them." Or give the files to a tool that takes documentation
+as a file or a URL. In this repository, `npm run docs` regenerates them.
+
+## The MCP server
+
+`@primecoder/fast-ui-mcp` gives Claude Code, Cursor, VS Code and other assistants the library's exact API: every
+component's props with types and defaults, the tokens, these guides and tested examples. Add it once:
+
+```bash
+claude mcp add fast-ui -- npx -y @primecoder/fast-ui-mcp
+```
+
+Other clients, and what it offers: [mcp/README.md](../mcp/README.md).
+
+## Which one
+
+| | llms.txt | MCP server |
+| --- | --- | --- |
+| Setup | none: a file in `node_modules` | one command, and `npx` at run time |
+| Cost | the file's tokens whenever it is loaded (`llms-full.txt` is large) | only the answer to each question |
+| Best for | a rule in the project's instructions; tools without MCP | looking up one component's props or an example while coding |

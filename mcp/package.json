@@ -2,6 +2,26 @@
   "name": "@primecoder/fast-ui-mcp",
   "version": "0.1.0",
   "description": "MCP server for @primecoder/fast-ui: every component, prop, token, setup and theming guide, and tested examples, for coding assistants.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/primecoderIN/fast-ui-react.git",
+    "directory": "mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/primecoderIN/fast-ui-react/issues"
+  },
+  "homepage": "https://github.com/primecoderIN/fast-ui-react/tree/master/mcp#readme",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai",
+    "llm",
+    "design-system",
+    "react",
+    "claude",
+    "cursor"
+  ],
   "type": "module",
   "bin": {
     "fast-ui-mcp": "./dist/server.js"

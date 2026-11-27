@@ -24,6 +24,11 @@ interface EmptyStateProps {
   className?: string;
 }
 
+/**
+ * What a view shows when it has nothing to show: a title, an optional line, an icon and a call to action. It is a
+ * live region, polite by default and assertive with `announce` for a failure. `variant="inline"` is the compact form
+ * for a table's empty row.
+ */
 export const EmptyState = ({
   title,
   description,
