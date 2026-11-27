@@ -28,3 +28,11 @@ export {
   type PhoneCountry,
   type PhoneFieldLabels,
 } from "./patterns/PhoneField/FormPhoneField";
+export { FormComboboxField, type FormComboboxFieldProps } from "./patterns/Combobox/FormComboboxField";
+export { FormAutocompleteField, type FormAutocompleteFieldProps } from "./patterns/Combobox/FormAutocompleteField";
+export { FormMultiSelectField, type FormMultiSelectFieldProps } from "./patterns/Combobox/FormMultiSelectField";
+export { FormTagsInputField, type FormTagsInputFieldProps } from "./patterns/TagsInput/FormTagsInputField";
+export { FormSliderField, type FormSliderFieldProps } from "./patterns/FormField/FormSliderField";
+export { FormNumberField, type FormNumberFieldProps } from "./patterns/NumberField/FormNumberField";
+export { FormRatingField, type FormRatingFieldProps } from "./patterns/FormField/FormRatingField";
+export { FormColorField, type FormColorFieldProps } from "./patterns/ColorPicker/FormColorField";

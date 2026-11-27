@@ -145,8 +145,9 @@ Every component follows the same few rules, so one you have not used yet works l
 
 | What | Props | Examples |
 | --- | --- | --- |
-| A value the user picks | `value` + `onValueChange` | `Tabs`, `SegmentedControl`, `TextField`, `SelectField`, `RadioGroupField`, `PhoneField`, `DateTimePicker`, `SearchInput`, `TreeSelect`, `MenuRadioGroup`, `OtpInput` |
+| A value the user picks | `value` + `onValueChange` | `Tabs`, `SegmentedControl`, `TextField`, `SelectField`, `RadioGroupField`, `PhoneField`, `Combobox`, `MultiSelect`, `Slider`, `NumberField`, `Rating`, `ColorPicker`, `DateTimePicker`, `SearchInput`, `TreeSelect`, `MenuRadioGroup`, `OtpInput` |
 | On or off | `checked` + `onCheckedChange` | `CheckboxBox`, `CheckboxField`, `SwitchField`, `FormCheckboxField`, `FormSwitchField` |
+| Pressed or not | `pressed` + `onPressedChange` (a group: `value` + `onValueChange`, an array) | `ToggleButton`, `ToggleGroup` |
 | A popup's state | `open` + `onOpenChange` | `Dialog`, `Drawer` |
 | The accessible name, where there is no visible label | `aria-label` | `Tabs`, `SegmentedControl`, `DataTable`, `Popover`, `StatGroup` |
 | Text the user reads | a prop (`label`, `labels`, `title`), never built in | every component |
@@ -172,6 +173,36 @@ react-hook-form never loads it.
 | `PhoneField` | `FormPhoneField` |
 | `DateTimePicker` | `FormDateTimeField` |
 | `TreeSelect` | `FormTreeSelectField` |
+
+These ten inputs are **bare controls**, like `DateTimePicker` and `TreeSelect`: the box alone, without a label,
+hint or message. Each has a bound field in `/forms` that adds them.
+
+| Bare control (main entry) | Bound to react-hook-form (`/forms`) | The value |
+| --- | --- | --- |
+| `Combobox` | `FormComboboxField` | the chosen option's `value`, or `""` |
+| `Autocomplete` | `FormAutocompleteField` | the text |
+| `MultiSelect` | `FormMultiSelectField` | an array of the chosen options' `value`s |
+| `TagsInput` | `FormTagsInputField` | an array of the tags |
+| `NumberField` | `FormNumberField` | a number, or `null` while empty |
+| `Slider` | `FormSliderField` | a number, or an array of numbers for a range |
+| `Rating` | `FormRatingField` | a number from 0 (none) to the number of stars |
+| `ColorPicker` | `FormColorField` | the colour as `"#rrggbb"`, or `""` |
+| `ToggleButton`, `ToggleGroup` | none | pressed or not; an array of the pressed items' `value`s |
+
+Without react-hook-form, put a bare control in `FieldFrame` for its label, message and hint, and give the control
+the label's id so it is named by it:
+
+```tsx
+import { useId, useState } from "react";
+import { Combobox, FieldFrame } from "@primecoder/fast-ui";
+
+const labelId = useId();
+const [team, setTeam] = useState("");
+
+<FieldFrame label="Team" labelId={labelId} invalid={false}>
+  <Combobox aria-labelledby={labelId} options={teams} value={team} onValueChange={setTeam} noMatchesLabel="No team matches" />
+</FieldFrame>;
+```
 
 With state of your own, or any other form library:
 

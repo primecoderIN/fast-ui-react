@@ -86,3 +86,18 @@ export const fieldControl = cva(
 /** The `<input>` inside a control box: no chrome of its own, it fills the box. */
 export const fieldInput =
   "m-0 min-w-0 flex-1 self-stretch appearance-none border-0 bg-transparent p-0 text-ellipsis outline-none placeholder:text-fg-tertiary disabled:cursor-not-allowed";
+
+/**
+ * A removable value inside a field's box: a chosen option of a multi-select, a tag of a tags input. A grey pill
+ * with the text and, at the end, the button that removes it. A chip that has the keyboard focus (or is
+ * highlighted by the arrow keys) turns teal.
+ */
+export const fieldChip =
+  "box-border inline-flex max-w-full min-w-0 items-center gap-0.5 rounded-pill bg-subtle py-0.5 ps-2.5 pe-0.75 text-caption text-fg-body outline-none data-highlighted:bg-primary-light data-highlighted:text-primary-text focus-visible:ring-2 focus-visible:ring-focus data-disabled:text-fg-disabled";
+
+/** The button at the end of a chip that removes it. */
+export const fieldChipRemove =
+  "inline-flex size-4.5 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-fg-secondary outline-none hover:bg-pressed hover:text-fg focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed [&_svg]:size-3";
+
+/** The box of a field that holds chips and an input: it wraps onto more lines instead of scrolling. */
+export const fieldChipsBox = "h-auto flex-wrap gap-1.5 py-1.5 cursor-text";

@@ -111,6 +111,24 @@ export {
   type PhoneFieldLabels,
 } from "./patterns/PhoneField/PhoneField";
 
+// Choice and number inputs. Each is a bare control: give it `aria-label`, or put it in a FieldFrame for a label,
+// a message and a hint. The `Form*Field` of each, bound to react-hook-form, is in the forms entry.
+export { Combobox, type ComboboxOption, type ComboboxProps } from "./patterns/Combobox/Combobox";
+export { Autocomplete, type AutocompleteProps } from "./patterns/Combobox/Autocomplete";
+export {
+  MultiSelect,
+  type MultiSelectLabels,
+  type MultiSelectProps,
+} from "./patterns/Combobox/MultiSelect";
+export { TagsInput, type TagsInputLabels, type TagsInputProps } from "./patterns/TagsInput/TagsInput";
+export { Slider, type SliderProps } from "./components/Slider/Slider";
+export { NumberField, type NumberFieldLabels, type NumberFieldProps } from "./patterns/NumberField/NumberField";
+export { Rating, type RatingProps } from "./components/Rating/Rating";
+export { ToggleButton, type ToggleButtonProps } from "./components/ToggleButton/ToggleButton";
+export { ToggleGroup, type ToggleGroupItem, type ToggleGroupProps } from "./components/ToggleGroup/ToggleGroup";
+export { ColorPicker, type ColorPickerLabels, type ColorPickerProps } from "./patterns/ColorPicker/ColorPicker";
+export { hexToHsv, hsvToHex, parseHex, type Hsv } from "./patterns/ColorPicker/color-value";
+
 // What any field is built from.
 export type { FieldOrientation, FieldSize } from "./patterns/FormField/field-types";
 // The pieces a field with its own control is built from (a picker that opens a panel): the shell with
