@@ -15,7 +15,7 @@ interface Catalog {
 const catalog = JSON.parse(read("mcp/catalog.json")) as Catalog;
 
 const DOCS = readdirSync(path.join(ROOT, "docs")).filter((name) => name.endsWith(".md"));
-const MARKDOWN = ["README.md", "CONTRIBUTING.md", "CHANGELOG.md", "mcp/README.md", ...DOCS.map((name) => `docs/${name}`)];
+const MARKDOWN = ["README.md", "CONTRIBUTING.md", "CHANGELOG.md", "llms.txt", "mcp/README.md", ...DOCS.map((name) => `docs/${name}`)];
 
 /** The text outside code fences, which is where links live. */
 const withoutFences = (markdown: string): string => markdown.replace(/^```[\s\S]*?^```/gm, "");
@@ -132,6 +132,9 @@ describe("package metadata", () => {
 
   it("has the metadata npm shows", () => {
     for (const field of ["repository", "bugs", "homepage", "keywords"]) expect(pkg[field], field).toBeTruthy();
+    expect((pkg["publishConfig"] as { access?: string } | undefined)?.access).toBe("public");
+    const mcpPkg = JSON.parse(read("mcp/package.json")) as { publishConfig?: { access?: string } };
+    expect(mcpPkg.publishConfig?.access).toBe("public");
   });
 
   it("ships the documentation", () => {

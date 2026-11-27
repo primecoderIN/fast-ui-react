@@ -28,6 +28,13 @@ const config: StorybookConfig = {
     // node_modules (the native attributes a component passes through) are left out.
     reactDocgen: "react-docgen-typescript",
   },
+  viteFinal(viteConfig, { configType }) {
+    if (configType === "PRODUCTION") {
+      // Relative asset paths so the static Storybook works under a GitHub Pages subpath (/<repo>/) or at root.
+      viteConfig.base = process.env["STORYBOOK_BASE"] ?? "./";
+    }
+    return viteConfig;
+  },
 };
 
 export default config;

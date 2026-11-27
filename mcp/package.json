@@ -12,6 +12,9 @@
     "url": "https://github.com/primecoderIN/fast-ui-react/issues"
   },
   "homepage": "https://github.com/primecoderIN/fast-ui-react/tree/master/mcp#readme",
+  "publishConfig": {
+    "access": "public"
+  },
   "keywords": [
     "mcp",
     "model-context-protocol",

@@ -12,15 +12,15 @@ interface TooltipGroupTriggerProps {
 }
 
 /**
- * Many triggers, one tooltip: for a table of readings where every figure explains
+ * Many triggers, one tooltip: for a table of metrics where every figure explains
  * itself on hover and a tooltip each would mean hundreds of them. Render the
  * group's `Host` once, anywhere under the triggers' page, and wrap each figure in
  * a `Trigger`. Like Tooltip it is supplementary, shown on hover and keyboard focus
  * only, so the figure needs its own accessible name.
  *
- *   const readings = createTooltipGroup();   // once, at module level
- *   <readings.Host />
- *   <readings.Trigger content="Power import"><span>0.0</span></readings.Trigger>
+ *   const metrics = createTooltipGroup();   // once, at module level
+ *   <metrics.Host />
+ *   <metrics.Trigger content="Monthly total"><span>0.0</span></metrics.Trigger>
  */
 export const createTooltipGroup = () => {
   const handle = BaseTooltip.createHandle<ReactNode>();

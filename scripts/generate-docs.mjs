@@ -15,9 +15,11 @@ const read = (file) => readFileSync(path.join(ROOT, file), "utf8").replace(/\r\n
 const catalog = JSON.parse(read("mcp/catalog.json"));
 const PACKAGE = catalog.package;
 // Files that do not ship in the package are linked on GitHub, so the links work from node_modules too.
-const REPOSITORY = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")).repository.url
-  .replace(/^git+/, "")
-  .replace(/.git$/, "");
+const PKG = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8"));
+const REPOSITORY = PKG.repository.url
+  .replace(/^git\+/, "")
+  .replace(/\.git$/, "");
+const HOMEPAGE = PKG.homepage;
 const onGitHub = (file) => `${REPOSITORY}/blob/master/${file}`;
 
 /** The guides in docs/, in reading order, each with what `llms.txt` says about it. */
@@ -197,6 +199,7 @@ ${GUIDES.map(([topic, description]) => `- [${guideTitle.get(topic)}](docs/${topi
 
 ## Reference
 
+- [Interactive Storybook](${HOMEPAGE}): every component running live with props, dark mode and right to left.
 - [Components](docs/components.md): every component with its import and a table of its props.
 - [Everything in one file](llms-full.txt): the guides and the component reference, for loading as a whole.
 

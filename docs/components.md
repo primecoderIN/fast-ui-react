@@ -2902,7 +2902,7 @@ Tested examples: `stories/patterns/form-fields/form-rich-text-field.stories.tsx`
 | `BRANDING_STYLE_ID` | constant | `main` | The id of the <style> element that holds a tenant's branding (`applyTenantBranding`, the provider's `branding`). |
 | `cn` | function | `main` | Joins class names and resolves Tailwind conflicts, the later one winning: `cn("px-4 py-2", isCompact && "px-2", className)`. |
 | `createTheme` | function | `main` | Makes a theme: the primary colour (`branding`) and any of the design tokens, for both themes or for one. |
-| `createTooltipGroup` | function | `main` | Many triggers, one tooltip: for a table of readings where every figure explains itself on hover and a tooltip each would mean hundreds of them. |
+| `createTooltipGroup` | function | `main` | Many triggers, one tooltip: for a table of metrics where every figure explains itself on hover and a tooltip each would mean hundreds of them. |
 | `ENGLISH_RANGE_LABELS` | constant | `main` | The texts used when a picker is given none. |
 | `FAST_ICONS` | constant | `main` | The shared icons of the design foundation, grouped by common navigation, actions and status roles. |
 | `fieldControl` | function | `main` | The box around a text input, a text area or a select trigger. |

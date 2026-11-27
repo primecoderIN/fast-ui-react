@@ -47,5 +47,10 @@ jobs:
       - name: Server render and hydration of every story
         run: npm run test:ssr
 
+      - name: Build Storybook
+        run: npm run build-storybook
+
       - name: What npm would publish
-        run: npm pack --dry-run --ignore-scripts
+        run: |
+          npm pack --dry-run --ignore-scripts
+          npm pack --dry-run -w mcp --ignore-scripts

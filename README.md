@@ -82,7 +82,8 @@ More in [Getting started](docs/getting-started.md): the font, the entries, Next.
 | Rich content | `RichTextEditor`, `CodeSnippet`, `Kbd` |
 
 The complete list, with the import and the props of each, is the [component reference](docs/components.md). The
-[Storybook](#develop) shows each one running, with its variants, states and keyboard behaviour.
+[live Storybook](https://primecoderin.github.io/fast-ui-react/) (or locally via [Develop](#develop)) shows each one
+running, with its variants, states and keyboard behaviour.
 
 ## Who is it for
 
@@ -107,9 +108,8 @@ today (planned, not built: see the [roadmap](ROADMAP.md)).
 | **Mantine** | The closest in scope (components, dates, charts, forms, an editor). Mantine has more components, hooks, a hosted documentation site and a far larger community; fast-ui is built on Tailwind 4 and Base UI, and tests every component in dark and right to left. |
 | **HeroUI, Radix Themes** | Also Tailwind-era libraries. HeroUI uses React Aria and Radix Themes uses Radix primitives; fast-ui uses Base UI. |
 
-Where fast-ui is behind today: it is at version 0.x with no stable release, it has no hosted documentation site
-(Storybook runs locally), it has fewer components than the largest libraries, and it has no community yet. The
-[roadmap](ROADMAP.md) tracks all four.
+Where fast-ui is behind today: it is at version 0.x with no stable release, it has fewer components than the largest
+libraries, and it has no community yet. The [roadmap](ROADMAP.md) tracks what is planned.
 
 ## Browser support
 
@@ -118,9 +118,10 @@ tests run in Chromium. Details in [Browser support](docs/browser-support.md).
 
 ## Documentation
 
-These guides are Markdown in [docs/](docs/), and the same pages are in Storybook, beside the components they
-describe (run `npm run storybook`, see [Develop](#develop)): under **Guides**, except Testing and Design principles,
-which are the **Testing** and **Introduction** pages.
+These guides are Markdown in [docs/](docs/), and the same pages are in the
+[hosted Storybook](https://primecoderin.github.io/fast-ui-react/) (and locally with `npm run storybook`, see
+[Develop](#develop)): under **Guides**, except Testing and Design principles, which are the **Testing** and
+**Introduction** pages.
 
 | | |
 | --- | --- |

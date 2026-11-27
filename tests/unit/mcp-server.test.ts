@@ -1,5 +1,7 @@
 // The built MCP server, end to end: a real MCP client starts it over stdio, as a coding assistant would, lists
 // its tools and calls them. Needs `npm run mcp:build` (which `npm test` runs first).
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
@@ -20,6 +22,12 @@ describe("the MCP server over stdio", () => {
 
   afterAll(async () => {
     await client.close();
+  });
+
+  it("writes the CLI binary with LF line endings so the shebang works on macOS and Linux", () => {
+    const bin = readFileSync(path.join(import.meta.dirname, "..", "..", "mcp", "dist", "server.js"), "utf8");
+    expect(bin.startsWith("#!/usr/bin/env node\n")).toBe(true);
+    expect(bin).not.toContain("\r");
   });
 
   it("introduces itself with instructions for the assistant", () => {

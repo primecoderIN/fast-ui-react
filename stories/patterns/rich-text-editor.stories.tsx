@@ -111,7 +111,8 @@ export const Keyboard: Story = {
     await userEvent.type(field, "/docs{Enter}");
     await waitFor(() => expect(args.onValueChange).toHaveBeenLastCalledWith('<p><a rel="noopener noreferrer nofollow" href="/docs">Read the docs</a></p>'));
     await expect(canvas.queryByRole("textbox", { name: "Link address" })).not.toBeInTheDocument();
-    await expect(box).toHaveFocus();
+    // TipTap's focus command defers view.focus() into requestAnimationFrame.
+    await waitFor(() => expect(box).toHaveFocus());
   },
 };
 

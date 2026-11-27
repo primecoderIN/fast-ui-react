@@ -40,12 +40,13 @@ These files are plain Markdown and ship in the npm package (`node_modules/@prime
 
 ## Reference
 
+- [Interactive Storybook](https://primecoderin.github.io/fast-ui-react/): every component running live with props, dark mode and right to left.
 - [Components](docs/components.md): every component with its import and a table of its props.
 - [Everything in one file](llms-full.txt): the guides and the component reference, for loading as a whole.
 
 ## Optional
 
-- [MCP server](+https://github.com/primecoderIN/fast-ui-react/blob/master/mcp/README.md): lets an assistant look up components, props, tokens and tested examples on demand.
+- [MCP server](https://github.com/primecoderIN/fast-ui-react/blob/master/mcp/README.md): lets an assistant look up components, props, tokens and tested examples on demand.
 - [Changelog](CHANGELOG.md): what changed in each version.
-- [Roadmap](+https://github.com/primecoderIN/fast-ui-react/blob/master/ROADMAP.md): what is planned next.
-- [Contributing](+https://github.com/primecoderIN/fast-ui-react/blob/master/CONTRIBUTING.md): developing the package itself.
+- [Roadmap](https://github.com/primecoderIN/fast-ui-react/blob/master/ROADMAP.md): what is planned next.
+- [Contributing](https://github.com/primecoderIN/fast-ui-react/blob/master/CONTRIBUTING.md): developing the package itself.

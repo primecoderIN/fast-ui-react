@@ -9,6 +9,7 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "verbatimModuleSyntax": true,
+    "newLine": "lf",
     "skipLibCheck": true,
     "types": ["node"],
     "rootDir": "src",

@@ -1,0 +1,57 @@
+# Publishes @primecoder/fast-ui and @primecoder/fast-ui-mcp to npm with provenance when a v* tag is pushed.
+# Supports both npm OIDC Trusted Publishing (no secret required once linked on npmjs.com) and an NPM_TOKEN secret
+# (useful for the initial publish before Trusted Publishing can be linked).
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Verify package versions match tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          ROOT_VERSION="$(node -p "require('./package.json').version")"
+          MCP_VERSION="$(node -p "require('./mcp/package.json').version")"
+          if [ "$TAG_VERSION" != "$ROOT_VERSION" ] || [ "$TAG_VERSION" != "$MCP_VERSION" ]; then
+            echo "Version mismatch: tag=$TAG_VERSION root=$ROOT_VERSION mcp=$MCP_VERSION" >&2
+            exit 1
+          fi
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: Configure npm token (optional fallback when not using OIDC Trusted Publishing)
+        if: ${{ env.NPM_TOKEN != '' }}
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
+
+      - name: Publish @primecoder/fast-ui
+        run: npm publish --provenance
+
+      - name: Publish @primecoder/fast-ui-mcp
+        run: npm publish -w mcp --provenance
