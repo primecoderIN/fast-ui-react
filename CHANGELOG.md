@@ -7,8 +7,12 @@ changes; each is marked **Breaking** with what to do instead.
 
 ## Unreleased
 
-The work of phases 0 to 6 of the [roadmap](ROADMAP.md), which grows the package from its first components to a set
-that covers what the other major React libraries offer. None of it is released yet: the version is still 0.1.0.
+## 0.1.0 - 2026-11-27
+
+Initial public release of `@primecoderin/fast-ui` and `@primecoderin/fast-ui-mcp`, covering the design tokens
+(colour, type, radius, shadows, dark theme, right to left, tenant branding), 128 components and patterns across
+phases 0 to 6 of the [roadmap](ROADMAP.md), the Storybook documentation with light/dark/RTL accessibility and
+SSR/hydration tests, and the MCP server for coding assistants.
 
 ### Added
 
@@ -84,9 +88,3 @@ that covers what the other major React libraries offer. None of it is released y
 - The date and time picker's day buttons are named with their weekday and number ("Saturday 24 October 2026")
   instead of only the number, which failed WCAG's label-in-name check.
 - The README's advice on setting a font no longer claims that Hebrew keeps Arial when `font-family` is set.
-
-## 0.1.0 - 2026-11-27
-
-First commit of the design system: the tokens (colour, type, radius, shadows, dark theme, right to left, tenant
-branding), the first components and patterns, the Storybook documentation with its accessibility tests, and the
-MCP server for coding assistants.
