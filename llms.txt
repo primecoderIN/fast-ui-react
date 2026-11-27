@@ -20,7 +20,9 @@ These files are plain Markdown and ship in the npm package (`node_modules/@prime
 - [Next.js](docs/nextjs.md): App Router and Pages Router, Server Components and the `use client` boundary.
 - [Theme, branding and tokens](docs/theming.md): Brand colours, fonts, dark mode, white-label tenants, a CSP nonce, and apps that run their own Tailwind 4.
 - [Prop conventions](docs/conventions.md): The prop names every component follows: value, checked, open, labels, no built-in text.
+- [Design principles](docs/design-principles.md): Tokens not colour values, CVA variants, state as data attributes, presentation only, responsive behaviour.
 - [Styling and customization](docs/customization.md): Styling a component: the theme, a token, a class, variants, state, composing.
+- [Icons](docs/icons.md): lucide icons, the `icon` prop, `FAST_ICONS`, and flipping icons in right to left.
 - [TypeScript](docs/typescript.md): Props types, generic form fields, token types and module settings.
 - [Forms](docs/forms.md): Plain fields for any form library, and the react-hook-form fields in the `/forms` entry.
 - [Dates, files and data](docs/dates-files-data.md): Calendar, date range, date and time picker, file upload, tree, carousel and data display.

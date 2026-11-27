@@ -215,6 +215,57 @@ A handler receives the new value itself (`onValueChange("active")`), not an even
 
 ---
 
+# Design principles
+
+The components and design tokens that interfaces are built from: colour, type, spacing, radius, shadows
+and icons, and the controls and patterns made of them. Every example here uses sample data.
+
+
+## Built on
+
+**Base UI** provides the accessible, unstyled behaviour; **Tailwind CSS 4** does all the styling;
+**CVA** (class-variance-authority) defines the variants; **`cn()`** (clsx with tailwind-merge) merges class
+names; the icons are **lucide**.
+
+## Principles
+
+- **Tokens, never colour values.** Colours are utilities such as `bg-primary`, `text-fg-secondary`,
+  `border-line` and the tone roles (`bg-success-tint`, `text-error-text`). Tailwind's own palette, type,
+  radius and shadow scales are switched off, so `bg-red-500` or `text-lg` produces nothing.
+- **Canonical Tailwind classes.** `w-4`, not `w-[16px]`; `bg-(--x)`, not `bg-[--x]`.
+- **Variants with CVA, merging with `cn()`.** A component that draws one surface takes `className` and
+  merges it last, so the caller can place it or override a default. Compositions that own their layout
+  (form fields, dialogs, menus) take none: wrap them to place them.
+- **State is styled with data attributes**: `data-checked:`, `data-disabled:`, `data-highlighted:`,
+  `data-popup-open:`, `data-invalid:`, `data-starting-style:`, `data-ending-style:`.
+- **Presentation only.** Components hold no copy of their own: every text a user reads arrives through props
+  (labels, `PaginationLabels`, `ToastLabels`, `PhoneFieldLabels`), so the caller translates it.
+- **Form fields are controlled, and bind to react-hook-form on request.** A plain field (`TextField`,
+  `SelectField`, ...) takes `value` and `onValueChange` and the validation message as `errorMessage`, so it works
+  with any form library or none. Its `Form*` twin in `/forms` takes the form's `control` and a field `name`; the
+  caller's `formatError` turns a stored validation message into the text shown.
+
+## Accessibility
+
+- Text meets WCAG AA contrast (4.5:1, large text 3:1) in both themes. Where the brand teal is too pale for
+  text, its darker `-text` shade is used, and text on the teal fill is dark.
+- Every control works from the keyboard: Tab and Shift+Tab move between controls, Enter or Space activates,
+  the arrow keys move inside menus, lists, tabs and radio groups, and Escape closes a popup and returns
+  focus to what opened it.
+- The focus ring (`ring-focus`) shows for keyboard focus only.
+- Dialogs and panels keep focus inside while open and start in their first field.
+- Labels, hints and error messages are tied to their control, and errors are announced as they appear.
+- A control with no visible text needs an accessible name (`aria-label`), and decorative icons are hidden
+  from assistive technology.
+
+## Responsive behaviour
+
+Layouts change at Tailwind's `sm` breakpoint (640px). Below it, a `StatGroup` stacks its stats, and dialogs and drawers
+take the width of the screen less a small margin. Right to left mirrors every layout through logical
+utilities (`ps-*`, `ms-*`, `inset-s-*`, `text-start`); `rtl:` is only for a glyph or a slide that must flip.
+
+---
+
 # Styling and customization
 
 From the broadest change to the narrowest: the theme, a token in one place, a class on one element, a wrapper.
@@ -281,6 +332,57 @@ its ARIA attribute (see Testing (the "Testing with Playwright" section)).
 
 Components animate with CSS transitions and Base UI's `data-starting-style` / `data-ending-style` states. All motion
 stops for a visitor who asks for reduced motion, through one rule in the stylesheet.
+
+---
+
+# Icons
+
+The icons are [lucide](https://lucide.dev), through `lucide-react`, which is a dependency of the package: an app that
+imports icons from it shares the copy.
+
+## Passing an icon to a component
+
+Components that take an icon (`Button`, `MenuItem`, `IconTile`, `Stat`, `EmptyState`, `Dialog`, `Drawer`, `ToggleButton` ...) take a React element in
+an `icon` prop, and size it by font size:
+
+```tsx
+import { Plus } from "lucide-react";
+import { Button } from "@primecoder/fast-ui";
+
+<Button icon={<Plus />}>Add</Button>;
+```
+
+- **Icons are decorative.** The component hides them from assistive technology. A control that shows only an icon
+  needs an `aria-label`: `<Button variant="icon" icon={<Plus />} aria-label="Add" />`.
+- **Colour follows the text** (`currentColor`), so an icon takes the control's colour in every theme and state.
+- Any React element works, so a different icon library or an inline SVG does too.
+
+## One icon for each thing
+
+`FAST_ICONS` names one icon for each thing an interface shows (`search`, `filter`, `add`, `edit`, `delete`, `download`,
+`calendar`, `settings`, `check`, `warning`, `error`, `info` ...), so the same thing has the same icon on every
+screen. Take an icon from it before picking one; `FastIconName` is the union of the names:
+
+```tsx
+import { FAST_ICONS, type FastIconName } from "@primecoder/fast-ui";
+
+const SearchIcon = FAST_ICONS.search;
+const name: FastIconName = "search";
+```
+
+`FAST_ICONS` covers three general groups: common navigation (`dashboard`, `home`, `analytics`, `billing`, `users`,
+`settings` ...), actions (`search`, `filter`, `add`, `edit`, `delete`, `download`, `calendar`, `arrow`) and status
+(`bolt`, `check`, `close`, `warning`, `error`, `info`). Import directly from `lucide-react` for anything else.
+
+## Right to left
+
+lucide's icons do not mirror. An icon that means a direction (`arrow`, a chevron that means "next") must flip in a
+right-to-left layout: add `rtl:rotate-180`, as the calendar's arrows do. See Internationalization (the "Internationalization" section).
+
+## Size
+
+An icon is sized by the font size of the component it sits in, so it scales with the type. To size one yourself,
+give it a Tailwind size utility the stylesheet has (`size-4` is 16px; see Styling and customization (the "Styling and customization" section)).
 
 ---
 
@@ -1217,72 +1319,6 @@ its own schedule: a token or prop that is renamed without a major version breaks
 
 Deprecate rather than delete: mark an export `@deprecated` in its doc comment for one minor version before a major
 removes it.
-
----
-
-# Design principles and conventions
-
-# Design system
-
-The components and design tokens that interfaces are built from: colour, type, spacing, radius, shadows
-and icons, and the controls and patterns made of them. Every example here uses sample data.
-
-## Using this documentation
-
-- **Foundations**: the colour tokens, the type scale, spacing, radius and shadows, the icons, and branding
-  (a tenant's own primary colour).
-- **Components**: single controls, such as Button, Menu, Tooltip and Tabs.
-- **Patterns**: compositions of components, such as form fields, the date and time picker, cards, dialogs,
-  panels, data tables, filters, page headers and empty states.
-- **Testing**: how end-to-end tests locate each component, with Playwright examples.
-- Each component's **Docs** page has its description, a table of its props (change them to try the
-  component live) and its examples, each with **Show code**. Variants, sizes and the disabled, loading and
-  error states have examples of their own; the **Keyboard** example shows the focus state and lists the keys.
-- The toolbar's **Theme** switch shows the light and dark themes, **Direction** shows the right-to-left
-  layout, and **Viewport** shows a story at phone and tablet widths (open the story itself to use it).
-
-## Built on
-
-**Base UI** provides the accessible, unstyled behaviour; **Tailwind CSS 4** does all the styling;
-**CVA** (class-variance-authority) defines the variants; **`cn()`** (clsx with tailwind-merge) merges class
-names; the icons are **lucide**.
-
-## Principles
-
-- **Tokens, never colour values.** Colours are utilities such as `bg-primary`, `text-fg-secondary`,
-  `border-line` and the tone roles (`bg-success-tint`, `text-error-text`). Tailwind's own palette, type,
-  radius and shadow scales are switched off, so `bg-red-500` or `text-lg` produces nothing.
-- **Canonical Tailwind classes.** `w-4`, not `w-[16px]`; `bg-(--x)`, not `bg-[--x]`.
-- **Variants with CVA, merging with `cn()`.** A component that draws one surface takes `className` and
-  merges it last, so the caller can place it or override a default. Compositions that own their layout
-  (form fields, dialogs, menus) take none: wrap them to place them.
-- **State is styled with data attributes**: `data-checked:`, `data-disabled:`, `data-highlighted:`,
-  `data-popup-open:`, `data-invalid:`, `data-starting-style:`, `data-ending-style:`.
-- **Presentation only.** Components hold no copy of their own: every text a user reads arrives through props
-  (labels, `PaginationLabels`, `ToastLabels`, `PhoneFieldLabels`), so the caller translates it.
-- **Form fields are controlled, and bind to react-hook-form on request.** A plain field (`TextField`,
-  `SelectField`, ...) takes `value` and `onValueChange` and the validation message as `errorMessage`, so it works
-  with any form library or none. Its `Form*` twin in `/forms` takes the form's `control` and a field `name`; the
-  caller's `formatError` turns a stored validation message into the text shown.
-
-## Accessibility
-
-- Text meets WCAG AA contrast (4.5:1, large text 3:1) in both themes. Where the brand teal is too pale for
-  text, its darker `-text` shade is used, and text on the teal fill is dark.
-- Every control works from the keyboard: Tab and Shift+Tab move between controls, Enter or Space activates,
-  the arrow keys move inside menus, lists, tabs and radio groups, and Escape closes a popup and returns
-  focus to what opened it.
-- The focus ring (`ring-focus`) shows for keyboard focus only.
-- Dialogs and panels keep focus inside while open and start in their first field.
-- Labels, hints and error messages are tied to their control, and errors are announced as they appear.
-- A control with no visible text needs an accessible name (`aria-label`), and decorative icons are hidden
-  from assistive technology.
-
-## Responsive behaviour
-
-Layouts change at Tailwind's `sm` breakpoint (640px). Below it, a `StatGroup` stacks its stats, and dialogs and drawers
-take the width of the screen less a small margin. Right to left mirrors every layout through logical
-utilities (`ps-*`, `ms-*`, `inset-s-*`, `text-start`); `rtl:` is only for a glyph or a slide that must flip.
 
 ---
 

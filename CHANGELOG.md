@@ -28,9 +28,10 @@ that covers what the other major React libraries offer. None of it is released y
 - **Advanced components:** `CommandPalette`, `ResizablePanels`, `TransferList`, `Cascader`, `MentionsInput`, `Tour`,
   `FloatingActionButton`, `QRCode` (on `uqr`), and `RichTextEditor` in a new entry `@primecoder/fast-ui/editor`
   (TipTap packages as optional peer dependencies), with `FormRichTextField` in `@primecoder/fast-ui/editor-forms`.
-- **Documentation:** the guides in `docs/`, `CONTRIBUTING.md`, this changelog, a licence, issue and pull request
-  templates, a generated component reference (`docs/components.md`) and `llms.txt` / `llms-full.txt` for AI
-  assistants.
+- **Documentation:** 21 guides in `docs/` (including styling and customization, TypeScript, icons, testing,
+  accessibility and internationalization), a generated component reference (`docs/components.md`), `llms.txt` and
+  `llms-full.txt` for AI assistants, `AGENTS.md`, `CONTRIBUTING.md`, `SUPPORT.md`, this changelog, an MIT licence, and
+  issue and pull request templates.
 - Package metadata (`license`, `repository`, `bugs`, `homepage`, `keywords`).
 
 ### Changed

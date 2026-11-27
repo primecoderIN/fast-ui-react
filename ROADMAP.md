@@ -279,16 +279,41 @@ Each of these is a project of its own and would get its own plan before any code
 
 ## Documentation (overhaul done; items pending)
 
-A comparison with the docs of Mantine, shadcn/ui, Chakra UI, Base UI, React Spectrum, HeroUI, MUI and PrimeReact
-(Nov 2026) found that fast-ui had one 530-line README and a Storybook, and lacked the files a professional library
-has. Done in the documentation commit: a short README (badges, pitch, install, quick start, entries, what is in it,
-docs index); `docs/` with 19 guides (the README's sections split out, plus styling and customization, TypeScript, testing,
-accessibility, internationalization, browser support, architecture, FAQ and troubleshooting, releasing); a generated component reference
-(`docs/components.md`, from the doc comments); `llms.txt` and `llms-full.txt` (as Mantine, shadcn/ui, Chakra, Base
-UI, Spectrum, HeroUI and PrimeReact publish; ours ship inside the npm package, so no hosting is needed);
-`CONTRIBUTING.md`; `CHANGELOG.md`; the MIT `LICENSE` (package and MCP server); issue and pull request templates;
-package metadata (`license`, `repository`, `bugs`, `homepage`, `keywords`); tests that the generated files are current,
-every component is documented and every relative link and anchor resolves.
+A comparison (Nov 2026) of fast-ui's documentation with the repositories and docs of 13 libraries, checked live: MUI
+(Material UI), Mantine, Chakra UI, Ant Design, HeroUI, shadcn/ui, Radix Themes, Base UI, React Spectrum, PrimeReact,
+Carbon, Fluent UI and React-Bootstrap. For each: the files in the repository root and `.github`, the README, the
+CONTRIBUTING guide and, for eight of them (Ant, Base UI, Chakra, HeroUI, Mantine, MUI, Radix, Spectrum), AGENTS.md or
+CLAUDE.md; and for nine (Mantine, shadcn/ui, Chakra, MUI's Material UI section, Base UI, Spectrum, HeroUI, PrimeReact,
+Ant) the `llms.txt` index and the doc site's sections and a component page.
+Not read page by page: the rest of each docs site (MUI X, Fluent, Carbon and Radix docs were not browsed).
+
+| Found in the other libraries | How many of the 13 | fast-ui |
+| --- | --- | --- |
+| README, LICENSE, CONTRIBUTING | 13, 13, 12 | done |
+| README length | median 69 lines, longest 191 (Ant); most are short pointers to a docs site | about 170 lines: an overview with an index to `docs/` |
+| README "why", "who is it for", "compared to" | 1 (HeroUI) | done, with where fast-ui is behind |
+| README environment/browser support | 1 (Ant) | done |
+| CHANGELOG file | 6 | done |
+| AGENTS.md or CLAUDE.md for contributors' agents | 10 | done (AGENTS.md) |
+| `llms.txt` | 9 of the 10 probed (none for Radix Themes at its root URL) | done, and it ships in the npm package |
+| An AI-assisted contributions policy | 2 (HeroUI, Spectrum) | done |
+| How to get a PR accepted, CI checks, docs-contribution guide | MUI, Base UI | done (no CI yet, see below) |
+| CODE_OF_CONDUCT | 7 | **pending** (needs a contact) |
+| SECURITY.md | 9 | **pending** (needs a contact) |
+| SUPPORT file | 1 (Carbon) | done (SUPPORT.md, no contact) |
+| Issue and PR templates | 13 (an issue template or a PR template) | done |
+| Dependabot or Renovate | 7 | not done |
+| Guides: styling, TypeScript, testing, per-framework usage, principles, icons, FAQ | Mantine, Base UI, MUI, shadcn/ui | done except Remix, React Router, TanStack Start and Astro (untested) |
+| Hosted site with search, live demos, versioned docs | all 13 | **not done** |
+
+Done in the two documentation commits: a short README (badges, pitch, who it is for, compared to, install, quick
+start, entries, what is in it, docs index); `docs/` with 21 guides (the README's sections split out, plus styling and
+customization, TypeScript, icons, design principles, testing, accessibility, internationalization, browser support,
+architecture, FAQ and troubleshooting, releasing); a generated component reference (`docs/components.md`, from the
+doc comments); `llms.txt` and `llms-full.txt` (ours ship inside the npm package, so no hosting is needed); `AGENTS.md`;
+`CONTRIBUTING.md`; `SUPPORT.md`; `CHANGELOG.md`; the MIT `LICENSE` (package and MCP server); issue and pull request
+templates; package metadata; tests that the generated files are current, every component is documented and every
+relative link and anchor resolves.
 
 | Pending | Needs | Notes |
 | --- | --- | --- |
@@ -296,8 +321,9 @@ every component is documented and every relative link and anchor resolves.
 | `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) | **An enforcement contact.** The user will decide later | It names a contact; same rule |
 | Copyright holder in `LICENSE` | Currently "The @primecoder/fast-ui authors" | Replace with the legal owner (a company or a person) if there should be one; copy to `mcp/LICENSE` |
 | A CI workflow (`.github/workflows/ci.yml`): typecheck, `npm test`, `npm run docs -- --check` on pull requests | A decision to use GitHub Actions | Needs Node 24 and `npx playwright install --with-deps chromium`; not added, since it cannot be tried locally |
+| Dependabot or Renovate for dependency updates | A decision | 7 of the 13 libraries use one |
 | Hosted Storybook (`npm run build-storybook` to GitHub Pages or Chromatic) | A host | Lets `llms.txt` use absolute URLs and the docs link to live examples |
-| Publish to npm (the package is unpublished; version 0.1.0) | A registry and an owner (see `docs/releasing.md`) | Then add the npm version badge and, with GitHub Actions, npm provenance |
+| Publish to npm (no release has been made from this repository: version 0.1.0, no git tags) | A registry and an owner (see `docs/releasing.md`) | Then add the npm version badge and, with GitHub Actions, npm provenance |
 | A hosted documentation site: live demos, search and versioned docs | A host and an owner | **The largest gap with every compared library** (Mantine, MUI, Chakra, shadcn/ui, Base UI, Spectrum, HeroUI all have one). Storybook already has the demos, props tables and Show code; `build-storybook` can be hosted first |
 | A keyboard and ARIA table on each component's page (Base UI, Spectrum, Mantine have one) | Writing it per component | The `Keyboard` stories test the keys today; a generated table from them is possible |
 | Recipes: a login form, a settings page, a dashboard, built from the components (shadcn/ui blocks, Mantine examples) | Decision, and tested stories | Each recipe should be a tested story, so it cannot rot |

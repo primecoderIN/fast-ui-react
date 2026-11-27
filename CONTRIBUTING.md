@@ -1,7 +1,7 @@
 # Contributing
 
 Thank you for helping with `@primecoder/fast-ui`. This page is how to set up, what a change must include and how
-it is reviewed. The architecture is in [docs/architecture.md](docs/architecture.md), and the planned work in the
+it is reviewed. Assistants: read [AGENTS.md](AGENTS.md). The architecture is in [docs/architecture.md](docs/architecture.md), and the planned work in the
 [roadmap](ROADMAP.md).
 
 ## Set up
@@ -72,6 +72,37 @@ Do not edit `src/theme/token-names.ts` (from `tokens.css`, by `npm run tokens`),
 `src/styles/fonts/` (from `@fontsource-variable/inter`, by `npm run fonts`), `mcp/catalog.json`, `docs/components.md`,
 `llms.txt` or `llms-full.txt`. Change their source and run the command; a unit test fails while a file differs from
 its source.
+
+## Documenting a change
+
+A component's documentation is generated and written in these places; a change is not done until each is current:
+
+1. **Doc comments** on the component and its props. They become the props table in
+   [docs/components.md](docs/components.md) and in the MCP server, so write them for a reader who has not seen the code.
+2. **Stories** in `stories/`: what the Storybook shows, and what `docs/components.md` lists under "Tested examples".
+3. **The guide** that covers its area in `docs/` (for example `forms.md` for a form field), when it adds a concept a
+   reader must know. A new guide goes in `DOC_TOPICS` (`scripts/generate-mcp-catalog.mjs`), `GUIDES`
+   (`scripts/generate-docs.mjs`) and the README's table.
+4. **`CHANGELOG.md`**, under "Unreleased", for anything a user would notice.
+5. **`npm run docs`**, which regenerates the reference and `llms.txt` / `llms-full.txt`. A unit test fails while they
+   are stale, or while a relative link or anchor is broken.
+
+Write plainly and say what is not covered; see [docs/accessibility.md](docs/accessibility.md) for the tone.
+
+## AI-assisted contributions
+
+Using an assistant is fine; the author is responsible for the change. Read and understand every line you submit,
+run the checks yourself, and say in the pull request which parts an assistant wrote. Do not submit output you have
+not run, and do not paste an assistant's claims into the description as facts: state what you tested. A pull request
+that the author cannot explain will be closed. [AGENTS.md](AGENTS.md) is the guide for the assistant itself.
+
+## How to get a pull request accepted
+
+- Open an issue first for a new component, a new entry, a new dependency or a breaking change, so the design is agreed
+  before the work.
+- Keep it small and focused: a pull request that does one thing is reviewed quickly.
+- Show it: a screenshot or the story, in light and dark and right to left, for anything visual.
+- Make the checks pass, and explain any that you could not run.
 
 ## Commits and pull requests
 

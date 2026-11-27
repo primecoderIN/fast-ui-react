@@ -270,6 +270,7 @@ const DOC_TOPICS = [
   "theming",
   "conventions",
   "customization",
+  "icons",
   "typescript",
   "forms",
   "dates-files-data",

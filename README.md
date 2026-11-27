@@ -84,6 +84,38 @@ More in [Getting started](docs/getting-started.md): the font, the entries, Next.
 The complete list, with the import and the props of each, is the [component reference](docs/components.md). The
 [Storybook](#develop) shows each one running, with its variants, states and keyboard behaviour.
 
+## Who is it for
+
+A good fit for:
+
+- **Business applications** (admin panels, dashboards, back offices) with forms, tables, pickers, dialogs and charts.
+- **Branded or multi-tenant apps**: one `createTheme` call changes the brand, per tenant, at run time.
+- **Translated and right-to-left apps**: no text is built in, and every component is tested mirrored.
+- **Teams that use Tailwind, or none**: the ready-made stylesheet needs no Tailwind in the app; an app that runs
+  Tailwind 4 imports the foundation CSS instead.
+
+Not a fit for: Vue, Svelte or Angular (it is React only); Material Design or another prescribed look; an app that wants
+the component source copied into its own repository (see shadcn/ui below); or one that needs a data grid or scheduler
+today (planned, not built: see the [roadmap](ROADMAP.md)).
+
+## Compared to
+
+| Library | How fast-ui differs |
+| --- | --- |
+| **shadcn/ui** | shadcn/ui copies component source into your app, which you then own and edit. fast-ui is a versioned package you upgrade, with one theme for every component. |
+| **MUI, Chakra UI** | These style through Emotion, a CSS-in-JS runtime, by default. fast-ui ships static CSS and has no style runtime. |
+| **Mantine** | The closest in scope (components, dates, charts, forms, an editor). Mantine has more components, hooks, a hosted documentation site and a far larger community; fast-ui is built on Tailwind 4 and Base UI, and tests every component in dark and right to left. |
+| **HeroUI, Radix Themes** | Also Tailwind-era libraries. HeroUI uses React Aria and Radix Themes uses Radix primitives; fast-ui uses Base UI. |
+
+Where fast-ui is behind today: it is at version 0.x with no stable release, it has no hosted documentation site
+(Storybook runs locally), it has fewer components than the largest libraries, and it has no community yet. The
+[roadmap](ROADMAP.md) tracks all four.
+
+## Browser support
+
+Current Chrome, Edge, Firefox and Safari: the floor is Tailwind CSS 4's (Chrome 111, Safari 16.4, Firefox 128). The
+tests run in Chromium. Details in [Browser support](docs/browser-support.md).
+
 ## Documentation
 
 | | |
@@ -99,6 +131,8 @@ The complete list, with the import and the props of each, is the [component refe
 | [Charts](docs/charts.md) | The charts entry |
 | [Advanced components](docs/advanced-components.md) | Command palette, panels, editor, tour |
 | [Layout and navigation](docs/layout-and-navigation.md) | App shell, navigation, menus |
+| [Icons](docs/icons.md) | lucide, the `icon` prop, `FAST_ICONS` |
+| [Design principles](docs/design-principles.md) | Tokens, variants, state, presentation only |
 | [Internationalization](docs/internationalization.md) | Translation, right to left, locales |
 | [Testing](docs/testing.md) | Finding components in Playwright tests |
 | [Accessibility](docs/accessibility.md) | What is built in, how it is tested, the limits |
@@ -108,6 +142,12 @@ The complete list, with the import and the props of each, is the [component refe
 | [Architecture](docs/architecture.md) | How the package is built |
 | [AI coding assistants](docs/ai-assistants.md) | The MCP server and `llms.txt` |
 | [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) | What changed, what is planned |
+
+## Getting help
+
+Start with [Troubleshooting and FAQ](docs/faq.md); then open an issue (bug report and feature request templates are
+provided). See [SUPPORT.md](SUPPORT.md). A coding assistant can use [llms.txt](llms.txt) or the
+[MCP server](mcp/README.md).
 
 ## Develop
 
