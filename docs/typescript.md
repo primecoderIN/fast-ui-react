@@ -8,7 +8,7 @@ Each component exports its props type under the name `<Component>Props`, togethe
 (`ButtonVariant`, `AlertTone` ...):
 
 ```ts
-import type { ButtonProps, ButtonVariant } from "@primecoder/fast-ui";
+import type { ButtonProps, ButtonVariant } from "@primecoderin/fast-ui";
 
 const variant: ButtonVariant = "primary";
 const props: ButtonProps = { variant, children: "Save" };
@@ -32,7 +32,7 @@ The react-hook-form fields are generic over the form's values, so `name` is chec
 
 ```tsx
 import { useForm } from "react-hook-form";
-import { FormTextField } from "@primecoder/fast-ui/forms";
+import { FormTextField } from "@primecoderin/fast-ui/forms";
 
 interface Values {
   email: string;

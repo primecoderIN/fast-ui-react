@@ -1,4 +1,4 @@
-# @primecoder/fast-ui
+# @primecoderin/fast-ui
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![React 19](https://img.shields.io/badge/React-19-149eca.svg)
@@ -26,7 +26,7 @@ components and patterns, and form fields for react-hook-form. **Base UI** provid
 ## Install
 
 ```bash
-npm install @primecoder/fast-ui
+npm install @primecoderin/fast-ui
 ```
 
 It needs React 19 (`react` and `react-dom`) and nothing else.
@@ -35,10 +35,10 @@ It needs React 19 (`react` and `react-dom`) and nothing else.
 
 ```tsx
 // 1. Import the stylesheet once, at the app's entry. It carries the font, the tokens and every class.
-import "@primecoder/fast-ui/styles.css";
+import "@primecoderin/fast-ui/styles.css";
 
 // 2. Wrap the app in the provider: theme, direction, branding, toasts.
-import { Button, DesignSystemProvider, TextField } from "@primecoder/fast-ui";
+import { Button, DesignSystemProvider, TextField } from "@primecoderin/fast-ui";
 import { useState } from "react";
 
 export const App = () => {
@@ -59,13 +59,13 @@ More in [Getting started](docs/getting-started.md): the font, the entries, Next.
 
 | Import | Content | Also install |
 | --- | --- | --- |
-| `@primecoder/fast-ui` | Components, patterns, plain form fields, theming | nothing |
-| `@primecoder/fast-ui/forms` | Form fields bound to [react-hook-form](https://react-hook-form.com) | `react-hook-form` |
-| `@primecoder/fast-ui/charts` | Line, area, bar, donut, gauge charts and sparklines | `recharts` |
-| `@primecoder/fast-ui/editor` | Rich text editor | `@tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit` |
-| `@primecoder/fast-ui/editor-forms` | The editor as a react-hook-form field | the TipTap packages and `react-hook-form` |
-| `@primecoder/fast-ui/styles.css` | The ready-made stylesheet | nothing |
-| `@primecoder/fast-ui/foundation.css` | Tokens and base rules, for an app that runs its own Tailwind 4 | nothing |
+| `@primecoderin/fast-ui` | Components, patterns, plain form fields, theming | nothing |
+| `@primecoderin/fast-ui/forms` | Form fields bound to [react-hook-form](https://react-hook-form.com) | `react-hook-form` |
+| `@primecoderin/fast-ui/charts` | Line, area, bar, donut, gauge charts and sparklines | `recharts` |
+| `@primecoderin/fast-ui/editor` | Rich text editor | `@tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit` |
+| `@primecoderin/fast-ui/editor-forms` | The editor as a react-hook-form field | the TipTap packages and `react-hook-form` |
+| `@primecoderin/fast-ui/styles.css` | The ready-made stylesheet | nothing |
+| `@primecoderin/fast-ui/foundation.css` | Tokens and base rules, for an app that runs its own Tailwind 4 | nothing |
 
 ## What is in it
 

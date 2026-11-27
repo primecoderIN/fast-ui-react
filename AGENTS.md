@@ -6,7 +6,7 @@ For AI coding agents working on this repository (Claude Code, Cursor, Copilot, C
 
 ## What this is
 
-`@primecoder/fast-ui`: a React 19 design system on Base UI and Tailwind CSS 4. ESM only. Five entries (`.`,
+`@primecoderin/fast-ui`: a React 19 design system on Base UI and Tailwind CSS 4. ESM only. Five entries (`.`,
 `./forms`, `./charts`, `./editor`, `./editor-forms`) built from `src/index.ts`, `forms.ts`, `charts.ts`, `editor.ts`
 and `editor-forms.ts`. Structure and build: [docs/architecture.md](docs/architecture.md).
 

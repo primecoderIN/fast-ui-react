@@ -24,8 +24,8 @@ npm install @tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit
 ```
 
 ```tsx
-import { RichTextEditor } from "@primecoder/fast-ui/editor";
-import { FormRichTextField } from "@primecoder/fast-ui/editor-forms"; // with react-hook-form
+import { RichTextEditor } from "@primecoderin/fast-ui/editor";
+import { FormRichTextField } from "@primecoderin/fast-ui/editor-forms"; // with react-hook-form
 ```
 
 The two are separate entries so that using the editor alone does not need `react-hook-form`, and using the forms

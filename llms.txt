@@ -1,18 +1,18 @@
-# @primecoder/fast-ui
+# @primecoderin/fast-ui
 
 > A React 19 design system on Base UI and Tailwind CSS 4: tokens (colour, type, radius, shadows, dark theme, right to left, tenant branding), 128 components and patterns, and form fields for react-hook-form. ESM only, version 0.1.0.
 
 Things to know before writing code with it:
 
-- Import from `@primecoder/fast-ui`. Form fields bound to react-hook-form come from `@primecoder/fast-ui/forms`, charts from `@primecoder/fast-ui/charts`, the rich text editor from `@primecoder/fast-ui/editor` and `@primecoder/fast-ui/editor-forms`. Plain form fields (`TextField`, `SelectField` ...) are in the main entry and need no form library.
-- Import `@primecoder/fast-ui/styles.css` once at the app's entry and wrap the app in `DesignSystemProvider`. The app needs no Tailwind and no font of its own.
+- Import from `@primecoderin/fast-ui`. Form fields bound to react-hook-form come from `@primecoderin/fast-ui/forms`, charts from `@primecoderin/fast-ui/charts`, the rich text editor from `@primecoderin/fast-ui/editor` and `@primecoderin/fast-ui/editor-forms`. Plain form fields (`TextField`, `SelectField` ...) are in the main entry and need no form library.
+- Import `@primecoderin/fast-ui/styles.css` once at the app's entry and wrap the app in `DesignSystemProvider`. The app needs no Tailwind and no font of its own.
 - Components hold no text of their own: every string a user reads (labels, hints, error messages, button names) is a prop, so pass the app's translated text. Give an icon-only control an `aria-label`.
 - Props follow `value` / `onValueChange`, `checked` / `onCheckedChange`, `open` / `onOpenChange`. Use `aria-label`, never `ariaLabel`.
 - Style with tokens, not colour values: `bg-primary`, `text-fg-secondary`, `border-line`. Tailwind's own palette (`bg-red-500`) and type scale are switched off.
 - Components are Client Components (they start with "use client"), so Server Components can import them. The pure helpers (`createTheme`, `cn`) are safe in Server Components.
 - Do not invent props or exports: check `components.md` (or the MCP server's `get_export`) for the real ones.
 
-These files are plain Markdown and ship in the npm package (`node_modules/@primecoder/fast-ui/llms.txt`, with the guides under `docs/`). `llms-full.txt` is the same content in one file.
+These files are plain Markdown and ship in the npm package (`node_modules/@primecoderin/fast-ui/llms.txt`, with the guides under `docs/`). `llms-full.txt` is the same content in one file.
 
 ## Guides
 

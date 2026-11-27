@@ -1,9 +1,9 @@
-# @primecoder/fast-ui 0.1.0: full documentation
+# @primecoderin/fast-ui 0.1.0: full documentation
 
 > A React 19 design system on Base UI and Tailwind CSS 4. This file holds the guides and the component reference in one document.
 
-- Import from `@primecoder/fast-ui`. Form fields bound to react-hook-form come from `@primecoder/fast-ui/forms`, charts from `@primecoder/fast-ui/charts`, the rich text editor from `@primecoder/fast-ui/editor` and `@primecoder/fast-ui/editor-forms`. Plain form fields (`TextField`, `SelectField` ...) are in the main entry and need no form library.
-- Import `@primecoder/fast-ui/styles.css` once at the app's entry and wrap the app in `DesignSystemProvider`. The app needs no Tailwind and no font of its own.
+- Import from `@primecoderin/fast-ui`. Form fields bound to react-hook-form come from `@primecoderin/fast-ui/forms`, charts from `@primecoderin/fast-ui/charts`, the rich text editor from `@primecoderin/fast-ui/editor` and `@primecoderin/fast-ui/editor-forms`. Plain form fields (`TextField`, `SelectField` ...) are in the main entry and need no form library.
+- Import `@primecoderin/fast-ui/styles.css` once at the app's entry and wrap the app in `DesignSystemProvider`. The app needs no Tailwind and no font of its own.
 - Components hold no text of their own: every string a user reads (labels, hints, error messages, button names) is a prop, so pass the app's translated text. Give an icon-only control an `aria-label`.
 - Props follow `value` / `onValueChange`, `checked` / `onCheckedChange`, `open` / `onOpenChange`. Use `aria-label`, never `ariaLabel`.
 - Style with tokens, not colour values: `bg-primary`, `text-fg-secondary`, `border-line`. Tailwind's own palette (`bg-red-500`) and type scale are switched off.
@@ -13,7 +13,7 @@
 # Getting started
 
 ```bash
-npm install @primecoder/fast-ui
+npm install @primecoderin/fast-ui
 ```
 
 The package needs React 19 in the app (`react` and `react-dom`, which a React app already has). Everything else,
@@ -22,11 +22,11 @@ installs, downloads or bundles what they need:
 
 | You use | Import from | Also install |
 | --- | --- | --- |
-| Components, patterns, theming | `@primecoder/fast-ui` | nothing |
-| Form fields bound to react-hook-form (Forms (the "Forms" section)) | `@primecoder/fast-ui/forms` | `react-hook-form` 7.91 or later 7.x |
-| Charts (Charts (the "Charts" section)) | `@primecoder/fast-ui/charts` | `recharts` 3.11 or later 3.x |
-| The rich text editor (Advanced components (the "Advanced components" section)) | `@primecoder/fast-ui/editor` | `@tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit`, 3.35 or later 3.x |
-| The rich text editor as a form field | `@primecoder/fast-ui/editor-forms` | the TipTap packages and `react-hook-form` |
+| Components, patterns, theming | `@primecoderin/fast-ui` | nothing |
+| Form fields bound to react-hook-form (Forms (the "Forms" section)) | `@primecoderin/fast-ui/forms` | `react-hook-form` 7.91 or later 7.x |
+| Charts (Charts (the "Charts" section)) | `@primecoderin/fast-ui/charts` | `recharts` 3.11 or later 3.x |
+| The rich text editor (Advanced components (the "Advanced components" section)) | `@primecoderin/fast-ui/editor` | `@tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit`, 3.35 or later 3.x |
+| The rich text editor as a form field | `@primecoderin/fast-ui/editor-forms` | the TipTap packages and `react-hook-form` |
 
 These are optional peer dependencies with those ranges (`peerDependencies` in `package.json`): an app on Recharts 2
 or TipTap 2 gets a peer-dependency warning from npm and must upgrade to use that entry.
@@ -35,7 +35,7 @@ or TipTap 2 gets a peer-dependency warning from npm and must upgrade to use that
 Tailwind class the components use, so the app needs no Tailwind and no font of its own:
 
 ```ts
-import "@primecoder/fast-ui/styles.css";
+import "@primecoderin/fast-ui/styles.css";
 ```
 
 The font is Inter, served from the package's own files (`dist/fonts/`): no `<link>` to add and no request to
@@ -48,7 +48,7 @@ Hebrew or Arabic. The font's licence (SIL Open Font License) ships next to it.
 hosts the toaster and the shared tooltip delay.
 
 ```tsx
-import { Button, DesignSystemProvider } from "@primecoder/fast-ui";
+import { Button, DesignSystemProvider } from "@primecoderin/fast-ui";
 
 export const App = () => (
   <DesignSystemProvider themeMode="light" direction="ltr">
@@ -86,8 +86,8 @@ marked `"use client"`, so a Server Component imports components directly; the pu
 ```tsx
 // app/layout.tsx: a Server Component
 import type { ReactNode } from "react";
-import "@primecoder/fast-ui/styles.css";
-import { createTheme, DesignSystemProvider } from "@primecoder/fast-ui";
+import "@primecoderin/fast-ui/styles.css";
+import { createTheme, DesignSystemProvider } from "@primecoderin/fast-ui";
 
 const theme = createTheme({ branding: { primary: "#6d28d9", onPrimary: "#fff" } });
 
@@ -120,7 +120,7 @@ nothing when it hydrates:
 // app/layout.tsx
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
-import { createTheme, DesignSystemProvider, THEME_STYLE_ID } from "@primecoder/fast-ui";
+import { createTheme, DesignSystemProvider, THEME_STYLE_ID } from "@primecoderin/fast-ui";
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const mode = (await cookies()).get("theme")?.value === "dark" ? "dark" : "light";
@@ -166,7 +166,7 @@ cannot know the system's setting; a small inline script in `<head>` (with the no
 once, at module level, and pass it to the provider:
 
 ```tsx
-import { createTheme, DesignSystemProvider } from "@primecoder/fast-ui";
+import { createTheme, DesignSystemProvider } from "@primecoderin/fast-ui";
 
 const theme = createTheme({
   branding: { primary: "#6d28d9", onPrimary: "#fff" }, // the primary colour; its shades are derived
@@ -260,8 +260,8 @@ package for the classes the components use:
 
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities) source("../");
-@import "@primecoder/fast-ui/foundation.css";
-@source "../node_modules/@primecoder/fast-ui/dist";
+@import "@primecoderin/fast-ui/foundation.css";
+@source "../node_modules/@primecoderin/fast-ui/dist";
 ```
 
 The foundation empties Tailwind's own colour, type, radius and shadow scales, so `bg-red-500` or `text-lg`
@@ -437,7 +437,7 @@ an `icon` prop, and size it by font size:
 
 ```tsx
 import { Plus } from "lucide-react";
-import { Button } from "@primecoder/fast-ui";
+import { Button } from "@primecoderin/fast-ui";
 
 <Button icon={<Plus />}>Add</Button>;
 ```
@@ -454,7 +454,7 @@ import { Button } from "@primecoder/fast-ui";
 screen. Take an icon from it before picking one; `FastIconName` is the union of the names:
 
 ```tsx
-import { FAST_ICONS, type FastIconName } from "@primecoder/fast-ui";
+import { FAST_ICONS, type FastIconName } from "@primecoderin/fast-ui";
 
 const SearchIcon = FAST_ICONS.search;
 const name: FastIconName = "search";
@@ -486,7 +486,7 @@ Each component exports its props type under the name `<Component>Props`, togethe
 (`ButtonVariant`, `AlertTone` ...):
 
 ```ts
-import type { ButtonProps, ButtonVariant } from "@primecoder/fast-ui";
+import type { ButtonProps, ButtonVariant } from "@primecoderin/fast-ui";
 
 const variant: ButtonVariant = "primary";
 const props: ButtonProps = { variant, children: "Save" };
@@ -510,7 +510,7 @@ The react-hook-form fields are generic over the form's values, so `name` is chec
 
 ```tsx
 import { useForm } from "react-hook-form";
-import { FormTextField } from "@primecoder/fast-ui/forms";
+import { FormTextField } from "@primecoderin/fast-ui/forms";
 
 interface Values {
   email: string;
@@ -587,7 +587,7 @@ the label's id so it is named by it:
 
 ```tsx
 import { useId, useState } from "react";
-import { Combobox, FieldFrame } from "@primecoder/fast-ui";
+import { Combobox, FieldFrame } from "@primecoderin/fast-ui";
 
 export function TeamField({ teams }: { teams: { value: string; label: string }[] }) {
   const labelId = useId();
@@ -610,7 +610,7 @@ With state of your own, or any other form library:
 
 ```tsx
 import { useState } from "react";
-import { Button, SelectField, TextField } from "@primecoder/fast-ui";
+import { Button, SelectField, TextField } from "@primecoderin/fast-ui";
 
 export function MemberForm({ roles, save }: { roles: { value: string; label: string }[]; save: () => void }) {
   const [name, setName] = useState("");
@@ -629,8 +629,8 @@ With react-hook-form:
 
 ```tsx
 import { useForm } from "react-hook-form";
-import { Button } from "@primecoder/fast-ui";
-import { FormTextField, FormSelectField } from "@primecoder/fast-ui/forms";
+import { Button } from "@primecoderin/fast-ui";
+import { FormTextField, FormSelectField } from "@primecoderin/fast-ui/forms";
 
 export function MemberForm({ roles, save }: { roles: { value: string; label: string }[]; save: (values: { name: string; role: string }) => void }) {
   const { control, handleSubmit } = useForm({ defaultValues: { name: "", role: "" } });
@@ -688,7 +688,7 @@ With `name`, the files are also kept in a hidden file input, so a form the brows
 
 ## The date and time picker
 
-`DateTimePicker` and `FormDateTimeField` (from `@primecoder/fast-ui/forms`) pick a date, a date and time, or a time.
+`DateTimePicker` and `FormDateTimeField` (from `@primecoderin/fast-ui/forms`) pick a date, a date and time, or a time.
 The value is the text a native input holds (`"2026-10-24"`, `"2026-10-24T14:05"`, `"14:05"`), with no time
 zone. Like every component, the picker holds no text of its own: `labels` carries each text it shows and
 announces, and `locale` is a date-fns locale for the names of months and days. Both default to English. An app
@@ -696,8 +696,8 @@ in another language passes its own:
 
 ```tsx
 import { he } from "date-fns/locale/he";
-import type { DateTimePickerLabels } from "@primecoder/fast-ui";
-import { FormDateTimeField } from "@primecoder/fast-ui/forms";
+import type { DateTimePickerLabels } from "@primecoderin/fast-ui";
+import { FormDateTimeField } from "@primecoderin/fast-ui/forms";
 
 const labels: DateTimePickerLabels = { select: "בחר", today: "היום" /* ...every key */ };
 
@@ -711,7 +711,7 @@ in its own `package.json` too, so the import does not depend on how the package 
 
 # Charts
 
-The charts come from their own entry, `@primecoder/fast-ui/charts`, so an app that draws none never loads
+The charts come from their own entry, `@primecoderin/fast-ui/charts`, so an app that draws none never loads
 `recharts` (an optional peer, like `react-hook-form`):
 
 ```bash
@@ -719,7 +719,7 @@ npm install recharts
 ```
 
 ```tsx
-import { BarChart, DonutChart, GaugeChart, LineChart, Sparkline } from "@primecoder/fast-ui/charts";
+import { BarChart, DonutChart, GaugeChart, LineChart, Sparkline } from "@primecoderin/fast-ui/charts";
 
 const data = [
   { month: "Jan", orders: 120, returns: 12 },
@@ -794,8 +794,8 @@ npm install @tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit
 ```
 
 ```tsx
-import { RichTextEditor } from "@primecoder/fast-ui/editor";
-import { FormRichTextField } from "@primecoder/fast-ui/editor-forms"; // with react-hook-form
+import { RichTextEditor } from "@primecoderin/fast-ui/editor";
+import { FormRichTextField } from "@primecoderin/fast-ui/editor-forms"; // with react-hook-form
 ```
 
 The two are separate entries so that using the editor alone does not need `react-hook-form`, and using the forms
@@ -837,7 +837,7 @@ navigation.
 
 ```tsx
 import { useState } from "react";
-import { AppShell, Container, SideNav, Stack, type SideNavProps } from "@primecoder/fast-ui";
+import { AppShell, Container, SideNav, Stack, type SideNavProps } from "@primecoderin/fast-ui";
 
 export function Layout({ sections }: { sections: SideNavProps["sections"] }) {
   const [navOpen, setNavOpen] = useState(false);
@@ -1287,7 +1287,7 @@ How the package is put together: what is in the repository, how it is built and 
 | `src/index.ts`, `forms.ts`, `charts.ts`, `editor.ts`, `editor-forms.ts` | The five entries. The package exports only what these export |
 | `stories/` | The Storybook documentation (the components, and `guides/`, which renders `docs/`), and the tests that run on it |
 | `tests/unit/` | Pure logic, tested in Node |
-| `mcp/` | The MCP server for coding assistants (`@primecoder/fast-ui-mcp`) |
+| `mcp/` | The MCP server for coding assistants (`@primecoderin/fast-ui-mcp`) |
 | `scripts/` | Generators: token names, fonts, the MCP catalogue, the component reference, `llms.txt` |
 | `docs/` | These guides |
 
@@ -1342,7 +1342,7 @@ A unit test fails while a generated file differs from what its command produces.
 
 ## The components have no styles
 
-Import the stylesheet once, at the app's entry: `import "@primecoder/fast-ui/styles.css";`. An app that runs its
+Import the stylesheet once, at the app's entry: `import "@primecoderin/fast-ui/styles.css";`. An app that runs its
 own Tailwind 4 imports `foundation.css` instead and lets its Tailwind scan the package: see
 Theme, branding and tokens (the "Theme, branding and tokens" section).
 
@@ -1362,7 +1362,7 @@ Component. If the message names the app's own file, that file uses a hook or an 
 ## "Cannot find module `react-hook-form`" (or `recharts`, `@tiptap/react`)
 
 Each belongs to an entry of its own and is an optional peer dependency. Install what the entry needs:
-`@primecoder/fast-ui/forms` needs `react-hook-form`, `/charts` needs `recharts`, `/editor` the four TipTap
+`@primecoderin/fast-ui/forms` needs `react-hook-form`, `/charts` needs `recharts`, `/editor` the four TipTap
 packages. The table is in Getting started (the "Getting started" section).
 
 ## The font is not Inter, or the page has no font
@@ -1427,21 +1427,21 @@ The package ships two plain Markdown files, following the [llms.txt](https://llm
 They are in the installed package, so a project can point its assistant at them without a network:
 
 ```
-node_modules/@primecoder/fast-ui/llms.txt
-node_modules/@primecoder/fast-ui/llms-full.txt
+node_modules/@primecoderin/fast-ui/llms.txt
+node_modules/@primecoderin/fast-ui/llms-full.txt
 ```
 
-For example, in a `CLAUDE.md` or `AGENTS.md`: "UI components come from `@primecoder/fast-ui`; read
-`node_modules/@primecoder/fast-ui/llms.txt` before using them." Or give the files to a tool that takes documentation
+For example, in a `CLAUDE.md` or `AGENTS.md`: "UI components come from `@primecoderin/fast-ui`; read
+`node_modules/@primecoderin/fast-ui/llms.txt` before using them." Or give the files to a tool that takes documentation
 as a file or a URL. In this repository, `npm run docs` regenerates them.
 
 ## The MCP server
 
-`@primecoder/fast-ui-mcp` gives Claude Code, Cursor, VS Code and other assistants the library's exact API: every
+`@primecoderin/fast-ui-mcp` gives Claude Code, Cursor, VS Code and other assistants the library's exact API: every
 component's props with types and defaults, the tokens, these guides and tested examples. Add it once:
 
 ```bash
-claude mcp add fast-ui -- npx -y @primecoder/fast-ui-mcp
+claude mcp add fast-ui -- npx -y @primecoderin/fast-ui-mcp
 ```
 
 Other clients, and what it offers: [the MCP server's README](https://github.com/primecoderIN/fast-ui-react/blob/master/mcp/README.md).
@@ -1490,7 +1490,7 @@ its own schedule: a token or prop that is renamed without a major version breaks
    tag `v<version>` (e.g. `git tag -a v0.2.0 -m "v0.2.0"`).
 7. **Publish.** Push the commit and tag (`git push origin master --follow-tags`). Pushing a `v*` tag triggers
    `.github/workflows/release.yml`, which verifies the tag matches both `package.json` versions, runs checks and
-   publishes both `@primecoder/fast-ui` and `@primecoder/fast-ui-mcp` with npm provenance. To publish manually instead,
+   publishes both `@primecoderin/fast-ui` and `@primecoderin/fast-ui-mcp` with npm provenance. To publish manually instead,
    run `npm publish` and `npm publish -w mcp` (each package's `prepack` builds it first). For a private feed, set
    `"publishConfig": { "registry": "https://<your-feed-address>/" }`.
 8. **Release notes.** Create the GitHub Release for the tag from the changelog entry.
@@ -1672,7 +1672,7 @@ The CSS variables a theme sets (`createTheme`) and the Tailwind utilities that r
 
 A star after a prop's name means it is required. Every component that renders an element also accepts `ref`, forwarded to it, and the props of the element it renders where its description says so. Text a user reads always arrives through props (see the "Prop conventions" section).
 
-## Main entry: `@primecoder/fast-ui`
+## Main entry: `@primecoderin/fast-ui`
 
 ### Components
 
@@ -1681,7 +1681,7 @@ A star after a prop's name means it is required. Every component that renders an
 A round badge with a person's initials, or a generic person when there is no name. Decorative.
 
 ```ts
-import { Avatar } from "@primecoder/fast-ui";
+import { Avatar } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -1698,7 +1698,7 @@ Tested examples: `stories/components/avatar.stories.tsx`, `stories/foundations/b
 A native button in one of the variants: primary for the one main action of a view, secondary (the default) for the rest, subtle in a toolbar, destructive to delete, icon for a lone glyph. Its type is "button" unless another is given, so it never submits a form by accident.
 
 ```ts
-import { Button } from "@primecoder/fast-ui";
+import { Button } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -1717,7 +1717,7 @@ Tested examples: `stories/components/button.stories.tsx`, `stories/components/to
 The checkbox square on its own, for form fields (inside a label) and table selection. It is the one place the foundation's checkbox look is defined.
 
 ```ts
-import { CheckboxBox } from "@primecoder/fast-ui";
+import { CheckboxBox } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -1741,7 +1741,7 @@ Tested examples: `stories/components/checkbox-box.stories.tsx`, `stories/foundat
 Code or a command in the system's monospace, with a button that copies it. A long line scrolls sideways (the box takes the keyboard focus then, so the keys scroll it); the text is plain, for the app to colour if it wants. Inline, it is a `<code>` in a sentence.
 
 ```ts
-import { CodeSnippet } from "@primecoder/fast-ui";
+import { CodeSnippet } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -1760,7 +1760,7 @@ Tested examples: `stories/components/code-snippet.stories.tsx`
 One section that opens and closes under a button: "Advanced options", "Show details". The button carries `aria-expanded`. For several in a stack, see Accordion.
 
 ```ts
-import { Collapsible } from "@primecoder/fast-ui";
+import { Collapsible } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -1780,7 +1780,7 @@ Tested examples: `stories/components/collapsible.stories.tsx`
 A page's content, centred, no wider than `size`, with room at both edges on a narrow screen.
 
 ```ts
-import { Container } from "@primecoder/fast-ui";
+import { Container } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -1795,7 +1795,7 @@ Tested examples: `stories/components/container.stories.tsx`
 A menu that opens where the pointer is, from a right click or a long press on its area, or from the keyboard's Menu key or Shift and F10 while the area (or something in it) has the focus. The area is a tab stop for that, and the browser sends those keys to it as a `contextmenu` event. Its items are the same as Menu's, and closing the menu puts the focus back. A context menu is a shortcut, never the only way: whatever it does must be reachable another way too.
 
 ```ts
-import { ContextMenu } from "@primecoder/fast-ui";
+import { ContextMenu } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -1812,7 +1812,7 @@ Tested examples: `stories/components/context-menu.stories.tsx`
 The page's main action as a round button fixed to a corner: "New order", "Compose". With `actions` it opens a menu of several above it. It sits on the sticky layer (`--fast-z-sticky`), below popups and dialogs. Use one per screen, for the action people come to the screen for.
 
 ```ts
-import { FloatingActionButton } from "@primecoder/fast-ui";
+import { FloatingActionButton } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -1832,7 +1832,7 @@ Tested examples: `stories/components/floating-action-button.stories.tsx`
 Children in equal columns: a set number (`columns`) or as many as fit (`minColumnWidth`, for cards that should wrap). A child that must span columns or rows is the app's own CSS to say.
 
 ```ts
-import { Grid } from "@primecoder/fast-ui";
+import { Grid } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -1849,7 +1849,7 @@ Tested examples: `stories/components/grid.stories.tsx`
 A panel that opens while the pointer is over its trigger, and stays open while it is over the panel. The trigger is a button, so Enter or Space opens it from the keyboard and Escape closes it. Focus is not moved into it, so a keyboard user stays on the trigger; for a panel that should take focus, use a menu or dialog instead.
 
 ```ts
-import { HoverPopover } from "@primecoder/fast-ui";
+import { HoverPopover } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -1868,7 +1868,7 @@ Tested examples: `stories/components/hover-popover.stories.tsx`
 An icon on a rounded tinted square, to head a card, a section or a row.
 
 ```ts
-import { IconTile } from "@primecoder/fast-ui";
+import { IconTile } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -1885,7 +1885,7 @@ Tested examples: `stories/components/icon-tile.stories.tsx`
 A failure that belongs to a part of a page, in one line: icon, message, optional retry.
 
 ```ts
-import { InlineError } from "@primecoder/fast-ui";
+import { InlineError } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -1902,7 +1902,7 @@ Tested examples: `stories/components/inline-error.stories.tsx`
 A keyboard key, drawn as a small key cap: "Press <Kbd>Esc</Kbd> to close". It is a `<kbd>`, so a screen reader knows it is a key. For a combination write one per key, `<Kbd>Ctrl</Kbd> + <Kbd>K</Kbd>`.
 
 ```ts
-import { Kbd } from "@primecoder/fast-ui";
+import { Kbd } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -1917,7 +1917,7 @@ Tested examples: `stories/components/kbd.stories.tsx`
 Text that goes somewhere. A plain `<a>` by default; with `render` it is the app's router link, so navigation stays on the router and the look stays here. Its text, not colour alone, says it is a link: it is underlined on hover and focus.
 
 ```ts
-import { Link } from "@primecoder/fast-ui";
+import { Link } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -1933,7 +1933,7 @@ Tested examples: `stories/components/link.stories.tsx`
 A menu that opens from a button: items, radio choices, separators.
 
 ```ts
-import { Menu } from "@primecoder/fast-ui";
+import { Menu } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -1950,7 +1950,7 @@ Tested examples: `stories/components/menu.stories.tsx`
 An option that is on or off, with a check at the end edge while it is on ("Show grid", "Word wrap").
 
 ```ts
-import { MenuCheckboxItem } from "@primecoder/fast-ui";
+import { MenuCheckboxItem } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -1967,7 +1967,7 @@ import { MenuCheckboxItem } from "@primecoder/fast-ui";
 Items under a small heading: "Sort by", "View".
 
 ```ts
-import { MenuGroup } from "@primecoder/fast-ui";
+import { MenuGroup } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -1981,7 +1981,7 @@ import { MenuGroup } from "@primecoder/fast-ui";
 One command of a `Menu`: a label with an optional icon. `tone="danger"` marks one that deletes or removes.
 
 ```ts
-import { MenuItem } from "@primecoder/fast-ui";
+import { MenuItem } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -1998,7 +1998,7 @@ import { MenuItem } from "@primecoder/fast-ui";
 An item that goes to a page: a real link, so it can be opened in a new tab and a screen reader announces it as one.
 
 ```ts
-import { MenuLinkItem } from "@primecoder/fast-ui";
+import { MenuLinkItem } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2014,7 +2014,7 @@ import { MenuLinkItem } from "@primecoder/fast-ui";
 A set of mutually exclusive choices; the one in force is ticked.
 
 ```ts
-import { MenuRadioGroup } from "@primecoder/fast-ui";
+import { MenuRadioGroup } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2030,7 +2030,7 @@ import { MenuRadioGroup } from "@primecoder/fast-ui";
 A radio choice: the label, with a check at the end edge when it is the one in force.
 
 ```ts
-import { MenuRadioItem } from "@primecoder/fast-ui";
+import { MenuRadioItem } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2044,7 +2044,7 @@ import { MenuRadioItem } from "@primecoder/fast-ui";
 A rule between groups of items, e.g. before a destructive one.
 
 ```ts
-import { MenuSeparator } from "@primecoder/fast-ui";
+import { MenuSeparator } from "@primecoderin/fast-ui";
 ```
 
 This component takes no props.
@@ -2055,7 +2055,7 @@ This component takes no props.
 An item that opens a menu of its own beside it, with a chevron that points the way the page reads. The arrow keys open it (toward the end edge) and close it (toward the start edge).
 
 ```ts
-import { MenuSubmenu } from "@primecoder/fast-ui";
+import { MenuSubmenu } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2071,7 +2071,7 @@ import { MenuSubmenu } from "@primecoder/fast-ui";
 A code entered one digit per box, for the codes emailed to a user. Typing moves on to the next box, Backspace on an empty box steps back, the arrow keys move between boxes. A pasted code (Ctrl/Cmd+V, the context menu, a long press on a phone) or one the browser fills in from a message fills all the boxes at once, wherever it lands, with anything that is not a digit left out. Copy and cut take the whole code, not one box of it. The boxes read left to right in every language, as the digits of a number do.
 
 ```ts
-import { OtpInput } from "@primecoder/fast-ui";
+import { OtpInput } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2095,7 +2095,7 @@ Tested examples: `stories/components/otp-input.stories.tsx`
 A panel that opens from a button and holds controls the person works in, such as a column chooser: a heading, a few rows of checkboxes, a link. Focus moves into it when it opens, Escape or a click outside closes it, and focus returns to the button. For a list of actions use Menu; for a panel that only explains, HoverPopover.
 
 ```ts
-import { Popover } from "@primecoder/fast-ui";
+import { Popover } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2113,7 +2113,7 @@ Tested examples: `stories/components/popover.stories.tsx`
 A thin bar with a block sliding across it: something is loading, with no way to say how far. For a visitor who asks for reduced motion the block does not move: the whole bar shows, faded.
 
 ```ts
-import { ProgressBar } from "@primecoder/fast-ui";
+import { ProgressBar } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2129,7 +2129,7 @@ Tested examples: `stories/components/progress-bar.stories.tsx`
 A rating of stars. Each star is a radio button, so the arrow keys move and choose, Tab enters the group once, and a screen reader announces each star by `getValueLabel`. The stars under the pointer preview the choice. With `readOnly` it is an image that shows the rating. Whole stars only.
 
 ```ts
-import { Rating } from "@primecoder/fast-ui";
+import { Rating } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2159,7 +2159,7 @@ Tested examples: `stories/components/rating.stories.tsx`
 A region that scrolls with the design system's own slim scrollbars, which show while the pointer is over it or it scrolls. The browser's scrolling still does the work (wheel, touch, keys), so it feels native. Give it a height or width through `style`.
 
 ```ts
-import { ScrollArea } from "@primecoder/fast-ui";
+import { ScrollArea } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2177,7 +2177,7 @@ Tested examples: `stories/components/scroll-area.stories.tsx`
 A few mutually exclusive choices in a grey pill, the chosen one raised on white in teal text. For a view filter that applies at once (All, Active, Inactive); the arrow keys move and choose, like a radio group, which it is.
 
 ```ts
-import { SegmentedControl } from "@primecoder/fast-ui";
+import { SegmentedControl } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2196,7 +2196,7 @@ Tested examples: `stories/components/segmented-control.stories.tsx`, `stories/fo
 A thin rule between groups. It is `role="separator"`, so a screen reader announces the break.
 
 ```ts
-import { Separator } from "@primecoder/fast-ui";
+import { Separator } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2212,7 +2212,7 @@ Tested examples: `stories/components/separator.stories.tsx`
 Placeholder for a card: a heading line and two lines of text.
 
 ```ts
-import { SkeletonCard } from "@primecoder/fast-ui";
+import { SkeletonCard } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2225,7 +2225,7 @@ import { SkeletonCard } from "@primecoder/fast-ui";
 One placeholder bar. Decorative: the region around it carries the label.
 
 ```ts
-import { SkeletonItem } from "@primecoder/fast-ui";
+import { SkeletonItem } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2240,7 +2240,7 @@ import { SkeletonItem } from "@primecoder/fast-ui";
 Placeholder rows for a table that is loading.
 
 ```ts
-import { SkeletonTable } from "@primecoder/fast-ui";
+import { SkeletonTable } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2255,7 +2255,7 @@ import { SkeletonTable } from "@primecoder/fast-ui";
 Placeholder lines for text that has not arrived.
 
 ```ts
-import { SkeletonText } from "@primecoder/fast-ui";
+import { SkeletonText } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2270,7 +2270,7 @@ Tested examples: `stories/components/skeleton.stories.tsx`
 A slider for a number between `min` and `max`, or for a range of two. The arrow keys move a thumb by `step`, Page Up and Page Down by `largeStep`, Home and End to the ends; dragging the track moves the nearest thumb. It follows the page's direction: in right to left the minimum is at the right.
 
 ```ts
-import { Slider } from "@primecoder/fast-ui";
+import { Slider } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2302,7 +2302,7 @@ Tested examples: `stories/components/slider.stories.tsx`
 A spinning arc on a faint ring.
 
 ```ts
-import { Spinner } from "@primecoder/fast-ui";
+import { Spinner } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2319,7 +2319,7 @@ Tested examples: `stories/components/spinner.stories.tsx`
 Children in a row or a column with a gap between them: the layout most of a page is. It sets no colour, size or padding of its own. In a right-to-left page a row runs right to left.
 
 ```ts
-import { Stack } from "@primecoder/fast-ui";
+import { Stack } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2338,7 +2338,7 @@ Tested examples: `stories/components/stack.stories.tsx`
 An icon on a round tinted disc: the mark of an empty, success, error or confirmation state.
 
 ```ts
-import { StateIcon } from "@primecoder/fast-ui";
+import { StateIcon } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2355,7 +2355,7 @@ Tested examples: `stories/components/state-icon.stories.tsx`
 Maps a status to a consistent pill. The caller decides which status gets which tone.
 
 ```ts
-import { StatusBadge } from "@primecoder/fast-ui";
+import { StatusBadge } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2373,7 +2373,7 @@ Tested examples: `stories/components/status-badge.stories.tsx`
 A row of tabs with an underline on the selected one, above the selected tab's panel.
 
 ```ts
-import { Tabs } from "@primecoder/fast-ui";
+import { Tabs } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2394,7 +2394,7 @@ Tested examples: `stories/components/tabs.stories.tsx`, `stories/foundations/bra
 A pill that labels: a category (neutral) or a count (brand). A status takes StatusBadge instead.
 
 ```ts
-import { Tag } from "@primecoder/fast-ui";
+import { Tag } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2412,7 +2412,7 @@ Tested examples: `stories/components/tag.stories.tsx`, `stories/foundations/bran
 A two-state button (bold, favourite, mute): `aria-pressed` follows `pressed`. For one choice among several, see ToggleGroup.
 
 ```ts
-import { ToggleButton } from "@primecoder/fast-ui";
+import { ToggleButton } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2433,7 +2433,7 @@ Tested examples: `stories/components/toggle-button.stories.tsx`
 Buttons joined in a row, each pressed or not. One at a time by default, any number with `multiple`; pressing the pressed item releases it, so the value can be empty. For a choice that is always one of several, with the arrow keys moving and choosing, see SegmentedControl. The arrow keys move between the items; Space or Enter presses.
 
 ```ts
-import { ToggleGroup } from "@primecoder/fast-ui";
+import { ToggleGroup } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2454,7 +2454,7 @@ Tested examples: `stories/components/toggle-group.stories.tsx`
 A short label shown on hover and keyboard focus. Supplementary only: it never appears on touch, so the trigger must have its own accessible name.
 
 ```ts
-import { Tooltip } from "@primecoder/fast-ui";
+import { Tooltip } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2470,7 +2470,7 @@ Tested examples: `stories/components/tooltip.stories.tsx`
 Text in one of the type scale's styles. Use it where a heading or paragraph must match the foundation.
 
 ```ts
-import { Typography } from "@primecoder/fast-ui";
+import { Typography } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2489,7 +2489,7 @@ Tested examples: `stories/components/typography.stories.tsx`
 Applies the theme, text direction and tenant branding, and hosts the app toaster and the shared tooltip delay. The theme is `data-theme` and the direction is `dir`, both on <html>: the CSS variables switch on the first, logical utilities and the font on the second. They go on the root, not a wrapper element, because Base UI portals (menus, dialogs, tooltips, toasts) render into <body> and would otherwise sit outside a wrapper's theme. DirectionProvider only tells Base UI's own behaviour (arrow keys, popup placement) which way the text runs; it does not touch the DOM. CSPProvider gives Base UI's own inline tags the page's nonce, and the provider puts it on the <style> elements it adds itself, so a strict policy allows them all. One provider per page: what it sets lives on <html>. A provider inside another only tells Base UI's behaviour its `direction` (put the same `dir` on that part of the page yourself); the outer one keeps the theme, the branding and the toaster, so the two cannot undo each other. When the provider unmounts, <html> gets back the `dir` and `data-theme` it had before (none, or the server's), and the theme's and branding's <style> elements go.
 
 ```ts
-import { DesignSystemProvider } from "@primecoder/fast-ui";
+import { DesignSystemProvider } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2511,7 +2511,7 @@ Tested examples: `stories/foundations/theming.stories.tsx`
 Sections that open and close: a heading each, the content under it while it is open. One open at a time by default, any number with `multiple`. Each heading is a button, so Enter and Space open it, and the up and down arrow keys move between the headings. The height eases open (and does not move for a visitor who asks for less motion).
 
 ```ts
-import { Accordion } from "@primecoder/fast-ui";
+import { Accordion } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2532,7 +2532,7 @@ Tested examples: `stories/patterns/accordion.stories.tsx`
 An inline notification: icon, title, description, an optional action and a close button. An error alert is announced when it appears (`role="alert"`). The other tones are status regions (`role="status"`): a change to their text while they are shown is announced at the next pause, but one that appears with its text is often not announced at all. For a message that must be heard as it happens (a save that worked), keep the Alert on the page and change its text, or say it in another region that is already there.
 
 ```ts
-import { Alert } from "@primecoder/fast-ui";
+import { Alert } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2552,7 +2552,7 @@ Tested examples: `stories/patterns/alert.stories.tsx`
 The frame of an application: a sticky header, the navigation down the side, and the page. From the `md` breakpoint the navigation is a column beside the page (`--fast-size-sidenav` wide, `--fast-size-sidenav-collapsed` when collapsed); on a narrower screen it is a drawer that the header's menu button opens and its own close button, Escape or a tap on the page closes, and that closes by itself if the window grows. The page is a `<main>` that a skip link reaches. The sizes are tokens.
 
 ```ts
-import { AppShell } from "@primecoder/fast-ui";
+import { AppShell } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2573,7 +2573,7 @@ Tested examples: `stories/patterns/app-shell.stories.tsx`
 A text input with suggestions: the value is whatever is typed, and a list of the suggestions that contain it offers to complete it. Unlike Combobox the text need not be one of the suggestions. The arrow keys move through the list and Enter takes the suggestion.
 
 ```ts
-import { Autocomplete } from "@primecoder/fast-ui";
+import { Autocomplete } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2603,7 +2603,7 @@ Tested examples: `stories/patterns/autocomplete.stories.tsx`
 The path to the current page: each ancestor a link, the page itself plain text marked `aria-current="page"`. It is a `<nav>` with an ordered list, so a screen reader announces how many levels there are. The separator points the way the page reads.
 
 ```ts
-import { Breadcrumbs } from "@primecoder/fast-ui";
+import { Breadcrumbs } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2619,7 +2619,7 @@ Tested examples: `stories/patterns/breadcrumbs.stories.tsx`
 A month of days on show, to pick one day or a range: the date picker's calendar, inline. The arrow buttons and Page Up and Page Down change the month, the month's name opens a list of months and years, and the arrow keys move between days (the other way in right to left). A range is two clicks, the start and then the end; a click before the start begins again. The weeks start on the locale's first day of the week.
 
 ```ts
-import { Calendar } from "@primecoder/fast-ui";
+import { Calendar } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2642,7 +2642,7 @@ Tested examples: `stories/patterns/calendar.stories.tsx`
 A surface that groups related content. Pass `onClick` to make the whole card a button: it becomes focusable, Enter and Space click it, and it lifts on hover. A button's content is read as one name, so a clickable card holds plain text: a heading inside it is not announced as a heading, and a control inside it is a control within a button. For a card with headings or its own controls, put a button or link inside the card instead.
 
 ```ts
-import { Card } from "@primecoder/fast-ui";
+import { Card } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2657,7 +2657,7 @@ Tested examples: `stories/patterns/card.stories.tsx`
 Slides in a row that scroll sideways and snap into place: swipe or scroll on a touch screen, the buttons and dots elsewhere. It is a native scroll area, so it needs no script to move and works with the arrow keys once focused. Every slide is in the page for a screen reader. Nothing moves by itself: there is no autoplay. The slides run the way the page reads.
 
 ```ts
-import { Carousel } from "@primecoder/fast-ui";
+import { Carousel } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2677,7 +2677,7 @@ Tested examples: `stories/patterns/carousel.stories.tsx`
 Choosing through levels: a country, then a region, then a city. A button shows the chosen path and opens columns, one for each level; choosing a step opens its children beside it, and choosing a last step ends the choice. In the columns the up and down keys move, the key toward the end edge opens a step and goes in, the key toward the start edge goes back out, and Enter chooses. For a list of one level, see Combobox.
 
 ```ts
-import { Cascader } from "@primecoder/fast-ui";
+import { Cascader } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2705,7 +2705,7 @@ Tested examples: `stories/patterns/cascader.stories.tsx`
 A checkbox with its label, hint and error. It is controlled: it shows `checked` and reports a change through `onCheckedChange`. Bound to react-hook-form, it is FormCheckboxField.
 
 ```ts
-import { CheckboxField } from "@primecoder/fast-ui";
+import { CheckboxField } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2729,7 +2729,7 @@ Tested examples: `stories/patterns/form-fields/checkbox-field.stories.tsx`
 A colour picker: a button showing the colour that opens a panel with an area for saturation (across) and brightness (up), a hue slider, the hex text and, if given, swatches. The value is hex text. The area is one slider for a screen reader, which reads its position through `labels.areaValue`; the arrow keys move it by 1 (10 with Shift). The panel is always left to right, like the colours it shows.
 
 ```ts
-import { ColorPicker } from "@primecoder/fast-ui";
+import { ColorPicker } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2756,7 +2756,7 @@ Tested examples: `stories/patterns/color-picker.stories.tsx`
 A select you can type into: the box shows the chosen option, typing filters the list to the options that contain the text, and the arrow keys and Enter choose. For a short list that needs no typing, see SelectField; for several choices, MultiSelect; for free text with suggestions, Autocomplete.
 
 ```ts
-import { Combobox } from "@primecoder/fast-ui";
+import { Combobox } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2786,7 +2786,7 @@ Tested examples: `stories/patterns/combobox.stories.tsx`
 A search box over a list of commands, opened over the page: type to narrow the list, the arrow keys move through it, Enter runs the command and Escape closes. The app opens it, usually from a shortcut such as Ctrl or Cmd and K, and says what each command does. To a screen reader it is a dialog holding a combobox whose list is announced.
 
 ```ts
-import { CommandPalette } from "@primecoder/fast-ui";
+import { CommandPalette } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2803,7 +2803,7 @@ Tested examples: `stories/patterns/command-palette.stories.tsx`
 An edge-to-edge table. When rows are activatable, a click is ignored while the user has text selected, so copying a cell's text does not navigate away.
 
 ```ts
-import { DataTable } from "@primecoder/fast-ui";
+import { DataTable } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2831,7 +2831,7 @@ Tested examples: `stories/patterns/data-table.stories.tsx`
 A field that picks a start and an end day: a button showing the range that opens a calendar, where the first click is the start and the second the end, and the panel closes. The value is two day texts. For one day, see DateTimePicker; for a calendar that is always on show, see Calendar.
 
 ```ts
-import { DateRangePicker } from "@primecoder/fast-ui";
+import { DateRangePicker } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2861,7 +2861,7 @@ Tested examples: `stories/patterns/date-range-picker.stories.tsx`
 A date and time picker: a read-only field with a calendar glyph that opens a panel with the month, the days, the time sliders and Today or Now, Clear and Done. It is a button, so the value is picked and never typed, and it holds its value as the plain text a native `<input type="date">` holds (see `value`), so a form's schema and the code that turns the text into a request need nothing picker-specific. For a field with a label bound to react-hook-form use FormDateTimeField.
 
 ```ts
-import { DateTimePicker } from "@primecoder/fast-ui";
+import { DateTimePicker } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2897,7 +2897,7 @@ Tested examples: `stories/patterns/date-time-picker.stories.tsx`
 The details of one record as term and value pairs: an order's status, date and total. It is a `<dl>`, so a screen reader announces each value with its term. For a table of many records, see DataTable.
 
 ```ts
-import { DescriptionList } from "@primecoder/fast-ui";
+import { DescriptionList } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2914,7 +2914,7 @@ Tested examples: `stories/patterns/description-list.stories.tsx`
 A modal dialog, opened and closed by its caller through `open` and `onOpenChange`: a header with an icon tile, eyebrow, title and close button, a body that scrolls, and a footer of actions.
 
 ```ts
-import { Dialog } from "@primecoder/fast-ui";
+import { Dialog } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2938,7 +2938,7 @@ Tested examples: `stories/patterns/dialog.stories.tsx`
 A full-height panel that slides in at one edge over a dimmed page: navigation on a narrow screen (`start`), or filters and details (`end`). A header (glyph, title, an action), scrolling content and a footer; with `hideTitle`, only the content. Opening it puts the cursor in its first field, if it has one; Escape or a click on the page closes it, and focus stays inside while it is open.
 
 ```ts
-import { Drawer } from "@primecoder/fast-ui";
+import { Drawer } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2963,7 +2963,7 @@ Tested examples: `stories/patterns/drawer.stories.tsx`
 What a view shows when it has nothing to show: a title, an optional line, an icon and a call to action. It is a status region by default and an alert with `announce="assertive"` for a failure. A status region that appears with its text is often not announced, so where an empty result must be heard as it happens (a search that found nothing), also say so in a region that is already on the page, such as a results count. `variant="inline"` is the compact form for a table's empty row.
 
 ```ts
-import { EmptyState } from "@primecoder/fast-ui";
+import { EmptyState } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -2984,7 +2984,7 @@ Tested examples: `stories/patterns/empty-state.stories.tsx`
 The shared shell of every form field: label, control, validation message and hint, in a column or with the label beside the control. The field's state (invalid, and touched and dirty when a form library tracks them) goes through Base UI's Field, so the control is labelled and described for assistive technology automatically (for a control Base UI does not describe, see `messageIds`). Every field of the design system is built on it.
 
 ```ts
-import { FieldFrame } from "@primecoder/fast-ui";
+import { FieldFrame } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3014,7 +3014,7 @@ Tested examples: `stories/patterns/form-fields/field-frame.stories.tsx`
 A drop area and a button for choosing files, and the list of what was chosen, each with its size, a progress bar if the app reports one, and a button that removes it. Files are checked against `accept`, `maxSize` and `maxFiles` as they are added; what is refused is reported, not shown, so the app words it. The drop is for the pointer; the button is for everyone else. Sending the files is the app's; a form the browser submits itself sends them under `name`. A file's error is announced when the app sets it, and describes its Remove button.
 
 ```ts
-import { FileUpload } from "@primecoder/fast-ui";
+import { FileUpload } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3048,7 +3048,7 @@ Tested examples: `stories/patterns/file-upload.stories.tsx`
 Rows of text with an icon or avatar at the start and something at the end: contacts, files, notifications. A row can be a link, or a choice (one, or several, with the arrow keys or Tab and Space). Plain, it is a list a screen reader counts. For many records with columns, see DataTable.
 
 ```ts
-import { List } from "@primecoder/fast-ui";
+import { List } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3068,7 +3068,7 @@ Tested examples: `stories/patterns/list.stories.tsx`
 A text area that suggests people as you type their name after "@": the list filters as you type, the arrow keys move through it, Enter or Tab writes the name into the text and Escape closes the list. The value is plain text, so the app finds the mentions it needs in it. To a screen reader it is a text box whose suggestions are announced as the arrow keys move through them.
 
 ```ts
-import { MentionsInput } from "@primecoder/fast-ui";
+import { MentionsInput } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3100,7 +3100,7 @@ Tested examples: `stories/patterns/mentions-input.stories.tsx`
 An application's menu bar (File, Edit, View): a row of menus that is one stop in the Tab order. The left and right arrow keys move between the menus (the other way in right to left), and while one is open, moving to another opens it at once. Each menu's items are Menu's.
 
 ```ts
-import { Menubar } from "@primecoder/fast-ui";
+import { Menubar } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3116,7 +3116,7 @@ Tested examples: `stories/patterns/menubar.stories.tsx`
 One menu of a Menubar.
 
 ```ts
-import { MenubarMenu } from "@primecoder/fast-ui";
+import { MenubarMenu } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3130,7 +3130,7 @@ import { MenubarMenu } from "@primecoder/fast-ui";
 A select for several options. The chosen ones are chips in the box, each with a button that removes it, and the box grows onto more lines as chips are added. Typing filters the list, the arrow keys and Enter add an option and the list stays open for the next; Backspace in the empty input removes the last chip.
 
 ```ts
-import { MultiSelect } from "@primecoder/fast-ui";
+import { MultiSelect } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3159,7 +3159,7 @@ Tested examples: `stories/patterns/multi-select.stories.tsx`
 The top navigation of a site: links, and buttons that open a panel of more links. The panels open on hover and on click, and the arrow keys move between the items and into a panel; Escape closes one. For navigation down the side of the page, see SideNav.
 
 ```ts
-import { NavigationMenu } from "@primecoder/fast-ui";
+import { NavigationMenu } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3175,7 +3175,7 @@ Tested examples: `stories/patterns/navigation-menu.stories.tsx`
 A number input with a button at each end to step it. Typing is free and checked on leaving (a number out of `min` and `max` snaps back), the up and down arrow keys step, and `format` and `locale` write the number the way the user reads it. The number reads left to right in a right-to-left language too, while the buttons follow the page. Inside a FormNumberField it is labelled and described by the field.
 
 ```ts
-import { NumberField } from "@primecoder/fast-ui";
+import { NumberField } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3211,7 +3211,7 @@ Tested examples: `stories/patterns/number-field.stories.tsx`
 Previous, page numbers, next, a page-size select and a "Showing 1–20 of 250" summary.
 
 ```ts
-import { Pagination } from "@primecoder/fast-ui";
+import { Pagination } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3231,7 +3231,7 @@ Tested examples: `stories/foundations/branding.stories.tsx`, `stories/patterns/p
 A phone number: a searchable calling-code picker and a digits-only number in one box, holding the number in E.164. The box is always left to right: numbers read that way in a right-to-left language too. A number pasted with its calling code ("+44 7700 900123") sets the code as well as the digits. It is controlled: it shows `value` and reports each change through `onValueChange`; clearing the digits keeps the calling code shown. Bound to react-hook-form, it is FormPhoneField.
 
 ```ts
-import { PhoneField } from "@primecoder/fast-ui";
+import { PhoneField } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3262,7 +3262,7 @@ Tested examples: `stories/patterns/form-fields/phone-field.stories.tsx`
 A labelled radio group with the design system's hint and error. It is controlled: it checks the option whose `value` is `value` and reports a choice through `onValueChange`. Bound to react-hook-form, it is FormRadioGroupField.
 
 ```ts
-import { RadioGroupField } from "@primecoder/fast-ui";
+import { RadioGroupField } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3289,7 +3289,7 @@ Tested examples: `stories/patterns/form-fields/radio-group-field.stories.tsx`
 Panels with dividers between them that the person drags to give one more room and the next less. The dividers are focusable separators with a value, so the arrow keys move them too (1%, or 10% with Shift), and Home and End take the panel before to its least and most. Side by side, the panels run the way the page reads. Give the container a height.
 
 ```ts
-import { ResizablePanels } from "@primecoder/fast-ui";
+import { ResizablePanels } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3309,7 +3309,7 @@ Tested examples: `stories/patterns/resizable-panels.stories.tsx`
 Figma's search input: a magnifier at the start and, once there is text, a clear button at the end. It is the box every input uses (`fieldControl`), so it hovers, focuses and disables like them and lines up beside a FormTextField in a filter bar. Controlled; the caller debounces.
 
 ```ts
-import { SearchInput } from "@primecoder/fast-ui";
+import { SearchInput } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3330,7 +3330,7 @@ Tested examples: `stories/patterns/search-input.stories.tsx`
 A labelled select with the design system's hint and error. It is controlled: it shows the option whose `value` is `value` and reports a choice through `onValueChange`. Bound to react-hook-form, it is FormSelectField.
 
 ```ts
-import { SelectField } from "@primecoder/fast-ui";
+import { SelectField } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3360,7 +3360,7 @@ Tested examples: `stories/patterns/form-fields/select-field.stories.tsx`
 The navigation down the side of an app: sections of items with glyphs, the page the person is on highlighted, groups that open a list under them, and a collapsed form that is only icons. It is a `<nav>`; the current item is `aria-current="page"`. Put it in AppShell, which gives it a column and turns it into a drawer on a narrow screen.
 
 ```ts
-import { SideNav } from "@primecoder/fast-ui";
+import { SideNav } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3380,7 +3380,7 @@ Tested examples: `stories/patterns/side-nav.stories.tsx`
 One figure with its label, and optionally a line of context, an icon and a trend. On its own it is a card; inside a `StatGroup` it is one of the group's items, drawn as the group's variant asks.
 
 ```ts
-import { Stat } from "@primecoder/fast-ui";
+import { Stat } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3400,7 +3400,7 @@ Tested examples: `stories/foundations/branding.stories.tsx`, `stories/patterns/s
 A named list of `Stat`s in a row, as separate cards (`cards`) or one card split into cells (`strip`). The items stack on a narrow screen. <StatGroup aria-label="Order summary"> <Stat label="Orders" value={128} description="this month" icon={<ShoppingCart />} /> <Stat label="Failed" value={4} icon={<CircleAlert />} tone="error" /> </StatGroup>
 
 ```ts
-import { StatGroup } from "@primecoder/fast-ui";
+import { StatGroup } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3417,7 +3417,7 @@ Tested examples: `stories/foundations/branding.stories.tsx`
 The steps of a process and where the person is in it: done, current, ahead. An ordered list, so a screen reader announces "step 2 of 4"; the current step is `aria-current="step"` and a step that is done says so through `labels.completed`. With `onStepClick` the steps that are done are buttons that go back.
 
 ```ts
-import { Stepper } from "@primecoder/fast-ui";
+import { Stepper } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3437,7 +3437,7 @@ Tested examples: `stories/patterns/stepper.stories.tsx`
 A switch with its label: a settings row, the label at the start and the switch at the far end. It is controlled: it shows `checked` and reports a change through `onCheckedChange`. Bound to react-hook-form, it is FormSwitchField.
 
 ```ts
-import { SwitchField } from "@primecoder/fast-ui";
+import { SwitchField } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3459,7 +3459,7 @@ Tested examples: `stories/patterns/form-fields/switch-field.stories.tsx`
 A named list of removable tags: light brand-tinted pills, each a button that removes its tag, and an optional "Clear all". The applied filters of a list, the recipients of a message, chosen labels. Renders nothing when there are no items. A remove button or Clear all that had the keyboard focus takes it away with itself, so once the app has removed the tag the focus moves on: to the tag now in its place, to the one before when it was the last, and to `emptyFocusRef` when none is left.
 
 ```ts
-import { TagGroup } from "@primecoder/fast-ui";
+import { TagGroup } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3479,7 +3479,7 @@ Tested examples: `stories/patterns/tag-group.stories.tsx`
 An input that turns what is typed into tags: Enter or a separator (a comma) ends a tag, a tag is removed with the button on it or with Backspace in the empty input, and text left in the input when it is left becomes a tag. For a choice from a fixed list, see MultiSelect.
 
 ```ts
-import { TagsInput } from "@primecoder/fast-ui";
+import { TagsInput } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3510,7 +3510,7 @@ Tested examples: `stories/patterns/tags-input.stories.tsx`
 A labelled multi-line input with the design system's hint and error. It is controlled: it shows `value` and reports each change through `onValueChange`. Bound to react-hook-form, it is FormTextAreaField.
 
 ```ts
-import { TextAreaField } from "@primecoder/fast-ui";
+import { TextAreaField } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3541,7 +3541,7 @@ Tested examples: `stories/patterns/form-fields/text-area-field.stories.tsx`
 A labelled text input with the design system's hint, error and confirmation. It is controlled: it shows `value` and reports each change through `onValueChange`. Bound to react-hook-form, it is FormTextField.
 
 ```ts
-import { TextField } from "@primecoder/fast-ui";
+import { TextField } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3570,7 +3570,7 @@ Tested examples: `stories/patterns/form-fields/text-field.stories.tsx`
 Events in the order they happened, joined by a line, each with a dot, a title, the time and a description. An ordered list, so a screen reader counts the events. The caller sorts the events.
 
 ```ts
-import { Timeline } from "@primecoder/fast-ui";
+import { Timeline } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3586,7 +3586,7 @@ Tested examples: `stories/patterns/timeline.stories.tsx`
 A row of controls that is one stop in the Tab order: Tab enters it, the arrow keys move between the buttons, and Tab leaves it. For formatting, view and editing controls (a text editor's bold, italic, link), where Tab through twenty buttons would be a burden.
 
 ```ts
-import { Toolbar } from "@primecoder/fast-ui";
+import { Toolbar } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3603,7 +3603,7 @@ Tested examples: `stories/patterns/toolbar.stories.tsx`
 A button in a Toolbar.
 
 ```ts
-import { ToolbarButton } from "@primecoder/fast-ui";
+import { ToolbarButton } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3621,7 +3621,7 @@ import { ToolbarButton } from "@primecoder/fast-ui";
 A thin rule between groups of buttons in a Toolbar.
 
 ```ts
-import { ToolbarSeparator } from "@primecoder/fast-ui";
+import { ToolbarSeparator } from "@primecoderin/fast-ui";
 ```
 
 This component takes no props.
@@ -3632,7 +3632,7 @@ This component takes no props.
 A guided walk through the page: one step at a time points at a part of it with a ring and a card, and the card's buttons go back and on. The page is dimmed around the ring but not blocked, and Escape ends the tour. The focus starts on the card's Next button; on each later step it moves to the step's title, so a screen reader reads the new step. The app decides when to show it (a first visit) and remembers that it has. A step whose target is not on the page is not shown, so a tour should only open once its targets are there.
 
 ```ts
-import { Tour } from "@primecoder/fast-ui";
+import { Tour } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3651,7 +3651,7 @@ Tested examples: `stories/patterns/tour.stories.tsx`
 Two lists with the items between them moved by buttons: pick from what is available into what is chosen. Tick items in either list and press the arrow; the double arrows move every item that can move. For a few options, a MultiSelect is quicker; this is for long lists where seeing both sides matters.
 
 ```ts
-import { TransferList } from "@primecoder/fast-ui";
+import { TransferList } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3674,7 +3674,7 @@ Tested examples: `stories/patterns/transfer-list.stories.tsx`
 A searchable single-select for two-level lists such as an organization and its departments. Children are listed indented beneath their parent, and each child's option is described by its parent's name, so a screen reader that reads the options one by one says which parent a child is under. Typing keeps a parent that matches itself or through any child, and shows all of a matching parent's children, or only the matching children otherwise.
 
 ```ts
-import { TreeSelect } from "@primecoder/fast-ui";
+import { TreeSelect } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3702,7 +3702,7 @@ Tested examples: `stories/patterns/tree-select.stories.tsx`
 A tree of items that open and close: folders and files, a hierarchy of categories. A tree is one stop in the Tab order; the arrow keys do the rest: Up and Down move through what is showing, the key toward the end edge opens a branch (and, on an open one, goes to its first child), the key toward the start edge closes it (and, on a closed one, goes to its parent), Home and End go to the first and last, Enter or Space chooses, and typing the start of a label goes to the next item that has it. A click chooses an item and opens or closes a branch; a disabled item can be reached but not chosen, opened or closed. For picking one value from a list, see TreeSelect.
 
 ```ts
-import { TreeView } from "@primecoder/fast-ui";
+import { TreeView } from "@primecoderin/fast-ui";
 ```
 
 | Prop | Type | Default | Description |
@@ -3718,7 +3718,7 @@ import { TreeView } from "@primecoder/fast-ui";
 
 Tested examples: `stories/patterns/tree-view.stories.tsx`
 
-## Form fields bound to react-hook-form: `@primecoder/fast-ui/forms`
+## Form fields bound to react-hook-form: `@primecoderin/fast-ui/forms`
 
 ### Patterns
 
@@ -3727,7 +3727,7 @@ Tested examples: `stories/patterns/tree-view.stories.tsx`
 An Autocomplete in a field, bound to a react-hook-form string field holding the text.
 
 ```ts
-import { FormAutocompleteField } from "@primecoder/fast-ui/forms";
+import { FormAutocompleteField } from "@primecoderin/fast-ui/forms";
 ```
 
 | Prop | Type | Default | Description |
@@ -3755,7 +3755,7 @@ Tested examples: `stories/patterns/form-fields/form-autocomplete-field.stories.t
 A Cascader in a field, bound to a react-hook-form field holding the path: an array of the `value` of each step.
 
 ```ts
-import { FormCascaderField } from "@primecoder/fast-ui/forms";
+import { FormCascaderField } from "@primecoderin/fast-ui/forms";
 ```
 
 | Prop | Type | Default | Description |
@@ -3783,7 +3783,7 @@ Tested examples: `stories/patterns/form-fields/form-cascader-field.stories.tsx`
 A CheckboxField bound to a boolean react-hook-form field, with consistent error display.
 
 ```ts
-import { FormCheckboxField } from "@primecoder/fast-ui/forms";
+import { FormCheckboxField } from "@primecoderin/fast-ui/forms";
 ```
 
 | Prop | Type | Default | Description |
@@ -3805,7 +3805,7 @@ Tested examples: `stories/patterns/form-fields/form-checkbox-field.stories.tsx`
 A ColorPicker in a field, bound to a react-hook-form string field holding the colour as "#rrggbb" (or "" for none).
 
 ```ts
-import { FormColorField } from "@primecoder/fast-ui/forms";
+import { FormColorField } from "@primecoderin/fast-ui/forms";
 ```
 
 | Prop | Type | Default | Description |
@@ -3832,7 +3832,7 @@ Tested examples: `stories/patterns/form-fields/form-color-field.stories.tsx`
 A Combobox in a field, bound to a react-hook-form string field holding the chosen option's `value`.
 
 ```ts
-import { FormComboboxField } from "@primecoder/fast-ui/forms";
+import { FormComboboxField } from "@primecoderin/fast-ui/forms";
 ```
 
 | Prop | Type | Default | Description |
@@ -3860,7 +3860,7 @@ Tested examples: `stories/patterns/form-fields/form-combobox-field.stories.tsx`
 A DateRangePicker in a field, bound to a react-hook-form field holding `{ start, end }`, "yyyy-MM-dd" each.
 
 ```ts
-import { FormDateRangeField } from "@primecoder/fast-ui/forms";
+import { FormDateRangeField } from "@primecoderin/fast-ui/forms";
 ```
 
 | Prop | Type | Default | Description |
@@ -3890,7 +3890,7 @@ Tested examples: `stories/patterns/form-fields/form-date-range-field.stories.tsx
 A date, a date and time or a time, picked from a panel and bound to react-hook-form: the field value is the text a native input holds ("2026-10-24", "2026-10-24T14:05", "14:05"), so it takes the place of `FormTextField type="date"` (or "time") with the schema and the request code unchanged. See DateTimePicker for what the panel offers.
 
 ```ts
-import { FormDateTimeField } from "@primecoder/fast-ui/forms";
+import { FormDateTimeField } from "@primecoderin/fast-ui/forms";
 ```
 
 | Prop | Type | Default | Description |
@@ -3927,7 +3927,7 @@ Tested examples: `stories/patterns/form-date-time-field.stories.tsx`
 A FileUpload in a field, bound to a react-hook-form field holding an array of `File`s.
 
 ```ts
-import { FormFileUploadField } from "@primecoder/fast-ui/forms";
+import { FormFileUploadField } from "@primecoderin/fast-ui/forms";
 ```
 
 | Prop | Type | Default | Description |
@@ -3958,7 +3958,7 @@ Tested examples: `stories/patterns/form-fields/form-file-upload-field.stories.ts
 A MentionsInput in a field, bound to a react-hook-form string field holding the text.
 
 ```ts
-import { FormMentionsField } from "@primecoder/fast-ui/forms";
+import { FormMentionsField } from "@primecoderin/fast-ui/forms";
 ```
 
 | Prop | Type | Default | Description |
@@ -3987,7 +3987,7 @@ Tested examples: `stories/patterns/form-fields/form-mentions-field.stories.tsx`
 A MultiSelect in a field, bound to a react-hook-form field holding an array of the chosen options' `value`s.
 
 ```ts
-import { FormMultiSelectField } from "@primecoder/fast-ui/forms";
+import { FormMultiSelectField } from "@primecoderin/fast-ui/forms";
 ```
 
 | Prop | Type | Default | Description |
@@ -4014,7 +4014,7 @@ Tested examples: `stories/patterns/form-fields/form-multi-select-field.stories.t
 A NumberField in a field, bound to a react-hook-form field holding a number, or null while the field is empty.
 
 ```ts
-import { FormNumberField } from "@primecoder/fast-ui/forms";
+import { FormNumberField } from "@primecoderin/fast-ui/forms";
 ```
 
 | Prop | Type | Default | Description |
@@ -4048,7 +4048,7 @@ Tested examples: `stories/patterns/form-fields/form-number-field.stories.tsx`
 A PhoneField bound to a react-hook-form string field holding the number in E.164: the calling code and the digits with nothing between, e.g. "+12025550123" (`joinPhone` and `splitPhone` convert it). A searchable calling-code picker and a digits-only number share one box. The box is always left to right: numbers read that way in a right-to-left language too.
 
 ```ts
-import { FormPhoneField } from "@primecoder/fast-ui/forms";
+import { FormPhoneField } from "@primecoderin/fast-ui/forms";
 ```
 
 | Prop | Type | Default | Description |
@@ -4076,7 +4076,7 @@ Tested examples: `stories/patterns/form-fields/form-phone-field.stories.tsx`
 A RadioGroupField bound to react-hook-form. The field value is the chosen option's `value` string.
 
 ```ts
-import { FormRadioGroupField } from "@primecoder/fast-ui/forms";
+import { FormRadioGroupField } from "@primecoderin/fast-ui/forms";
 ```
 
 | Prop | Type | Default | Description |
@@ -4100,7 +4100,7 @@ Tested examples: `stories/patterns/form-fields/form-radio-group-field.stories.ts
 A Rating in a field, bound to a react-hook-form field holding a number from 0 (none) to the number of stars.
 
 ```ts
-import { FormRatingField } from "@primecoder/fast-ui/forms";
+import { FormRatingField } from "@primecoderin/fast-ui/forms";
 ```
 
 | Prop | Type | Default | Description |
@@ -4126,7 +4126,7 @@ Tested examples: `stories/patterns/form-fields/form-rating-field.stories.tsx`
 A SelectField bound to react-hook-form. The field value is the selected option's `value` string.
 
 ```ts
-import { FormSelectField } from "@primecoder/fast-ui/forms";
+import { FormSelectField } from "@primecoderin/fast-ui/forms";
 ```
 
 | Prop | Type | Default | Description |
@@ -4153,7 +4153,7 @@ Tested examples: `stories/patterns/form-fields/form-select-field.stories.tsx`
 A Slider in a field, bound to a react-hook-form field holding a number, or an array of numbers for a range (a thumb for each; name them with `thumbLabels`). A field with no value starts at `min`.
 
 ```ts
-import { FormSliderField } from "@primecoder/fast-ui/forms";
+import { FormSliderField } from "@primecoderin/fast-ui/forms";
 ```
 
 | Prop | Type | Default | Description |
@@ -4182,7 +4182,7 @@ Tested examples: `stories/patterns/form-fields/form-slider-field.stories.tsx`
 A SwitchField bound to a boolean react-hook-form field. With its label it is a settings row: the label at the start, the switch at the far end.
 
 ```ts
-import { FormSwitchField } from "@primecoder/fast-ui/forms";
+import { FormSwitchField } from "@primecoderin/fast-ui/forms";
 ```
 
 | Prop | Type | Default | Description |
@@ -4202,7 +4202,7 @@ Tested examples: `stories/patterns/form-fields/form-switch-field.stories.tsx`
 A TagsInput in a field, bound to a react-hook-form field holding an array of strings.
 
 ```ts
-import { FormTagsInputField } from "@primecoder/fast-ui/forms";
+import { FormTagsInputField } from "@primecoderin/fast-ui/forms";
 ```
 
 | Prop | Type | Default | Description |
@@ -4231,7 +4231,7 @@ Tested examples: `stories/patterns/form-fields/form-tags-input-field.stories.tsx
 A TextAreaField bound to react-hook-form, with consistent error display.
 
 ```ts
-import { FormTextAreaField } from "@primecoder/fast-ui/forms";
+import { FormTextAreaField } from "@primecoderin/fast-ui/forms";
 ```
 
 | Prop | Type | Default | Description |
@@ -4259,7 +4259,7 @@ Tested examples: `stories/patterns/form-fields/form-text-area-field.stories.tsx`
 A TextField bound to react-hook-form, with consistent error display.
 
 ```ts
-import { FormTextField } from "@primecoder/fast-ui/forms";
+import { FormTextField } from "@primecoderin/fast-ui/forms";
 ```
 
 | Prop | Type | Default | Description |
@@ -4287,7 +4287,7 @@ Tested examples: `stories/patterns/form-fields/form-text-field.stories.tsx`
 A TransferList in a field, bound to a react-hook-form field holding an array of the `id`s of the chosen items.
 
 ```ts
-import { FormTransferListField } from "@primecoder/fast-ui/forms";
+import { FormTransferListField } from "@primecoderin/fast-ui/forms";
 ```
 
 | Prop | Type | Default | Description |
@@ -4312,7 +4312,7 @@ Tested examples: `stories/patterns/form-fields/form-transfer-list-field.stories.
 A TreeSelect in a field, bound to a react-hook-form field holding the chosen option's id (or null).
 
 ```ts
-import { FormTreeSelectField } from "@primecoder/fast-ui/forms";
+import { FormTreeSelectField } from "@primecoderin/fast-ui/forms";
 ```
 
 | Prop | Type | Default | Description |
@@ -4334,7 +4334,7 @@ import { FormTreeSelectField } from "@primecoder/fast-ui/forms";
 
 Tested examples: `stories/patterns/form-fields/form-tree-select-field.stories.tsx`
 
-## Charts: `@primecoder/fast-ui/charts`
+## Charts: `@primecoderin/fast-ui/charts`
 
 ### Patterns
 
@@ -4343,7 +4343,7 @@ Tested examples: `stories/patterns/form-fields/form-tree-select-field.stories.ts
 Filled areas over a shared x axis: a volume over time, or with `stacked` how a total divides into parts. The colours are the chart tokens, and the top edge of each area after the first is dashed or dotted in its own way (the legend shows the same). The data is also given to a screen reader as a table.
 
 ```ts
-import { AreaChart } from "@primecoder/fast-ui/charts";
+import { AreaChart } from "@primecoderin/fast-ui/charts";
 ```
 
 | Prop | Type | Default | Description |
@@ -4369,7 +4369,7 @@ Tested examples: `stories/patterns/charts/area-chart.stories.tsx`
 Bars for each x value: a comparison between categories, or with `stacked` how each total divides into parts. The colours are the chart tokens and the data is also given to a screen reader as a table. Unlike the lines of a LineChart, the bars of several series differ only by colour and by their place in each group.
 
 ```ts
-import { BarChart } from "@primecoder/fast-ui/charts";
+import { BarChart } from "@primecoderin/fast-ui/charts";
 ```
 
 | Prop | Type | Default | Description |
@@ -4394,7 +4394,7 @@ Tested examples: `stories/patterns/charts/bar-chart.stories.tsx`
 A ring divided into slices: how a whole splits into a few parts (five or fewer read well). The legend gives each slice's name and value, and the data is also given to a screen reader as a table. The colours are the chart tokens, so it follows the theme.
 
 ```ts
-import { DonutChart } from "@primecoder/fast-ui/charts";
+import { DonutChart } from "@primecoderin/fast-ui/charts";
 ```
 
 | Prop | Type | Default | Description |
@@ -4416,7 +4416,7 @@ Tested examples: `stories/patterns/charts/donut-chart.stories.tsx`
 A dial with a half circle for the arc: where one value stands between a minimum and a maximum (load, quota used, a score). It is a `role="meter"`, so a screen reader hears the name, the value and the range, and the arc is drawn by the eye only. The colour can follow bands, so a value turns from green to red as it climbs. The arc always fills from the left, like any dial, whatever the page's direction. It is a plain SVG.
 
 ```ts
-import { GaugeChart } from "@primecoder/fast-ui/charts";
+import { GaugeChart } from "@primecoderin/fast-ui/charts";
 ```
 
 | Prop | Type | Default | Description |
@@ -4440,7 +4440,7 @@ Tested examples: `stories/patterns/charts/gauge-chart.stories.tsx`
 Lines over a shared x axis: a trend over time, a few measures side by side. The colours are the chart tokens, so it follows the theme and a tenant's branding, and each line after the first is dashed or dotted in its own way (the legend shows the same), so the lines differ by more than colour. The drawing is for the eyes; a screen reader gets the data as a table. It is an SVG, drawn by Recharts, and fills the width of its container.
 
 ```ts
-import { LineChart } from "@primecoder/fast-ui/charts";
+import { LineChart } from "@primecoderin/fast-ui/charts";
 ```
 
 | Prop | Type | Default | Description |
@@ -4466,7 +4466,7 @@ Tested examples: `stories/patterns/charts/line-chart.stories.tsx`
 A tiny line chart with no axes or labels, to sit in a stat card or a table row and show a trend at a glance. It is a plain SVG, not Recharts, so it costs next to nothing to put in every row. It is an image to a screen reader, named by `aria-label`.
 
 ```ts
-import { Sparkline } from "@primecoder/fast-ui/charts";
+import { Sparkline } from "@primecoderin/fast-ui/charts";
 ```
 
 | Prop | Type | Default | Description |
@@ -4481,7 +4481,7 @@ import { Sparkline } from "@primecoder/fast-ui/charts";
 
 Tested examples: `stories/patterns/charts/sparkline.stories.tsx`
 
-## Rich text editor: `@primecoder/fast-ui/editor`
+## Rich text editor: `@primecoderin/fast-ui/editor`
 
 ### Patterns
 
@@ -4490,7 +4490,7 @@ Tested examples: `stories/patterns/charts/sparkline.stories.tsx`
 A text editor for formatted text: a toolbar of bold, italic, a heading, lists and a link over a writing area, with the usual shortcuts: Ctrl or Cmd with B, I and Z, Ctrl or Cmd with K to open the link field, and Shift+Enter for a line break. The value is HTML. The editor writes only those elements and drops the rest of what is pasted, but a request to the app's server can carry any HTML, so the app cleans the value before it shows one person's text to another. It is built on TipTap, so the app installs the TipTap packages to use it.
 
 ```ts
-import { RichTextEditor } from "@primecoder/fast-ui/editor";
+import { RichTextEditor } from "@primecoderin/fast-ui/editor";
 ```
 
 | Prop | Type | Default | Description |
@@ -4511,7 +4511,7 @@ import { RichTextEditor } from "@primecoder/fast-ui/editor";
 
 Tested examples: `stories/patterns/rich-text-editor.stories.tsx`
 
-## Rich text form field: `@primecoder/fast-ui/editor-forms`
+## Rich text form field: `@primecoderin/fast-ui/editor-forms`
 
 ### Patterns
 
@@ -4520,7 +4520,7 @@ Tested examples: `stories/patterns/rich-text-editor.stories.tsx`
 A RichTextEditor in a field, bound to a react-hook-form string field holding the text as HTML.
 
 ```ts
-import { FormRichTextField } from "@primecoder/fast-ui/editor-forms";
+import { FormRichTextField } from "@primecoderin/fast-ui/editor-forms";
 ```
 
 | Prop | Type | Default | Description |

@@ -15,7 +15,7 @@
 once, at module level, and pass it to the provider:
 
 ```tsx
-import { createTheme, DesignSystemProvider } from "@primecoder/fast-ui";
+import { createTheme, DesignSystemProvider } from "@primecoderin/fast-ui";
 
 const theme = createTheme({
   branding: { primary: "#6d28d9", onPrimary: "#fff" }, // the primary colour; its shades are derived
@@ -109,8 +109,8 @@ package for the classes the components use:
 
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities) source("../");
-@import "@primecoder/fast-ui/foundation.css";
-@source "../node_modules/@primecoder/fast-ui/dist";
+@import "@primecoderin/fast-ui/foundation.css";
+@source "../node_modules/@primecoderin/fast-ui/dist";
 ```
 
 The foundation empties Tailwind's own colour, type, radius and shadow scales, so `bg-red-500` or `text-lg`

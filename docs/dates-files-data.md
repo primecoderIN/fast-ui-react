@@ -28,7 +28,7 @@ With `name`, the files are also kept in a hidden file input, so a form the brows
 
 ## The date and time picker
 
-`DateTimePicker` and `FormDateTimeField` (from `@primecoder/fast-ui/forms`) pick a date, a date and time, or a time.
+`DateTimePicker` and `FormDateTimeField` (from `@primecoderin/fast-ui/forms`) pick a date, a date and time, or a time.
 The value is the text a native input holds (`"2026-10-24"`, `"2026-10-24T14:05"`, `"14:05"`), with no time
 zone. Like every component, the picker holds no text of its own: `labels` carries each text it shows and
 announces, and `locale` is a date-fns locale for the names of months and days. Both default to English. An app
@@ -36,8 +36,8 @@ in another language passes its own:
 
 ```tsx
 import { he } from "date-fns/locale/he";
-import type { DateTimePickerLabels } from "@primecoder/fast-ui";
-import { FormDateTimeField } from "@primecoder/fast-ui/forms";
+import type { DateTimePickerLabels } from "@primecoderin/fast-ui";
+import { FormDateTimeField } from "@primecoderin/fast-ui/forms";
 
 const labels: DateTimePickerLabels = { select: "בחר", today: "היום" /* ...every key */ };
 

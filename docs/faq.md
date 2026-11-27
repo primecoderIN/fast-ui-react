@@ -2,7 +2,7 @@
 
 ## The components have no styles
 
-Import the stylesheet once, at the app's entry: `import "@primecoder/fast-ui/styles.css";`. An app that runs its
+Import the stylesheet once, at the app's entry: `import "@primecoderin/fast-ui/styles.css";`. An app that runs its
 own Tailwind 4 imports `foundation.css` instead and lets its Tailwind scan the package: see
 [Theme, branding and tokens](theming.md#an-app-that-runs-its-own-tailwind-4).
 
@@ -22,7 +22,7 @@ Component. If the message names the app's own file, that file uses a hook or an 
 ## "Cannot find module `react-hook-form`" (or `recharts`, `@tiptap/react`)
 
 Each belongs to an entry of its own and is an optional peer dependency. Install what the entry needs:
-`@primecoder/fast-ui/forms` needs `react-hook-form`, `/charts` needs `recharts`, `/editor` the four TipTap
+`@primecoderin/fast-ui/forms` needs `react-hook-form`, `/charts` needs `recharts`, `/editor` the four TipTap
 packages. The table is in [Getting started](getting-started.md).
 
 ## The font is not Inter, or the page has no font

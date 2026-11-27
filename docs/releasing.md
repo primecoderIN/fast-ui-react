@@ -32,7 +32,7 @@ its own schedule: a token or prop that is renamed without a major version breaks
    tag `v<version>` (e.g. `git tag -a v0.2.0 -m "v0.2.0"`).
 7. **Publish.** Push the commit and tag (`git push origin master --follow-tags`). Pushing a `v*` tag triggers
    `.github/workflows/release.yml`, which verifies the tag matches both `package.json` versions, runs checks and
-   publishes both `@primecoder/fast-ui` and `@primecoder/fast-ui-mcp` with npm provenance. To publish manually instead,
+   publishes both `@primecoderin/fast-ui` and `@primecoderin/fast-ui-mcp` with npm provenance. To publish manually instead,
    run `npm publish` and `npm publish -w mcp` (each package's `prepack` builds it first). For a private feed, set
    `"publishConfig": { "registry": "https://<your-feed-address>/" }`.
 8. **Release notes.** Create the GitHub Release for the tag from the changelog entry.

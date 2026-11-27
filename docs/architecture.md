@@ -15,7 +15,7 @@ How the package is put together: what is in the repository, how it is built and 
 | `src/index.ts`, `forms.ts`, `charts.ts`, `editor.ts`, `editor-forms.ts` | The five entries. The package exports only what these export |
 | `stories/` | The Storybook documentation (the components, and `guides/`, which renders `docs/`), and the tests that run on it |
 | `tests/unit/` | Pure logic, tested in Node |
-| `mcp/` | The MCP server for coding assistants (`@primecoder/fast-ui-mcp`) |
+| `mcp/` | The MCP server for coding assistants (`@primecoderin/fast-ui-mcp`) |
 | `scripts/` | Generators: token names, fonts, the MCP catalogue, the component reference, `llms.txt` |
 | `docs/` | These guides |
 

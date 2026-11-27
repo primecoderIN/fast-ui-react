@@ -1,6 +1,6 @@
 # Charts
 
-The charts come from their own entry, `@primecoder/fast-ui/charts`, so an app that draws none never loads
+The charts come from their own entry, `@primecoderin/fast-ui/charts`, so an app that draws none never loads
 `recharts` (an optional peer, like `react-hook-form`):
 
 ```bash
@@ -8,7 +8,7 @@ npm install recharts
 ```
 
 ```tsx
-import { BarChart, DonutChart, GaugeChart, LineChart, Sparkline } from "@primecoder/fast-ui/charts";
+import { BarChart, DonutChart, GaugeChart, LineChart, Sparkline } from "@primecoderin/fast-ui/charts";
 
 const data = [
   { month: "Jan", orders: 120, returns: 12 },

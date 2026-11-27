@@ -7,7 +7,7 @@ const meta = {
   title: "Components/CodeSnippet",
   component: CodeSnippet,
   args: {
-    code: "npm install @primecoder/fast-ui",
+    code: "npm install @primecoderin/fast-ui",
     language: "bash",
     labels: { copy: "Copy code", copied: "Copied" },
     copiedDuration: 400,
@@ -24,7 +24,7 @@ export const Playground: Story = {};
 export const MultiLine: Story = {
   args: {
     language: "tsx",
-    code: 'import { Button } from "@primecoder/fast-ui";\n\nexport const Save = () => <Button variant="primary">Save the changes you made to this project</Button>;',
+    code: 'import { Button } from "@primecoderin/fast-ui";\n\nexport const Save = () => <Button variant="primary">Save the changes you made to this project</Button>;',
   },
 };
 

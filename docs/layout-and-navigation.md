@@ -26,7 +26,7 @@ navigation.
 
 ```tsx
 import { useState } from "react";
-import { AppShell, Container, SideNav, Stack, type SideNavProps } from "@primecoder/fast-ui";
+import { AppShell, Container, SideNav, Stack, type SideNavProps } from "@primecoderin/fast-ui";
 
 export function Layout({ sections }: { sections: SideNavProps["sections"] }) {
   const [navOpen, setNavOpen] = useState(false);
