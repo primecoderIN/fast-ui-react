@@ -1,4 +1,4 @@
-# Publishes @primecoderin/fast-ui and @primecoderin/fast-ui-mcp to npm with provenance when a v* tag is pushed.
+# Publishes @primecoderin/fast-ui-react and @primecoderin/fast-ui-react-mcp to npm with provenance when a v* tag is pushed.
 # Supports both npm OIDC Trusted Publishing (no secret required once linked on npmjs.com) and an NPM_TOKEN secret
 # (useful for the initial publish before Trusted Publishing can be linked).
 name: Release
@@ -50,8 +50,8 @@ jobs:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
 
-      - name: Publish @primecoderin/fast-ui
+      - name: Publish @primecoderin/fast-ui-react
         run: npm publish --provenance
 
-      - name: Publish @primecoderin/fast-ui-mcp
+      - name: Publish @primecoderin/fast-ui-react-mcp
         run: npm publish -w mcp --provenance

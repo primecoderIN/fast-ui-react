@@ -1,7 +1,7 @@
 {
-  "name": "@primecoderin/fast-ui-mcp",
+  "name": "@primecoderin/fast-ui-react-mcp",
   "version": "0.1.0",
-  "description": "MCP server for @primecoderin/fast-ui: every component, prop, token, setup and theming guide, and tested examples, for coding assistants.",
+  "description": "MCP server for @primecoderin/fast-ui-react: every component, prop, token, setup and theming guide, and tested examples, for coding assistants.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -27,7 +27,7 @@
   ],
   "type": "module",
   "bin": {
-    "fast-ui-mcp": "./dist/server.js"
+    "fast-ui-react-mcp": "./dist/server.js"
   },
   "files": [
     "dist",

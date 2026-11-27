@@ -16,21 +16,21 @@ The package ships two plain Markdown files, following the [llms.txt](https://llm
 They are in the installed package, so a project can point its assistant at them without a network:
 
 ```
-node_modules/@primecoderin/fast-ui/llms.txt
-node_modules/@primecoderin/fast-ui/llms-full.txt
+node_modules/@primecoderin/fast-ui-react/llms.txt
+node_modules/@primecoderin/fast-ui-react/llms-full.txt
 ```
 
-For example, in a `CLAUDE.md` or `AGENTS.md`: "UI components come from `@primecoderin/fast-ui`; read
-`node_modules/@primecoderin/fast-ui/llms.txt` before using them." Or give the files to a tool that takes documentation
+For example, in a `CLAUDE.md` or `AGENTS.md`: "UI components come from `@primecoderin/fast-ui-react`; read
+`node_modules/@primecoderin/fast-ui-react/llms.txt` before using them." Or give the files to a tool that takes documentation
 as a file or a URL. In this repository, `npm run docs` regenerates them.
 
 ## The MCP server
 
-`@primecoderin/fast-ui-mcp` gives Claude Code, Cursor, VS Code and other assistants the library's exact API: every
+`@primecoderin/fast-ui-react-mcp` gives Claude Code, Cursor, VS Code and other assistants the library's exact API: every
 component's props with types and defaults, the tokens, these guides and tested examples. Add it once:
 
 ```bash
-claude mcp add fast-ui -- npx -y @primecoderin/fast-ui-mcp
+claude mcp add fast-ui -- npx -y @primecoderin/fast-ui-react-mcp
 ```
 
 Other clients, and what it offers: [the MCP server's README](https://github.com/primecoderIN/fast-ui-react/blob/master/mcp/README.md).

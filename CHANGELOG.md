@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to `@primecoderin/fast-ui` are written here. The format follows
+All notable changes to `@primecoderin/fast-ui-react` are written here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before 1.0.0 a minor version may contain breaking
 changes; each is marked **Breaking** with what to do instead.
@@ -9,7 +9,7 @@ changes; each is marked **Breaking** with what to do instead.
 
 ## 0.1.0 - 2026-11-27
 
-Initial public release of `@primecoderin/fast-ui` and `@primecoderin/fast-ui-mcp`, covering the design tokens
+Initial public release of `@primecoderin/fast-ui-react` and `@primecoderin/fast-ui-react-mcp`, covering the design tokens
 (colour, type, radius, shadows, dark theme, right to left, tenant branding), 128 components and patterns across
 phases 0 to 6 of the [roadmap](ROADMAP.md), the Storybook documentation with light/dark/RTL accessibility and
 SSR/hydration tests, and the MCP server for coding assistants.
@@ -21,7 +21,7 @@ SSR/hydration tests, and the MCP server for coding assistants.
   the same Markdown (links between guides work; links to other files open them on GitHub).
 - **Form fields without react-hook-form.** `TextField`, `TextAreaField`, `SelectField`, `CheckboxField`,
   `SwitchField`, `RadioGroupField` and `PhoneField` in the main entry; the `Form*` twins stay in
-  `@primecoderin/fast-ui/forms`.
+  `@primecoderin/fast-ui-react/forms`.
 - **Inputs:** `Combobox`, `Autocomplete`, `MultiSelect`, `TagsInput`, `Slider`, `NumberField`, `ToggleButton`,
   `ToggleGroup`, `Rating`, `ColorPicker` (bare controls, each with a `Form*Field` where it is a form value).
 - **Layout and navigation:** `Stack`, `Grid`, `Container`, `Separator`, `Link`, `Breadcrumbs`, `Accordion`,
@@ -29,13 +29,13 @@ SSR/hydration tests, and the MCP server for coding assistants.
   `Stepper`; `Menu` gains submenus, checkbox items and radio groups.
 - **Dates, files and data display:** `Calendar`, `DateRangePicker`, `FileUpload`, `Carousel`, `TreeView`,
   `TreeSelect`, `Kbd`, `CodeSnippet`, `DescriptionList`, `Timeline`.
-- **Charts**, a new entry `@primecoderin/fast-ui/charts` on `recharts` (an optional peer dependency): `LineChart`,
+- **Charts**, a new entry `@primecoderin/fast-ui-react/charts` on `recharts` (an optional peer dependency): `LineChart`,
   `AreaChart`, `BarChart`, `DonutChart`, `GaugeChart` and `Sparkline`. New tokens `chart-1` to `chart-5`,
   `chart-grid` and `chart-axis`. The line, area, bar and donut charts give their data as a
   table for screen readers; the gauge is a `meter` and the sparkline an image with a name.
 - **Advanced components:** `CommandPalette`, `ResizablePanels`, `TransferList`, `Cascader`, `MentionsInput`, `Tour`,
-  `FloatingActionButton`, `QRCode` (on `uqr`), and `RichTextEditor` in a new entry `@primecoderin/fast-ui/editor`
-  (TipTap packages as optional peer dependencies), with `FormRichTextField` in `@primecoderin/fast-ui/editor-forms`.
+  `FloatingActionButton`, `QRCode` (on `uqr`), and `RichTextEditor` in a new entry `@primecoderin/fast-ui-react/editor`
+  (TipTap packages as optional peer dependencies), with `FormRichTextField` in `@primecoderin/fast-ui-react/editor-forms`.
 - **Documentation:** 21 guides in `docs/` (including styling and customization, TypeScript, icons, testing,
   accessibility and internationalization), a generated component reference (`docs/components.md`), `llms.txt` and
   `llms-full.txt` for AI assistants, `AGENTS.md`, `CONTRIBUTING.md`, `SUPPORT.md`, this changelog, an MIT licence, and

@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping with `@primecoderin/fast-ui`. This page is how to set up, what a change must include and how
+Thank you for helping with `@primecoderin/fast-ui-react`. This page is how to set up, what a change must include and how
 it is reviewed. Assistants: read [AGENTS.md](AGENTS.md). The architecture is in [docs/architecture.md](docs/architecture.md), and the planned work in the
 [roadmap](ROADMAP.md).
 

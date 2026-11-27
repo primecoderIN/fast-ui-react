@@ -1,5 +1,5 @@
 {
-  "name": "@primecoderin/fast-ui",
+  "name": "@primecoderin/fast-ui-react",
   "version": "0.1.0",
   "description": "Design system: tokens, components and patterns on Base UI and Tailwind CSS 4.",
   "license": "MIT",

@@ -107,7 +107,7 @@ export { joinPhone, readInternationalPhone, splitPhone } from "./patterns/PhoneF
 
 // The form fields, controlled: `value` + `onValueChange` (or `checked` + `onCheckedChange`), with the validation
 // message as `errorMessage`. They work with any form library or none. Bound to react-hook-form, each is a
-// `Form*` field of the separate entry `@primecoderin/fast-ui/forms` (forms.ts), so an app without react-hook-form
+// `Form*` field of the separate entry `@primecoderin/fast-ui-react/forms` (forms.ts), so an app without react-hook-form
 // never loads it.
 export { TextField, type TextFieldProps } from "./patterns/FormField/TextField";
 export { TextAreaField, type TextAreaFieldProps } from "./patterns/FormField/TextAreaField";

@@ -1,4 +1,4 @@
-// `@primecoderin/fast-ui/charts`: the charts, drawn by Recharts. They are a separate entry so that recharts is needed
+// `@primecoderin/fast-ui-react/charts`: the charts, drawn by Recharts. They are a separate entry so that recharts is needed
 // only by an app that imports them: the main entry never loads it. Each draws an SVG that follows the theme (the
 // colours are the `--fast-chart-*` tokens) and gives a screen reader the same data as a table.
 

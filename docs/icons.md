@@ -10,7 +10,7 @@ an `icon` prop, and size it by font size:
 
 ```tsx
 import { Plus } from "lucide-react";
-import { Button } from "@primecoderin/fast-ui";
+import { Button } from "@primecoderin/fast-ui-react";
 
 <Button icon={<Plus />}>Add</Button>;
 ```
@@ -27,7 +27,7 @@ import { Button } from "@primecoderin/fast-ui";
 screen. Take an icon from it before picking one; `FastIconName` is the union of the names:
 
 ```tsx
-import { FAST_ICONS, type FastIconName } from "@primecoderin/fast-ui";
+import { FAST_ICONS, type FastIconName } from "@primecoderin/fast-ui-react";
 
 const SearchIcon = FAST_ICONS.search;
 const name: FastIconName = "search";

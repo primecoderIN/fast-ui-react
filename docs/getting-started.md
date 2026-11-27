@@ -1,7 +1,7 @@
 # Getting started
 
 ```bash
-npm install @primecoderin/fast-ui
+npm install @primecoderin/fast-ui-react
 ```
 
 The package needs React 19 in the app (`react` and `react-dom`, which a React app already has). Everything else,
@@ -10,11 +10,11 @@ installs, downloads or bundles what they need:
 
 | You use | Import from | Also install |
 | --- | --- | --- |
-| Components, patterns, theming | `@primecoderin/fast-ui` | nothing |
-| Form fields bound to react-hook-form ([Forms](forms.md)) | `@primecoderin/fast-ui/forms` | `react-hook-form` 7.91 or later 7.x |
-| Charts ([Charts](charts.md)) | `@primecoderin/fast-ui/charts` | `recharts` 3.11 or later 3.x |
-| The rich text editor ([Advanced components](advanced-components.md#rich-text)) | `@primecoderin/fast-ui/editor` | `@tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit`, 3.35 or later 3.x |
-| The rich text editor as a form field | `@primecoderin/fast-ui/editor-forms` | the TipTap packages and `react-hook-form` |
+| Components, patterns, theming | `@primecoderin/fast-ui-react` | nothing |
+| Form fields bound to react-hook-form ([Forms](forms.md)) | `@primecoderin/fast-ui-react/forms` | `react-hook-form` 7.91 or later 7.x |
+| Charts ([Charts](charts.md)) | `@primecoderin/fast-ui-react/charts` | `recharts` 3.11 or later 3.x |
+| The rich text editor ([Advanced components](advanced-components.md#rich-text)) | `@primecoderin/fast-ui-react/editor` | `@tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit`, 3.35 or later 3.x |
+| The rich text editor as a form field | `@primecoderin/fast-ui-react/editor-forms` | the TipTap packages and `react-hook-form` |
 
 These are optional peer dependencies with those ranges (`peerDependencies` in `package.json`): an app on Recharts 2
 or TipTap 2 gets a peer-dependency warning from npm and must upgrade to use that entry.
@@ -23,7 +23,7 @@ or TipTap 2 gets a peer-dependency warning from npm and must upgrade to use that
 Tailwind class the components use, so the app needs no Tailwind and no font of its own:
 
 ```ts
-import "@primecoderin/fast-ui/styles.css";
+import "@primecoderin/fast-ui-react/styles.css";
 ```
 
 The font is Inter, served from the package's own files (`dist/fonts/`): no `<link>` to add and no request to
@@ -36,7 +36,7 @@ Hebrew or Arabic. The font's licence (SIL Open Font License) ships next to it.
 hosts the toaster and the shared tooltip delay.
 
 ```tsx
-import { Button, DesignSystemProvider } from "@primecoderin/fast-ui";
+import { Button, DesignSystemProvider } from "@primecoderin/fast-ui-react";
 
 export const App = () => (
   <DesignSystemProvider themeMode="light" direction="ltr">

@@ -1,7 +1,7 @@
-# @primecoderin/fast-ui-mcp
+# @primecoderin/fast-ui-react-mcp
 
 An [MCP](https://modelcontextprotocol.io) server that teaches coding assistants (Claude Code, Cursor, VS Code
-Copilot, Windsurf, and any MCP client) how to use **@primecoderin/fast-ui**: what to import, every component's exact
+Copilot, Windsurf, and any MCP client) how to use **@primecoderin/fast-ui-react**: what to import, every component's exact
 props, the design tokens, the setup and theming guides, and tested examples. Everything it says is generated from
 the library's source, so it matches the version it ships with.
 
@@ -12,7 +12,7 @@ It runs with `npx`; nothing to install in your app.
 **Claude Code**
 
 ```bash
-claude mcp add fast-ui -- npx -y @primecoderin/fast-ui-mcp
+claude mcp add fast-ui -- npx -y @primecoderin/fast-ui-react-mcp
 ```
 
 **Cursor** (`.cursor/mcp.json`) and **Windsurf** (`~/.codeium/windsurf/mcp_config.json`)
@@ -20,7 +20,7 @@ claude mcp add fast-ui -- npx -y @primecoderin/fast-ui-mcp
 ```json
 {
   "mcpServers": {
-    "fast-ui": { "command": "npx", "args": ["-y", "@primecoderin/fast-ui-mcp"] }
+    "fast-ui": { "command": "npx", "args": ["-y", "@primecoderin/fast-ui-react-mcp"] }
   }
 }
 ```
@@ -30,7 +30,7 @@ claude mcp add fast-ui -- npx -y @primecoderin/fast-ui-mcp
 ```json
 {
   "servers": {
-    "fast-ui": { "type": "stdio", "command": "npx", "args": ["-y", "@primecoderin/fast-ui-mcp"] }
+    "fast-ui": { "type": "stdio", "command": "npx", "args": ["-y", "@primecoderin/fast-ui-react-mcp"] }
   }
 }
 ```

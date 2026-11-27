@@ -7,8 +7,8 @@ marked `"use client"`, so a Server Component imports components directly; the pu
 ```tsx
 // app/layout.tsx: a Server Component
 import type { ReactNode } from "react";
-import "@primecoderin/fast-ui/styles.css";
-import { createTheme, DesignSystemProvider } from "@primecoderin/fast-ui";
+import "@primecoderin/fast-ui-react/styles.css";
+import { createTheme, DesignSystemProvider } from "@primecoderin/fast-ui-react";
 
 const theme = createTheme({ branding: { primary: "#6d28d9", onPrimary: "#fff" } });
 
@@ -41,7 +41,7 @@ nothing when it hydrates:
 // app/layout.tsx
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
-import { createTheme, DesignSystemProvider, THEME_STYLE_ID } from "@primecoderin/fast-ui";
+import { createTheme, DesignSystemProvider, THEME_STYLE_ID } from "@primecoderin/fast-ui-react";
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const mode = (await cookies()).get("theme")?.value === "dark" ? "dark" : "light";

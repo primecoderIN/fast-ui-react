@@ -44,7 +44,7 @@ the label's id so it is named by it:
 
 ```tsx
 import { useId, useState } from "react";
-import { Combobox, FieldFrame } from "@primecoderin/fast-ui";
+import { Combobox, FieldFrame } from "@primecoderin/fast-ui-react";
 
 export function TeamField({ teams }: { teams: { value: string; label: string }[] }) {
   const labelId = useId();
@@ -67,7 +67,7 @@ With state of your own, or any other form library:
 
 ```tsx
 import { useState } from "react";
-import { Button, SelectField, TextField } from "@primecoderin/fast-ui";
+import { Button, SelectField, TextField } from "@primecoderin/fast-ui-react";
 
 export function MemberForm({ roles, save }: { roles: { value: string; label: string }[]; save: () => void }) {
   const [name, setName] = useState("");
@@ -86,8 +86,8 @@ With react-hook-form:
 
 ```tsx
 import { useForm } from "react-hook-form";
-import { Button } from "@primecoderin/fast-ui";
-import { FormTextField, FormSelectField } from "@primecoderin/fast-ui/forms";
+import { Button } from "@primecoderin/fast-ui-react";
+import { FormTextField, FormSelectField } from "@primecoderin/fast-ui-react/forms";
 
 export function MemberForm({ roles, save }: { roles: { value: string; label: string }[]; save: (values: { name: string; role: string }) => void }) {
   const { control, handleSubmit } = useForm({ defaultValues: { name: "", role: "" } });

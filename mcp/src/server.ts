@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The MCP server: it answers a coding assistant's questions about @primecoderin/fast-ui (what to import, every
+// The MCP server: it answers a coding assistant's questions about @primecoderin/fast-ui-react (what to import, every
 // component's exact props, the tokens, setup and theming guides, tested examples) over stdio. Everything comes
 // from catalog.json, generated from the library's source. stdout is the protocol channel, so nothing else may
 // write to it; diagnostics go to stderr.

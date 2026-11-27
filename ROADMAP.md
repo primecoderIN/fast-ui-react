@@ -59,7 +59,7 @@ Arial.
 | 0.4 | Fix the README's font advice | README, "Theme, branding and tokens" | It says that setting `font-family` in `light`/`dark` keeps Arial for Hebrew. It does not: those rules (`:root:root:not([data-theme="dark"])`, specificity 0,3,0) beat `:root[dir="rtl"]` (0,2,0) just as `tokens` does. |
 | 0.5 | Split each form field into a plain field and a bound wrapper | Phase 1 | So apps without react-hook-form have a text field, select, radio group and the rest. |
 
-After phase 0 the setup is: `npm install @primecoderin/fast-ui`, `import "@primecoderin/fast-ui/styles.css"`, and
+After phase 0 the setup is: `npm install @primecoderin/fast-ui-react`, `import "@primecoderin/fast-ui-react/styles.css"`, and
 `<DesignSystemProvider>`.
 
 ## Phase 1: plain form fields (7) (done)
@@ -158,7 +158,7 @@ How it was done, and where it differs from the table: `Calendar` reuses the date
 while showing "24", which fails WCAG's label-in-name check. `DateTimePanel` now uses `dayLabel` too ("Saturday 24
 October 2026"), and the `OpenPanel` story leaves the panel open so the check reads it.
 
-## Phase 5: charts (6 components, new entry `@primecoderin/fast-ui/charts`) (done)
+## Phase 5: charts (6 components, new entry `@primecoderin/fast-ui-react/charts`) (done)
 
 How it was done, and where it differs from the table: Recharts 3 (confirmed by the user) is a dev dependency and an
 optional peer; the `/charts` entry is wired through `package.json` exports, the Vite build, the Storybook and
@@ -208,7 +208,7 @@ scrolls, and a real touch drag on `ResizablePanels` (the pointer drag is tested 
 | `TransferList` | Move items between two lists | own, on `List` | M | `FormTransferListField` |
 | `Cascader` | Select through several levels (country, then region, then city) | own | L | `FormCascaderField` |
 | `MentionsInput` | Text area that suggests people after `@` | own, autocomplete popup | L | `FormMentionsField` |
-| `RichTextEditor` | Formatted text: bold, lists, links, headings | TipTap (optional peers), new entry `@primecoderin/fast-ui/editor` | L | `FormRichTextField` |
+| `RichTextEditor` | Formatted text: bold, lists, links, headings | TipTap (optional peers), new entry `@primecoderin/fast-ui-react/editor` | L | `FormRichTextField` |
 | `Tour` | Step-by-step guide pointing at parts of the page | own, popover, `scrim` token | M | none |
 | `FloatingActionButton` | Main action fixed to a corner, optionally opening more actions | own, `Button`, `Menu` | S | none |
 | `QRCode` | A QR code from text or a URL | a small QR-encoding library (to choose) | S | none |
@@ -319,7 +319,7 @@ relative link and anchor resolves.
 | --- | --- | --- |
 | `SECURITY.md` (how to report a vulnerability) | **A contact address or GitHub private vulnerability reporting.** The user will decide later | Do not create it, and do not put an email in the repository, until then |
 | `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) | **An enforcement contact.** The user will decide later | It names a contact; same rule |
-| Copyright holder in `LICENSE` | Currently "The @primecoderin/fast-ui authors" | Replace with the legal owner (a company or a person) if there should be one; copy to `mcp/LICENSE` |
+| Copyright holder in `LICENSE` | Currently "The @primecoderin/fast-ui-react authors" | Replace with the legal owner (a company or a person) if there should be one; copy to `mcp/LICENSE` |
 | A CI workflow (`.github/workflows/ci.yml`): typecheck, `npm test`, `npm run docs -- --check` on pull requests | A decision to use GitHub Actions | Needs Node 24 and `npx playwright install --with-deps chromium`; not added, since it cannot be tried locally |
 | Dependabot or Renovate for dependency updates | A decision | 7 of the 13 libraries use one |
 | Hosted Storybook (`npm run build-storybook` to GitHub Pages) | Enable GitHub Actions under Settings -> Pages | Workflow added (`.github/workflows/storybook.yml`); `llms.txt` and `README.md` link to it |

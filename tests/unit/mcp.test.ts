@@ -49,7 +49,7 @@ describe("the catalog", () => {
     for (const item of catalog.exports) {
       // A type two entries export (`SelectOption`) is listed once for each, each with its own import line.
       expect(entries[item.entry], `${item.name} (${item.entry})`).toContain(item.name);
-      expect(item.import, item.name).toContain(item.entry === "main" ? '"@primecoderin/fast-ui"' : `@primecoderin/fast-ui/${item.entry}"`);
+      expect(item.import, item.name).toContain(item.entry === "main" ? '"@primecoderin/fast-ui-react"' : `@primecoderin/fast-ui-react/${item.entry}"`);
     }
     for (const name of entries.forms.filter((n) => /^Form[A-Z]/.test(n))) expect(entries.main, name).not.toContain(name);
     for (const name of [...entries.charts, ...entries.editor, ...entries["editor-forms"]]) expect(entries.main, name).not.toContain(name);
@@ -95,7 +95,7 @@ describe("the catalog", () => {
 describe("the tools", () => {
   it("get_export lists a component's props with their types and defaults", () => {
     const button = tools.getExport("Button");
-    expect(button).toContain('import { Button } from "@primecoderin/fast-ui";');
+    expect(button).toContain('import { Button } from "@primecoderin/fast-ui-react";');
     expect(button).toMatch(/\| `variant` \| `[^`]*primary/);
     expect(button).toContain("| `isLoading` | `boolean` | no | `false` |");
   });
@@ -114,7 +114,7 @@ describe("the tools", () => {
 
   it("get_examples returns tested source with the package's imports", () => {
     const examples = tools.getExamples("Dialog");
-    expect(examples).toContain('from "@primecoderin/fast-ui"');
+    expect(examples).toContain('from "@primecoderin/fast-ui-react"');
     expect(examples).toContain("```tsx");
   });
 
@@ -126,8 +126,8 @@ describe("the tools", () => {
 
   it("get_overview gives the install line and the setup steps", () => {
     const overview = tools.overview();
-    expect(overview).toContain("npm install @primecoderin/fast-ui");
+    expect(overview).toContain("npm install @primecoderin/fast-ui-react");
     expect(overview).toContain("DesignSystemProvider");
-    expect(overview).toContain('import "@primecoderin/fast-ui/styles.css"');
+    expect(overview).toContain('import "@primecoderin/fast-ui-react/styles.css"');
   });
 });
