@@ -1,0 +1,63 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Introduction" />
+
+# Design system
+
+The components and design tokens that interfaces are built from: colour, type, spacing, radius, shadows
+and icons, and the controls and patterns made of them. Every example here uses sample data.
+
+## Using this documentation
+
+- **Foundations**: the colour tokens, the type scale, spacing, radius and shadows, the icons, and branding
+  (a tenant's own primary colour).
+- **Components**: single controls, such as Button, Menu, Tooltip and Tabs.
+- **Patterns**: compositions of components, such as form fields, the date and time picker, cards, dialogs,
+  panels, data tables, filters, page headers and empty states.
+- **Testing**: how end-to-end tests locate each component, with Playwright examples.
+- Each component's **Docs** page has its description, a table of its props (change them to try the
+  component live) and its examples, each with **Show code**. Variants, sizes and the disabled, loading and
+  error states have examples of their own; the **Keyboard** example shows the focus state and lists the keys.
+- The toolbar's **Theme** switch shows the light and dark themes, **Direction** shows the right-to-left
+  layout, and **Viewport** shows a story at phone and tablet widths (open the story itself to use it).
+
+## Built on
+
+**Base UI** provides the accessible, unstyled behaviour; **Tailwind CSS 4** does all the styling;
+**CVA** (class-variance-authority) defines the variants; **`cn()`** (clsx with tailwind-merge) merges class
+names; the icons are **lucide**.
+
+## Principles
+
+- **Tokens, never colour values.** Colours are utilities such as `bg-primary`, `text-fg-secondary`,
+  `border-line` and the tone roles (`bg-success-tint`, `text-error-text`). Tailwind's own palette, type,
+  radius and shadow scales are switched off, so `bg-red-500` or `text-lg` produces nothing.
+- **Canonical Tailwind classes.** `w-4`, not `w-[16px]`; `bg-(--x)`, not `bg-[--x]`.
+- **Variants with CVA, merging with `cn()`.** A component that draws one surface takes `className` and
+  merges it last, so the caller can place it or override a default. Compositions that own their layout
+  (form fields, dialogs, menus) take none: wrap them to place them.
+- **State is styled with data attributes**: `data-checked:`, `data-disabled:`, `data-highlighted:`,
+  `data-popup-open:`, `data-invalid:`, `data-starting-style:`, `data-ending-style:`.
+- **Presentation only.** Components hold no copy of their own: every text a user reads arrives through props
+  (labels, `PaginationLabels`, `ToastLabels`, `PhoneFieldLabels`), so the caller translates it.
+- **Form fields bind to react-hook-form.** Each takes the form's `control` and a field `name`; the caller's
+  `formatError` turns a stored validation message into the text shown.
+
+## Accessibility
+
+- Text meets WCAG AA contrast (4.5:1, large text 3:1) in both themes. Where the brand teal is too pale for
+  text, its darker `-text` shade is used, and text on the teal fill is dark.
+- Every control works from the keyboard: Tab and Shift+Tab move between controls, Enter or Space activates,
+  the arrow keys move inside menus, lists, tabs and radio groups, and Escape closes a popup and returns
+  focus to what opened it.
+- The focus ring (`ring-focus`) shows for keyboard focus only.
+- Dialogs and panels keep focus inside while open and start in their first field.
+- Labels, hints and error messages are tied to their control, and errors are announced as they appear.
+- A control with no visible text needs an accessible name (`aria-label`), and decorative icons are hidden
+  from assistive technology.
+
+## Responsive behaviour
+
+Layouts change at Tailwind's `sm` breakpoint (640px). Below it, a `StatGroup` stacks its stats, and dialogs and drawers
+take the width of the screen less a small margin. Right to left mirrors every layout through logical
+utilities (`ps-*`, `ms-*`, `inset-s-*`, `text-start`); `rtl:` is only for a glyph or a slide that must flip.

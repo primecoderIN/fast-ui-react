@@ -1,0 +1,115 @@
+/*
+ * The few rules that apply to the whole page: the font, the reset the design
+ * system relies on (Tailwind's Preflight is not imported), and icon sizing.
+ * All in `@layer base`, so Tailwind utilities override them without a
+ * specificity fight.
+ */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--fast-bg);
+    color: var(--fast-fg);
+    font-family: var(--fast-font-family);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  dl,
+  dd,
+  figure,
+  blockquote {
+    margin: 0;
+  }
+
+  ul,
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Controls take the page's font and colour instead of the browser's, and none of its grey fill or radius. */
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+    background-color: transparent;
+    border-radius: 0;
+  }
+
+  button {
+    padding: 0;
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  a {
+    color: var(--fast-primary-text);
+  }
+
+  table {
+    border-collapse: collapse;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  /* One keyboard focus ring for anything that does not draw its own. */
+  :focus-visible {
+    outline: 2px solid var(--fast-focus);
+    outline-offset: 2px;
+  }
+
+  /*
+   * Icons (lucide) size by the font-size of their surroundings, so an icon in a
+   * 16px button is 16px and one in a 32px state disc is 32px. Figma's icons are
+   * 1.5px strokes. Tailwind's `size-*` utilities still override the 1em.
+   */
+  svg.lucide {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1em;
+    height: 1em;
+    stroke-width: 1.5;
+  }
+
+  /* A theme change cross-fades the whole page (theme/theme-switch.ts). */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 260ms;
+    animation-timing-function: ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

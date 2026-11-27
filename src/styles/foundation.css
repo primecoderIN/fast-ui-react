@@ -1,0 +1,22 @@
+/*
+ * The design foundation a page needs besides the components' own classes: the tokens (runtime CSS variables,
+ * dark theme, right-to-left font), their Tailwind utilities (`bg-primary`, `text-fg-secondary`, ...) and the
+ * base rules. An app that runs its own Tailwind 4 imports this file (see the README); `index.css` imports it
+ * for the ready-made stylesheet.
+ */
+@import "./tokens.css";
+@import "./theme.css";
+@import "./global.css";
+
+@layer base {
+  /*
+   * Preflight is not imported, so the two universal resets the components rely on live here: border-box
+   * sizing, and borders that are off until a utility turns them on.
+   */
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+    border: 0 solid;
+  }
+}

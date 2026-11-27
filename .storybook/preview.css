@@ -1,0 +1,14 @@
+/*
+ * The package's stylesheet source: Tailwind with the design system's tokens, theme and resets, so a story
+ * looks exactly as the component does in an app.
+ */
+@import "../src/styles/index.css";
+
+/* The package's stylesheet scans src/ only; Storybook adds the classes the stories use. */
+@source "../stories/**/*.{ts,tsx,mdx}";
+
+/* A docs page sets Storybook's own font and text colour; a story shown on it takes the design system's. */
+.docs-story {
+  font-family: var(--fast-font-family);
+  color: var(--fast-fg);
+}

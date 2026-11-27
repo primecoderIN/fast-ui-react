@@ -1,0 +1,88 @@
+"use client";
+
+import type { FocusEventHandler, Ref } from "react";
+import { Checkbox } from "@base-ui/react/checkbox";
+import { Check, Minus } from "lucide-react";
+import { cva } from "class-variance-authority";
+
+/**
+ * Figma: a 17px square, `rounded-check` (4px) with a 1px grey border. Ticked and
+ * mixed, it fills with the deeper teal (`primary-active`) and carries a white
+ * 2.5px mark, 3.7:1 against the fill. The border turns teal on hover.
+ */
+const checkboxBox = cva(
+  [
+    "box-border inline-flex shrink-0 items-center justify-center rounded-check border border-line-strong bg-surface p-0 text-white outline-none [&_svg]:stroke-[2.5]",
+    "transition-colors duration-150 ease-standard",
+    "not-data-disabled:not-data-checked:not-data-indeterminate:hover:border-primary",
+    "not-data-disabled:data-checked:border-primary-active not-data-disabled:data-checked:bg-primary-active",
+    "not-data-disabled:data-indeterminate:border-primary-active not-data-disabled:data-indeterminate:bg-primary-active",
+    "not-data-disabled:data-invalid:not-data-checked:not-data-indeterminate:border-error-solid",
+    "focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-page",
+    "data-disabled:cursor-not-allowed data-disabled:border-line data-disabled:bg-subtle data-disabled:text-fg-disabled",
+  ],
+  {
+    variants: {
+      size: {
+        medium: "size-4.25 [&_svg]:size-3",
+        large: "size-5 [&_svg]:size-3.25",
+      },
+    },
+    defaultVariants: { size: "medium" },
+  },
+);
+
+interface CheckboxBoxProps {
+  checked: boolean;
+  /** The mixed state, e.g. a table header when only some rows are selected. */
+  indeterminate?: boolean;
+  onCheckedChange: (checked: boolean) => void;
+  /** "large" is a 20px box (the default is 17px). */
+  size?: "medium" | "large";
+  disabled?: boolean;
+  /** For a box with no visible label beside it. */
+  "aria-label"?: string;
+  name?: string;
+  inputRef?: Ref<HTMLInputElement>;
+  onBlur?: FocusEventHandler<HTMLElement>;
+  /** Keeps a click on the box from also reaching the row or card around it. */
+  stopClickPropagation?: boolean;
+}
+
+/**
+ * The checkbox square on its own, for form fields (inside a label) and table
+ * selection. It is the one place the foundation's checkbox look is defined.
+ */
+export const CheckboxBox = ({
+  checked,
+  indeterminate = false,
+  onCheckedChange,
+  size = "medium",
+  disabled,
+  name,
+  inputRef,
+  onBlur,
+  stopClickPropagation = false,
+  ...rest
+}: CheckboxBoxProps) => (
+  <Checkbox.Root
+    className={checkboxBox({ size })}
+    checked={checked}
+    indeterminate={indeterminate}
+    onCheckedChange={onCheckedChange}
+    {...(disabled === undefined ? {} : { disabled })}
+    {...(name === undefined ? {} : { name })}
+    {...(inputRef === undefined ? {} : { inputRef })}
+    {...(onBlur === undefined ? {} : { onBlur })}
+    {...(stopClickPropagation
+      ? {
+          onClick: (event: { stopPropagation: () => void }) => {
+            event.stopPropagation();
+          },
+        }
+      : {})}
+    {...rest}
+  >
+    <Checkbox.Indicator render={indeterminate ? <Minus aria-hidden="true" /> : <Check aria-hidden="true" />} />
+  </Checkbox.Root>
+);

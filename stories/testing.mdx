@@ -1,0 +1,224 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Testing" />
+
+# Testing with Playwright
+
+Every component gives its elements a role, an accessible name and a state, the same information a screen
+reader uses. A test can find an element the way a person does: a button by its text, a field by its label, a
+dialog by its title. Locators written this way keep working when the styling or the markup changes. The
+components render no test ids.
+
+The examples below run against this Storybook, and the names in them are each story's sample data. Open the
+story, try the locator, then use the same pattern with the application's own labels.
+
+## Choosing a locator
+
+Use the first of these that fits:
+
+- **`getByRole(role, { name })`** for anything a person operates: buttons, links, fields, tabs, menu items,
+  options, dialogs and table rows. The name is the visible text, or the label of a control that shows only an
+  icon.
+- **`getByLabel(text)`** for form fields.
+- **`getByText(text)`** for content that has no role: badges, tags, metric and status cards.
+
+When the same name appears more than once, chain from a container: a dialog, a table row, a list item.
+
+A name matches as a substring unless the locator passes `exact: true`: `name: "Active"` also finds "Inactive",
+and `name: "Page 1"` also finds "Page 13".
+
+Avoid CSS classes, which change with the design, and element ids such as `base-ui-_r_3_`, which are generated
+on every render. The `data-*` state attributes (`data-checked`, `data-disabled`) are for styling: assert a
+state through its ARIA attribute instead (see **States**).
+
+## Buttons and links
+
+```ts
+page.getByRole("button", { name: "Save changes" });
+// A button that shows only an icon is named by its label.
+page.getByRole("button", { name: "Show password" });
+// A clickable card is one button named by all of its text: match part of it.
+page.getByRole("button", { name: /Website redesign/ });
+page.getByRole("link", { name: "Projects" });
+```
+
+## Form fields
+
+```ts
+await page.getByLabel("Project name").fill("Website redesign");
+await page.getByLabel("Notes").fill("Ship before the review.");
+
+// A select: open it, then choose. The list opens at the end of the page, outside the field.
+await page.getByRole("combobox", { name: "Priority" }).click();
+await page.getByRole("option", { name: "High" }).click();
+await expect(page.getByRole("combobox", { name: "Priority" })).toHaveText("High");
+
+// A searchable list: type to filter, then choose.
+await page.getByRole("combobox", { name: "Organization" }).fill("Glob");
+await page.getByRole("option", { name: "Globex Labs" }).click();
+
+// A phone number: the calling code and the number are two controls, each with its own name.
+await page.getByLabel("Country calling code").click();
+await page.getByRole("option", { name: "+44 United Kingdom" }).click();
+await page.getByLabel("Phone").fill("2071234567");
+
+await page.getByRole("checkbox", { name: "Send me a daily summary" }).check();
+await page.getByRole("switch", { name: "Email notifications" }).uncheck();
+await page.getByRole("radio", { name: "Next day" }).check();
+```
+
+A required field shows an asterisk after its label. The asterisk is part of the label's text but not of the
+field's name, so `getByLabel("Phone", { exact: true })` finds nothing when the field is required. Use
+`getByLabel("Phone")` or `getByRole("textbox", { name: "Phone", exact: true })`.
+
+### Validation messages
+
+```ts
+// The message is an alert, and it is the field's description.
+await expect(page.getByRole("alert")).toHaveText("Project name is required");
+await expect(page.getByLabel("Project name")).toHaveAttribute("aria-invalid", "true");
+await expect(page.getByLabel("Project name")).toHaveAccessibleDescription("Project name is required");
+```
+
+## Tabs, segmented controls and menus
+
+```ts
+await page.getByRole("tab", { name: "Activity" }).click();
+await expect(page.getByRole("tab", { name: "Activity" })).toHaveAttribute("aria-selected", "true");
+
+// A segmented control is a radio group.
+await page
+  .getByRole("radiogroup", { name: "Filter by status" })
+  .getByRole("radio", { name: "Active", exact: true })
+  .check();
+
+// A menu opens from its button, and its entries are menu items.
+await page.getByRole("button", { name: "Row actions" }).click();
+await page.getByRole("menuitem", { name: "Edit" }).click();
+
+// A choice of one inside a menu is a set of menu item radios.
+await page.getByRole("button", { name: "Sort: Name" }).click();
+await page.getByRole("menuitemradio", { name: "Date created" }).click();
+```
+
+## Dialogs, drawers and popovers
+
+```ts
+await page.getByRole("button", { name: "New project" }).click();
+const dialog = page.getByRole("dialog", { name: "New project" });
+await dialog.getByLabel("Project name").fill("Website redesign");
+await dialog.getByRole("combobox", { name: "Team" }).click();
+// The list opens outside the dialog, so the option is found from the page.
+await page.getByRole("option", { name: "Design" }).click();
+await page.keyboard.press("Escape");
+await expect(dialog).toBeHidden();
+
+// A confirmation (a Dialog with modalType="alert") is an alert dialog.
+page.getByRole("alertdialog", { name: "Delete project?" });
+// A drawer is a dialog named by its title, even when the title is not drawn.
+page.getByRole("dialog", { name: "Filters" });
+// A popover is a dialog too. A hover popover opens while the pointer rests on its trigger.
+await page.getByRole("button", { name: "3 reviewers" }).hover();
+await expect(page.getByRole("dialog", { name: "Reviewers" })).toBeVisible();
+```
+
+## Notifications
+
+```ts
+const notifications = page.getByRole("region", { name: "Notifications" });
+
+// A notification is a dialog named by its title, and its message is its text.
+const saved = notifications.getByRole("dialog", { name: "Success" });
+await expect(saved).toContainText("Your changes were saved.");
+
+// The dismiss button shows while the pointer is on the notification.
+await saved.hover();
+await saved.getByRole("button", { name: "Dismiss notification" }).click();
+
+// An error stays out of the accessibility tree until it has focus, and its message is announced as an alert.
+await expect(page.getByRole("alert").filter({ hasText: "The server did not respond." })).toHaveCount(1);
+notifications.getByRole("alertdialog", { name: "Unable to complete", includeHidden: true });
+```
+
+A notification closes itself after five seconds, and the timer pauses while the pointer is over the
+notifications. Assert right after the action that raises it, or hover the notifications first.
+
+## Tables and pagination
+
+```ts
+// A table card's scrolling area is a region named after its table.
+const projects = page.getByRole("region", { name: "Projects" });
+await expect(projects.getByRole("table")).toBeVisible();
+
+// A row is named by the text of its cells: match a value only that row has.
+const row = page.getByRole("row", { name: /PRJ-102/ });
+await expect(row).toContainText("In progress");
+await expect(row.getByRole("cell", { name: "Mobile app" })).toBeVisible();
+
+const pager = page.getByRole("navigation", { name: "Pagination" });
+await pager.getByRole("button", { name: "Page 2", exact: true }).click();
+await expect(pager.getByRole("button", { name: "Page 2", exact: true })).toHaveAttribute("aria-current", "page");
+await pager.getByRole("button", { name: "Next" }).click();
+await page.getByRole("combobox", { name: "Rows per page" }).selectOption("50");
+```
+
+In the application's data tables, column headers are `columnheader`s. A sortable column's header holds a button
+with the column's name and carries `aria-sort`. A selectable row has a checkbox named after that row, and a
+selected row has `aria-selected="true"`. A long table can render only the rows in view: scroll, filter or page
+before locating a row further down.
+
+## Content without a role, messages and loading
+
+```ts
+// Badges, tags, metric and status cards are text: find them inside the row, list item or card they belong to.
+await expect(page.getByRole("row", { name: /PRJ-103/ })).toContainText("Failed");
+const processing = page
+  .getByRole("list", { name: "Order summary" })
+  .getByRole("listitem")
+  .filter({ hasText: "Processing" });
+await expect(processing).toContainText("37");
+
+// An error message is an alert, and other notices are status messages.
+page.getByRole("alert").filter({ hasText: "Payment method declined" });
+page.getByRole("status").filter({ hasText: "Changes saved" });
+page.getByRole("alert").getByRole("button", { name: "Try again" });
+
+// Loading: a spinner is a status holding its label as text, a skeleton is a busy progress bar, and a busy
+// button is disabled.
+page.getByRole("status").filter({ hasText: "Loading results" });
+page.getByRole("progressbar", { name: "Loading rows" });
+await expect(page.getByRole("button", { name: "Saving" })).toBeDisabled();
+
+// A tooltip has no role: hover its control, then find its text.
+await page.getByRole("button", { name: "Edit" }).hover();
+await expect(page.getByText("Edit", { exact: true })).toBeVisible();
+```
+
+## States
+
+Assert a state through the attribute that assistive technology reads:
+
+- **Disabled**: `toBeDisabled()`. It covers both the native `disabled` attribute and `aria-disabled="true"`,
+  which tabs, menu items, a busy button and a button that stays focusable while disabled use.
+- **Checked**: `toBeChecked()` and `not.toBeChecked()` for checkboxes, switches, radios and menu item radios. A
+  partly selected checkbox has `aria-checked="mixed"`.
+- **Selected**: a tab or a table row has `aria-selected="true"`.
+- **Open**: the control that opened a list, menu or popover has `aria-expanded="true"`.
+- **Invalid and required**: `aria-invalid="true"`, with the message as the field's accessible description;
+  `aria-required="true"`.
+- **Loading**: `aria-busy="true"` on a busy button, a skeleton or a loading table.
+- **Current page**: `aria-current="page"`.
+- **Sorted column**: `aria-sort="ascending"` or `aria-sort="descending"`.
+
+## Things to know
+
+- **Names follow the interface language.** Every label and name is translated, so run tests in one language.
+- **Popups open at the end of the page**, outside the element that opens them. Locate options, menu items and
+  popovers from `page`, not from the field or the dialog.
+- **An open list adds two hidden "Dismiss" buttons** for screen-reader users. Scope any locator for a button
+  named "Dismiss" to its container.
+- **Animations**: dialogs, panels and popups fade and slide, and Playwright waits for them. After closing one,
+  assert `toBeHidden()`.
+- **Right to left** changes the layout, not the roles.
+- **Test ids**: the components render none, and most do not pass one through. When role, label and text cannot
+  single out an element, ask for a test id on it.

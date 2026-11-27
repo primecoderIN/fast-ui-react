@@ -1,0 +1,140 @@
+"use client";
+
+import { createContext, useContext, useEffect, useLayoutEffect, type ReactNode } from "react";
+import { CSPProvider } from "@base-ui/react/csp-provider";
+import { DirectionProvider } from "@base-ui/react/direction-provider";
+import { Toast } from "@base-ui/react/toast";
+import { Tooltip } from "@base-ui/react/tooltip";
+import { AppToaster } from "../components/Toast/AppToaster";
+import {
+  appToastManager,
+  ENGLISH_TOAST_LABELS,
+  setToasterReady,
+  TOAST_LIMIT,
+  TOAST_TIMEOUT_MS,
+  type ToastIntent,
+  type ToastLabels,
+} from "../components/Toast/toast-manager";
+import { THEME_STYLE_ID, type Theme } from "../theme/create-theme";
+import { setStyleElement } from "../theme/style-element";
+import { BRANDING_STYLE_ID, brandingToCss, type TenantBranding } from "../theme/tenant-branding";
+import { applyThemePreference } from "../theme/theme-switch";
+import type { TextDirection, ThemePreference } from "../types/direction";
+
+/** The toasts' words: any of them, the rest in English. */
+export interface ToastLabelsInput {
+  titles?: Partial<Record<ToastIntent, string>>;
+  dismiss?: string;
+  region?: string;
+}
+
+export interface DesignSystemProviderProps {
+  /** `"light"` or `"dark"`, or `"system"` to follow the operating system's setting, and change with it. */
+  themeMode: ThemePreference;
+  direction: TextDirection;
+  /** A tenant's own primary colour. Omit for the default teal. */
+  branding?: TenantBranding | null;
+  /** A theme made with `createTheme`: the primary colour and any other tokens. */
+  theme?: Theme | null;
+  /** The toasts' titles and dismiss label, in the user's language. Any left out are in English. */
+  toastLabels?: ToastLabelsInput;
+  /**
+   * The page's Content-Security-Policy nonce. It goes on every <style> and <script> tag the design system
+   * adds: Base UI's own (a ScrollArea's scrollbar style, a Select aligned with its trigger) and the provider's
+   * (the theme, the branding, the instant theme switch). Omit where no policy applies.
+   */
+  nonce?: string | undefined;
+  children: ReactNode;
+}
+
+/** True inside a DesignSystemProvider, so a nested one knows the page already has one. */
+const InsideProvider = createContext(false);
+
+const toastLabelsOf = (input: ToastLabelsInput | undefined): ToastLabels => ({
+  titles: { ...ENGLISH_TOAST_LABELS.titles, ...input?.titles },
+  dismiss: input?.dismiss ?? ENGLISH_TOAST_LABELS.dismiss,
+  region: input?.region ?? ENGLISH_TOAST_LABELS.region,
+});
+
+/**
+ * Applies the theme, text direction and tenant branding, and hosts the app
+ * toaster and the shared tooltip delay.
+ *
+ * The theme is `data-theme` and the direction is `dir`, both on <html>: the CSS
+ * variables switch on the first, logical utilities and the font on the second.
+ * They go on the root, not a wrapper element, because Base UI portals (menus,
+ * dialogs, tooltips, toasts) render into <body> and would otherwise sit outside
+ * a wrapper's theme. DirectionProvider only tells Base UI's own behaviour (arrow
+ * keys, popup placement) which way the text runs; it does not touch the DOM.
+ * CSPProvider gives Base UI's own inline tags the page's nonce, and the provider puts it on
+ * the <style> elements it adds itself, so a strict policy allows them all.
+ *
+ * One provider per page: what it sets lives on <html>. A provider inside another only tells Base UI's
+ * behaviour its `direction` (put the same `dir` on that part of the page yourself); the outer one keeps the
+ * theme, the branding and the toaster, so the two cannot undo each other.
+ */
+export const DesignSystemProvider = ({
+  themeMode,
+  direction,
+  branding = null,
+  theme = null,
+  toastLabels,
+  nonce,
+  children,
+}: DesignSystemProviderProps) => {
+  const isNested = useContext(InsideProvider);
+  // The stylesheet text, so the effects below run when the styles change, not whenever a new object with the
+  // same values is passed (an inline `branding={{ primary }}` or `createTheme(...)`).
+  const brandingCss = branding ? brandingToCss(branding) : null;
+  const themeCss = theme && theme.css !== "" ? theme.css : null;
+
+  // `"system"` follows the operating system; the cleanup stops following it.
+  useLayoutEffect(() => (isNested ? undefined : applyThemePreference(themeMode, nonce)), [isNested, themeMode, nonce]);
+
+  useLayoutEffect(() => {
+    if (!isNested) document.documentElement.dir = direction;
+  }, [isNested, direction]);
+
+  // The branding's <style> stays before the theme's, so where both set a token the theme's value applies.
+  useLayoutEffect(() => {
+    if (isNested) return;
+    setStyleElement(document, BRANDING_STYLE_ID, brandingCss, nonce, THEME_STYLE_ID);
+    setStyleElement(document, THEME_STYLE_ID, themeCss, nonce);
+  }, [isNested, brandingCss, themeCss, nonce]);
+
+  useLayoutEffect(
+    () => () => {
+      if (isNested) return;
+      setStyleElement(document, BRANDING_STYLE_ID, null);
+      setStyleElement(document, THEME_STYLE_ID, null);
+    },
+    [isNested],
+  );
+
+  // Toast.Provider subscribes to the manager in an effect of its own, which React runs before this one (a
+  // child's effects run first), so from here on toasts have a listener; any raised earlier are shown now.
+  useEffect(() => {
+    if (isNested) return;
+    setToasterReady(true);
+    return () => {
+      setToasterReady(false);
+    };
+  }, [isNested]);
+
+  if (isNested) return <DirectionProvider direction={direction}>{children}</DirectionProvider>;
+
+  return (
+    <InsideProvider.Provider value={true}>
+      <CSPProvider nonce={nonce}>
+        <DirectionProvider direction={direction}>
+          <Tooltip.Provider delay={400}>
+            <Toast.Provider toastManager={appToastManager} timeout={TOAST_TIMEOUT_MS} limit={TOAST_LIMIT}>
+              {children}
+              <AppToaster labels={toastLabelsOf(toastLabels)} />
+            </Toast.Provider>
+          </Tooltip.Provider>
+        </DirectionProvider>
+      </CSPProvider>
+    </InsideProvider.Provider>
+  );
+};

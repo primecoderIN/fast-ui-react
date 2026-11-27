@@ -1,0 +1,292 @@
+# @primecoder/fast-ui
+
+The design system as a package: the tokens (colour, type, radius, shadows, dark theme, right to left,
+tenant branding), the components and the patterns built from them. **Base UI** provides the accessible
+behaviour, **Tailwind CSS 4** the styling, **CVA** the variants, **lucide** the icons. The components hold no
+text of their own: every string a user reads arrives through props, so the app translates it.
+
+`src/` is the design system's source, `stories/` its Storybook documentation.
+
+## Use it in an app
+
+```bash
+npm install @primecoder/fast-ui
+```
+
+The package needs React 19 and `@base-ui/react` in the app:
+
+```bash
+npm install react react-dom @base-ui/react
+```
+
+`react-hook-form` is needed only for the form fields, which are a separate entry (see
+[Forms](#forms)): `npm install react-hook-form` if the app uses them.
+
+**1. Import the stylesheet once**, at the app's entry. It carries the tokens, the base rules and every
+Tailwind class the components use, so the app needs no Tailwind of its own:
+
+```ts
+import "@primecoder/fast-ui/styles.css";
+```
+
+**2. Link the font.** The design system's font is Inter (400, 500, 600, 700); the package does not load it.
+Hebrew falls back to Arial.
+
+```html
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+```
+
+**3. Wrap the app in the provider.** It sets `data-theme` and `dir` on `<html>`, applies tenant branding, and
+hosts the toaster and the shared tooltip delay.
+
+```tsx
+import { Button, DesignSystemProvider } from "@primecoder/fast-ui";
+
+export const App = () => (
+  <DesignSystemProvider themeMode="light" direction="ltr">
+    <Button variant="primary">Save</Button>
+  </DesignSystemProvider>
+);
+```
+
+### Next.js
+
+The package works in the App Router and the Pages Router, with Turbopack or webpack. Every component module is
+marked `"use client"`, so a Server Component imports components directly; the pure helpers (`createTheme`,
+`cn`, `FAST_ICONS`, `TOKEN_NAMES`) are not, so a Server Component can call them too:
+
+```tsx
+// app/layout.tsx: a Server Component
+import type { ReactNode } from "react";
+import "@primecoder/fast-ui/styles.css";
+import { createTheme, DesignSystemProvider } from "@primecoder/fast-ui";
+
+const theme = createTheme({ branding: { primary: "#6d28d9", onPrimary: "#fff" } });
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" dir="ltr">
+      <body>
+        <DesignSystemProvider themeMode="light" direction="ltr" theme={theme}>
+          {children}
+        </DesignSystemProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+- **Event handlers stay on the client.** A component that passes `onValueChange` or `onClick` is rendered from a
+  Client Component file, as in any Next.js app; a Server Component can render one that takes only data.
+- **Put `dir` on `<html>` in the layout** as well as on the provider, so the server's HTML is already right to
+  left. The provider sets `data-theme` when the page hydrates, so until then the page shows the light theme.
+- **In the Pages Router**, import the stylesheet and wrap the app in the provider in `pages/_app.tsx`.
+
+### Theme, branding and tokens
+
+`DesignSystemProvider` takes these props:
+
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `themeMode` | `"light"` \| `"dark"` \| `"system"` | The colour theme. `"system"` follows the operating system's setting and changes with it. The app keeps a user's own choice; the provider stores nothing. |
+| `direction` | `"ltr"` \| `"rtl"` | The text direction (`dir` on `<html>`). |
+| `theme` | `Theme` | A theme made with `createTheme` (below): the primary colour and any other design token. |
+| `branding` | `TenantBranding` | Only the primary colour, with the shades derived from it. `createTheme`'s `branding` is the same object; use one of the two. |
+| `toastLabels` | `ToastLabels` | The toasts' titles and dismiss text, in the user's language. English when omitted. |
+| `nonce` | `string` | The page's Content-Security-Policy nonce (below). |
+
+**`createTheme`** sets the primary colour and any design token, for both themes or for one. Make the theme
+once, at module level, and pass it to the provider:
+
+```tsx
+import { createTheme, DesignSystemProvider } from "@primecoder/fast-ui";
+
+const theme = createTheme({
+  branding: { primary: "#6d28d9", onPrimary: "#fff" }, // the primary colour; its shades are derived
+  tokens: { "font-family": "Georgia, serif" },         // both themes
+  light: { surface: "#faf8ff" },                       // the light theme only
+  dark: { surface: "#17122b" },                        // the dark theme only
+});
+
+export const App = () => (
+  <DesignSystemProvider themeMode="system" direction="ltr" theme={theme}>
+    {/* ... */}
+  </DesignSystemProvider>
+);
+```
+
+- **Token names** are the `--fast-*` variables in `src/styles/tokens.css` without the prefix: colours
+  (`surface`, `fg-secondary`, `tone-error-solid`), the font (`font-family`), radii (`radius-md`), shadows
+  (`shadow-card`) and the type scale (`text-body`, `text-body-line-height`, `text-h1-font-weight`). They are typed, so the editor completes them and a typo does not compile; `TOKEN_NAMES`
+  lists them at run time. Storybook's Colors page shows the colour tokens.
+- **What is left out.** A name that is not a token, or a value that could leave its declaration (it holds `;`,
+  a brace, a comment or `url()`), is dropped, and the rest of the theme still applies. `theme.ignored` lists
+  what was dropped, such as `"light.surfce"`, so data that arrives at run time can be checked.
+- **Which wins.** `light` and `dark` beat `tokens`, and the theme beats `branding`: set a token in one place.
+  A `font-family` in `tokens` also replaces the Arial the design system uses for Hebrew, so give a font that
+  covers both, or set `light` and `dark` only.
+- **White label.** A tenant's look is one `createTheme` call: the primary colour, any other colour, the font,
+  the corner radii, the shadows and the type scale, made from data fetched for the tenant at run time.
+
+### A Content-Security-Policy nonce
+
+A policy that allows inline styles only by nonce (`style-src 'nonce-…'`, without `'unsafe-inline'`) blocks every
+`<style>` element that has no nonce. Pass the page's nonce to the provider, at run time, from wherever the
+server puts it:
+
+```tsx
+<DesignSystemProvider themeMode="light" direction="ltr" theme={theme} nonce={nonce}>
+```
+
+The nonce goes on every `<style>` and `<script>` the design system adds: Base UI's own, and the provider's
+(the theme, the branding, and the instant theme switch). `applyTheme`, `applyTenantBranding`,
+`applyThemeMode` and `applyThemePreference` take it too, for an app that calls them without the provider.
+
+### Prop conventions
+
+Every component follows the same few rules, so one you have not used yet works like the ones you have:
+
+| What | Props | Examples |
+| --- | --- | --- |
+| A value the user picks | `value` + `onValueChange` | `Tabs`, `SegmentedControl`, `DateTimePicker`, `SearchInput`, `TreeSelect`, `MenuRadioGroup`, `OtpInput` |
+| On or off | `checked` + `onCheckedChange` | `CheckboxBox`, `FormCheckboxField`, `FormSwitchField` |
+| A popup's state | `open` + `onOpenChange` | `Dialog`, `Drawer` |
+| The accessible name, where there is no visible label | `aria-label` | `Tabs`, `SegmentedControl`, `DataTable`, `Popover`, `StatGroup` |
+| Text the user reads | a prop (`label`, `labels`, `title`), never built in | every component |
+
+A handler receives the new value itself (`onValueChange("active")`), not an event.
+
+### Forms
+
+The fields bound to react-hook-form come from their own entry, so an app that does not use them never loads
+react-hook-form:
+
+```tsx
+import { useForm } from "react-hook-form";
+import { Button } from "@primecoder/fast-ui";
+import { FormTextField, FormSelectField } from "@primecoder/fast-ui/forms";
+
+const { control, handleSubmit } = useForm({ defaultValues: { name: "", role: "" } });
+
+<form onSubmit={handleSubmit(save)}>
+  <FormTextField control={control} name="name" label="Name" rules={{ required: "Enter a name" }} />
+  <FormSelectField control={control} name="role" label="Role" options={roles} />
+  <Button type="submit" variant="primary">Save</Button>
+</form>;
+```
+
+`@primecoder/fast-ui/forms` has `FormTextField`, `FormTextAreaField`, `FormSelectField`, `FormCheckboxField`,
+`FormSwitchField`, `FormRadioGroupField`, `FormDateTimeField`, `FormTreeSelectField` and `FormPhoneField`.
+The pieces to build a field of your own (`FieldFrame`, `fieldControl`, `fieldInput`, `toErrorText`) stay in the
+main entry.
+
+### The date and time picker
+
+`DateTimePicker` and `FormDateTimeField` (from `@primecoder/fast-ui/forms`) pick a date, a date and time, or a time.
+The value is the text a native input holds (`"2026-10-24"`, `"2026-10-24T14:05"`, `"14:05"`), with no time
+zone. Like every component, the picker holds no text of its own: `labels` carries each text it shows and
+announces, and `locale` is a date-fns locale for the names of months and days. Both default to English. An app
+in another language passes its own:
+
+```tsx
+import { he } from "date-fns/locale/he";
+import type { DateTimePickerLabels } from "@primecoder/fast-ui";
+import { FormDateTimeField } from "@primecoder/fast-ui/forms";
+
+const labels: DateTimePickerLabels = { select: "בחר", today: "היום" /* ...every key */ };
+
+<FormDateTimeField control={control} name="startDate" label="Start date" labels={labels} locale={he} />;
+```
+
+`date-fns` is a dependency of the package. An app that imports a locale (`date-fns/locale/he`) lists `date-fns`
+in its own `package.json` too, so the import does not depend on how the package manager lays out `node_modules`.
+
+### An app that runs its own Tailwind 4
+
+An app that writes its own classes with the design system's tokens (`bg-primary`, `text-fg-secondary`,
+`rounded-tile`) imports the foundation instead of the ready-made stylesheet, and tells Tailwind to scan the
+package for the classes the components use:
+
+```css
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source("../");
+@import "@primecoder/fast-ui/foundation.css";
+@source "../node_modules/@primecoder/fast-ui/dist";
+```
+
+The foundation empties Tailwind's own colour, type, radius and shadow scales, so `bg-red-500` or `text-lg`
+generate nothing: only the design system's tokens exist.
+
+### AI coding assistants (MCP)
+
+`@primecoder/fast-ui-mcp` is an MCP server that gives Claude Code, Cursor, VS Code and other assistants the
+library's exact API: every component's props with types and defaults, the tokens, these guides and tested
+examples, generated from the source of the version you use. Add it once:
+
+```bash
+claude mcp add fast-ui -- npx -y @primecoder/fast-ui-mcp
+```
+
+Other clients, and what it offers: [mcp/README.md](mcp/README.md).
+
+## Develop
+
+```bash
+npm install
+npm run storybook        # the documentation, on http://localhost:6006
+npm test                 # every test: unit, then every story light, dark and right to left
+npm run test:unit        # the pure logic (theming, helpers) in Node, in about a second
+npm run test:stories     # every story as authored (light, left to right), with the accessibility check
+npm run test:a11y        # every story again in the dark theme and right to left
+npm run typecheck        # the library, the stories and the tests
+npm run build            # dist/: one module per source file, types, styles.css, foundation.css
+npm run mcp:build        # the MCP server (mcp/): its catalog from the source, then the server
+```
+
+- **A component's change comes with its story** in `stories/`, and an interactive one has an `Interactions`
+  story. A story fails on an accessibility violation in any of its three runs (light, dark, right to left);
+  a keyboard test presses `readingKeys().next` / `.previous` (stories/keyboard.ts), not a fixed arrow.
+- **Stories import the design system as `@/design-system`** (and the form fields as `@/design-system/forms`),
+  which resolve to `src/index.ts` and `src/forms.ts`
+  (`.storybook/vite.config.mjs`, `tsconfig.stories.json`).
+- **The package exports only what `src/index.ts` and `src/forms.ts` export.** A component exported from neither is not
+  part of the package.
+- **`src/theme/token-names.ts` is generated** from `src/styles/tokens.css` by `npm run tokens`, and the build
+  runs it. A token added to `tokens.css` reaches `createTheme`'s types after that; do not edit the file by hand.
+  A unit test fails while the two differ.
+- **Props follow the conventions above:** `value`/`onValueChange`, `checked`/`onCheckedChange`,
+  `open`/`onOpenChange`, `aria-label` (never `ariaLabel`), and no built-in text.
+- **A component file starts with `"use client"`** (it renders, or uses hooks or Base UI), and a pure module
+  (types, class strings, `createTheme`, value helpers) does not, so Next.js Server Components can import both.
+  Unit tests for pure logic live in `tests/unit/`.
+- **Components may import only from this package's `src/`** and the dependencies in `package.json`. A
+  component that needs the app's translations, routing or data does not belong here.
+
+### What the build produces
+
+| File | Made by | Content |
+| --- | --- | --- |
+| `dist/index.js`, `dist/**/*.js` | Vite (library mode) | one ES module per source file, `index.js` re-exporting them, so an app's bundler keeps only what it imports. Dependencies stay imports. Component modules start with `"use client"`; the pure helpers (`createTheme`, `cn`, the token names) do not, so a Server Component can call them. The React Compiler runs on it, so it imports `react/compiler-runtime` (React 19) |
+| `dist/**/*.d.ts` | `tsc` | the type declarations |
+| `dist/styles.css` | Tailwind CLI | the ready-made, minified stylesheet |
+| `dist/foundation.css`, `tokens.css`, `theme.css`, `global.css` | copied | the unprocessed foundation for apps with their own Tailwind |
+
+## Publish
+
+1. **Name and registry.** `name` in `package.json` is the package's name; a scoped name (`@scope/name`) is
+   private on npmjs.com unless published with `--access public`. For a private feed (Azure Artifacts, GitHub
+   Packages), add its address to `package.json`:
+   ```json
+   "publishConfig": { "registry": "https://<your-feed-address>/" }
+   ```
+   and sign in to it with `npm login` or the feed's `.npmrc` instructions.
+2. **Check what will ship.** `npm run build`, then `npm pack --dry-run` lists the files: `dist/` and nothing
+   else (`files` in `package.json`).
+3. **Version.** `npm version patch` (a fix), `minor` (a new component or prop) or `major` (a breaking
+   change: a removed or renamed export or prop, a changed token name). It commits and tags in a git repository.
+4. **Publish.** `npm publish`. `prepack` runs the build first.
+
+Releases follow semantic versioning because every consuming app upgrades on its own schedule: a token or prop
+that is renamed without a major version breaks them.

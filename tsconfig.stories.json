@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "noEmit": true,
+    "rootDir": ".",
+    "types": ["vite/client"],
+    "paths": {
+      "@/design-system": ["./src/index.ts"],
+      "@/design-system/forms": ["./src/forms.ts"]
+    }
+  },
+  "include": ["src", "stories", ".storybook", "tests"]
+}

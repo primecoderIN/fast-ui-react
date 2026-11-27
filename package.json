@@ -1,0 +1,87 @@
+{
+  "name": "@primecoder/fast-ui",
+  "version": "0.1.0",
+  "description": "Design system: tokens, components and patterns on Base UI and Tailwind CSS 4.",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./forms": {
+      "types": "./dist/forms.d.ts",
+      "import": "./dist/forms.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./foundation.css": "./dist/foundation.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "workspaces": [
+    "mcp"
+  ],
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "tokens": "node scripts/generate-token-names.mjs",
+    "build": "npm run tokens && vite build && tsc && tailwindcss --input src/styles/index.css --output dist/styles.css --minify && node scripts/copy-styles.mjs",
+    "mcp:build": "node scripts/generate-mcp-catalog.mjs && tsc -p mcp/tsconfig.json",
+    "typecheck": "tsc --noEmit && tsc --noEmit --project tsconfig.stories.json && tsc --noEmit -p mcp/tsconfig.json",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
+    "test": "npm run mcp:build && vitest --run",
+    "test:unit": "npm run mcp:build && vitest --project=unit --run",
+    "test:stories": "vitest --project=storybook --run",
+    "test:a11y": "vitest --project=storybook-dark --project=storybook-rtl --run",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "@base-ui/react": "^1.9.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-hook-form": "^7.91.0"
+  },
+  "peerDependenciesMeta": {
+    "react-hook-form": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.4.0",
+    "lucide-react": "^1.61.0",
+    "tailwind-merge": "^3.7.0"
+  },
+  "devDependencies": {
+    "@babel/core": "7.29.7",
+    "@base-ui/react": "^1.9.0",
+    "@rolldown/plugin-babel": "^0.2.4",
+    "@storybook/addon-a11y": "^10.6.7",
+    "@storybook/addon-docs": "^10.6.7",
+    "@storybook/addon-vitest": "^10.6.7",
+    "@storybook/react-vite": "^10.6.7",
+    "@tailwindcss/cli": "^4.3.3",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "@vitest/browser-playwright": "^5.1.0",
+    "babel-plugin-react-compiler": "^1.0.0",
+    "playwright": "1.65.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.91.0",
+    "storybook": "^10.6.7",
+    "tailwindcss": "^4.3.3",
+    "typescript": "~6.0.3",
+    "vite": "^8.3.5",
+    "vitest": "^5.1.0"
+  }
+}

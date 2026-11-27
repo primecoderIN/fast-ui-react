@@ -1,0 +1,26 @@
+{
+  "name": "@primecoder/fast-ui-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for @primecoder/fast-ui: every component, prop, token, setup and theming guide, and tested examples, for coding assistants.",
+  "type": "module",
+  "bin": {
+    "fast-ui-mcp": "./dist/server.js"
+  },
+  "files": [
+    "dist",
+    "catalog.json"
+  ],
+  "engines": {
+    "node": ">=20.10.0"
+  },
+  "scripts": {
+    "prepack": "node ../scripts/generate-mcp-catalog.mjs && tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}

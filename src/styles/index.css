@@ -1,0 +1,10 @@
+/*
+ * The package's ready-made stylesheet (`dist/styles.css`): the foundation plus every Tailwind utility the
+ * components use, so an app needs no Tailwind of its own. `source("../")` makes Tailwind scan this package's
+ * `src/` for class names.
+ */
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source("../");
+@import "./foundation.css";
