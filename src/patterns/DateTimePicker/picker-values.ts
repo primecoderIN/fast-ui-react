@@ -247,13 +247,11 @@ export const yearOf = (month: string): string => month.slice(0, 4);
 
 /**
  * "Saturday 24 October 2026" for "2026-10-24": the name of a day's button. The day's number stays a word of the
- * name, so the name contains the text the button shows (WCAG 2.5.3 Label in Name), which "Saturday, October
- * 24th, 2026" does not.
+ * name, so the name contains the text the button shows (WCAG 2.5.3 Label in Name); the long date "Saturday,
+ * October 24th, 2026" does not.
  */
 export const dayLabel = (day: string, locale: Locale): string => format(toDate(day), "EEEE d MMMM yyyy", { locale });
 
-/** "Saturday, October 24th, 2026" for "2026-10-24": the name a screen reader reads for a day. */
-export const dayName = (day: string, locale: Locale): string => format(toDate(day), "PPPP", { locale });
 
 /* ---------- Showing a value ---------- */
 

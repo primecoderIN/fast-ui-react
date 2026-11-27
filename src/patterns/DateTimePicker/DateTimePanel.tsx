@@ -10,7 +10,7 @@ import type { DateTimePickerLabels } from "./picker-labels";
 import {
   clampPickerParts,
   currentParts,
-  dayName,
+  dayLabel,
   isDayAllowed,
   joinPickerValue,
   monthNames,
@@ -243,7 +243,7 @@ export const DateTimePanel = ({
                       <td key={cell.day} aria-selected={isSelected} className="p-0 text-center">
                         <button
                           type="button"
-                          aria-label={dayName(cell.day, locale)}
+                          aria-label={dayLabel(cell.day, locale)}
                           aria-disabled={!isDayAllowed(cell.day, bounds)}
                           tabIndex={isFocusTarget ? 0 : -1}
                           data-day={cell.day}

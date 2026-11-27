@@ -51,7 +51,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The day of a button is its accessible name, written in full: "Saturday, October 24th, 2026". */
+/** The day of a button is its accessible name, written in full, with the number as a word: "Saturday 24 October 2026". */
 export const Playground: Story = {
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: dayOf(24) }));

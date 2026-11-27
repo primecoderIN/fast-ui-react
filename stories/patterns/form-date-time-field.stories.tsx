@@ -6,6 +6,10 @@ import { FormDateTimeField } from "@/design-system/forms";
 import { findOpenPopup } from "../popup";
 import { readingKeys } from "../keyboard";
 
+/** The name of a day's button, "Sunday 15 March 2026", found whole so that 5 is not 15. */
+const dayOf = (day: number, month: string) => new RegExp(`^[A-Za-z]+ ${String(day)} ${month} 2026$`);
+
+
 interface Values {
   value: string;
 }
@@ -104,7 +108,7 @@ export const Interactions: Story = {
     await expect(within(panel).getByRole("grid", { name: "March 2026" })).toBeVisible();
     await waitFor(() => expect(day("2026-03-10")).toHaveFocus());
 
-    await userEvent.click(within(panel).getByRole("button", { name: /March 15th, 2026/ }));
+    await userEvent.click(within(panel).getByRole("button", { name: dayOf(15, "March") }));
     await expect(canvas.getByText('value: "2026-03-15"')).toBeVisible();
     await expect(field).toHaveAccessibleName("Start date 15/03/2026");
 
@@ -136,7 +140,7 @@ export const BoundsInteractions: Story = {
     await expect(field).toHaveAccessibleDescription("Between 5 and 20 March.");
     await userEvent.click(field);
     const panel = await findOpenPopup("dialog", { name: "Choose date" });
-    const outside = within(panel).getByRole("button", { name: /March 4th, 2026/ });
+    const outside = within(panel).getByRole("button", { name: dayOf(4, "March") });
     await expect(outside).toHaveAttribute("aria-disabled", "true");
     await userEvent.click(outside);
     await expect(canvas.getByText('value: "2026-03-10"')).toBeVisible();
@@ -201,7 +205,7 @@ export const DateTimeInteractions: Story = {
     const hour = within(panel).getByRole("slider", { name: "Hour" });
     await expect(hour).toBeDisabled();
 
-    await userEvent.click(within(panel).getByRole("button", { name: /March 12th, 2026/ }));
+    await userEvent.click(within(panel).getByRole("button", { name: dayOf(12, "March") }));
     await expect(canvas.getByText('value: "2026-03-12T08:00:00"')).toBeVisible();
     await expect(hour).toBeEnabled();
 

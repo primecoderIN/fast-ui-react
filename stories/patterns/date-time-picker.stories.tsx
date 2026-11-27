@@ -6,6 +6,10 @@ import { DateTimePicker, type DateTimePickerLabels } from "@/design-system";
 import { findOpenPopup } from "../popup";
 import { readingKeys } from "../keyboard";
 
+/** The name of a day's button, "Sunday 15 March 2026", found whole so that 5 is not 15. */
+const dayOf = (day: number, month: string) => new RegExp(`^[A-Za-z]+ ${String(day)} ${month} 2026$`);
+
+
 const meta = {
   title: "Patterns/DateTimePicker",
   component: DateTimePicker,
@@ -129,6 +133,19 @@ export const Translated: Story = {
   },
 };
 
+/**
+ * The panel left open, so the accessibility check reads it too: a day's button is named with its weekday and its
+ * number ("Sunday 15 March 2026"), so the name contains the "15" the button shows.
+ */
+export const OpenPanel: Story = {
+  tags: ["!autodocs"],
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Start date: 10/03/2026" }));
+    const panel = await findOpenPopup("dialog", { name: "Choose date" });
+    await expect(within(panel).getByRole("button", { name: dayOf(15, "March") })).toBeVisible();
+  },
+};
+
 /** The three densities, as a form's fields come in. */
 export const Sizes: Story = {
   render: () => (
@@ -171,7 +188,7 @@ export const Interactions: Story = {
     await expect(within(panel).getByRole("grid", { name: "March 2026" })).toBeVisible();
     await waitFor(() => expect(day("2026-03-10")).toHaveFocus());
 
-    await userEvent.click(within(panel).getByRole("button", { name: /March 15th, 2026/ }));
+    await userEvent.click(within(panel).getByRole("button", { name: dayOf(15, "March") }));
     await expect(args.onValueChange).toHaveBeenLastCalledWith("2026-03-15");
     await expect(field).toHaveAccessibleName("Start date: 15/03/2026");
 
@@ -198,7 +215,7 @@ export const BoundsInteractions: Story = {
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: /Start date/ }));
     const panel = await findOpenPopup("dialog", { name: "Choose date" });
-    const outside = within(panel).getByRole("button", { name: /March 4th, 2026/ });
+    const outside = within(panel).getByRole("button", { name: dayOf(4, "March") });
     await expect(outside).toHaveAttribute("aria-disabled", "true");
     await userEvent.click(outside);
     await expect(args.onValueChange).not.toHaveBeenCalled();
