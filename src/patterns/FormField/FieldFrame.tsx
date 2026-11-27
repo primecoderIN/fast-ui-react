@@ -12,8 +12,8 @@ const MESSAGE =
   "mt-1 flex items-start gap-1 text-caption font-normal group-data-[orientation=horizontal]/field:col-start-2 [&>svg]:mt-0.5 [&>svg]:size-3.5";
 
 interface FieldFrameProps {
-  /** The react-hook-form field name; it identifies the field to Base UI. */
-  name: string;
+  /** The field's name: it identifies the field to Base UI and in a submitted form. */
+  name?: string;
   label: string;
   /** Keep the label out of the layout and give it to assistive technology only. */
   hideLabel?: boolean;
@@ -25,8 +25,10 @@ interface FieldFrameProps {
   /** Shown instead of nothing when there is no error, in green, with a check. */
   successMessage?: string;
   invalid: boolean;
-  touched: boolean;
-  dirty: boolean;
+  /** The field has been left. Base UI tracks it itself when omitted. */
+  touched?: boolean;
+  /** The value differs from the first one. Base UI tracks it itself when omitted. */
+  dirty?: boolean;
   orientation?: FieldOrientation;
   size?: FieldSize;
   /**
@@ -51,10 +53,11 @@ interface FieldFrameProps {
 
 /**
  * The shared shell of every form field: label, control, validation message and
- * hint, in a column or with the label beside the control. State comes from
- * react-hook-form's `fieldState`, passed through Base UI's Field so the control
- * is labelled and described for assistive technology automatically (for a
- * control Base UI does not describe, see `messageIds`).
+ * hint, in a column or with the label beside the control. The field's state
+ * (invalid, and touched and dirty when a form library tracks them) goes through
+ * Base UI's Field, so the control is labelled and described for assistive
+ * technology automatically (for a control Base UI does not describe, see
+ * `messageIds`). Every field of the design system is built on it.
  */
 export const FieldFrame = ({
   name,
@@ -76,10 +79,10 @@ export const FieldFrame = ({
   children,
 }: FieldFrameProps) => (
   <Field.Root
-    name={name}
+    {...(name === undefined ? {} : { name })}
     invalid={invalid}
-    touched={touched}
-    dirty={dirty}
+    {...(touched === undefined ? {} : { touched })}
+    {...(dirty === undefined ? {} : { dirty })}
     disabled={disabled}
     className={fieldRoot({ orientation })}
     data-orientation={orientation}

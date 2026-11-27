@@ -29,19 +29,25 @@ describe("the catalog", () => {
     expect(catalog.exports.map((item) => item.name).sort()).toEqual(expected);
   });
 
-  it("puts each form field in the forms entry and everything else in the main one", () => {
+  it("lists each export under the entry that exports it, and the react-hook-form fields under the forms entry only", () => {
+    const main = exportedNames(indexSource);
+    const forms = exportedNames(formsSource);
     for (const item of catalog.exports) {
-      const fromForms = exportedNames(formsSource).includes(item.name);
-      expect(item.entry, item.name).toBe(fromForms ? "forms" : "main");
-      expect(item.import, item.name).toContain(fromForms ? "@primecoder/fast-ui/forms" : '"@primecoder/fast-ui"');
+      // A type both entries export (`SelectOption`) is listed once for each, each with its own import line.
+      expect(item.entry === "forms" ? forms : main, `${item.name} (${item.entry})`).toContain(item.name);
+      expect(item.import, item.name).toContain(item.entry === "forms" ? "@primecoder/fast-ui/forms" : '"@primecoder/fast-ui"');
     }
+    for (const name of forms.filter((n) => /^Form[A-Z]/.test(n))) expect(main, name).not.toContain(name);
   });
 
   it("lists every component's props, and marks components as Client Components", () => {
+    // A component that takes no props at all has an empty list; every other one must have its props listed.
+    const TAKES_NO_PROPS = new Set(["MenuSeparator"]);
     const components = catalog.exports.filter((item) => item.kind === "component");
     expect(components.length).toBeGreaterThan(30);
     for (const component of components) {
-      expect(component.props?.length, component.name).toBeGreaterThan(0);
+      if (TAKES_NO_PROPS.has(component.name)) expect(component.props, component.name).toEqual([]);
+      else expect(component.props?.length, component.name).toBeGreaterThan(0);
       expect(component.client, component.name).toBe(true);
     }
   });

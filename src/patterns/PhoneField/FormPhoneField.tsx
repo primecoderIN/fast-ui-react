@@ -1,65 +1,26 @@
 "use client";
 
-import { forwardRef, useId, useState } from "react";
 import {
   Controller,
   type Control,
   type FieldPath,
   type FieldValues,
 } from "react-hook-form";
-import { Combobox } from "@base-ui/react/combobox";
-import { Field } from "@base-ui/react/field";
-import { Check, ChevronDown } from "lucide-react";
-import { cn } from "../../utils/cn";
-import * as popup from "../../utils/popup";
 import { toErrorText } from "../FormField/error-message";
-import { FieldFrame } from "../FormField/FieldFrame";
-import type { FieldOrientation, FieldSize } from "../FormField/field-types";
-import { fieldControl, fieldInput } from "../FormField/field-styles";
-import { joinPhone, splitPhone } from "./phone-value";
+import { PhoneField, type PhoneFieldProps } from "./PhoneField";
 
-/** A choice in the calling-code list. Several countries share a code, so `code` tells them apart. */
-export interface PhoneCountry {
-  /** A unique key, e.g. the ISO country code "GB". */
-  code: string;
-  /** With the plus sign, e.g. "+44". */
-  dialCode: string;
-  /** The country's name, as shown. */
-  label: string;
-  /** Lower-case text the search also matches, e.g. the name in another language. */
-  searchText?: string;
-}
+export type { PhoneCountry, PhoneFieldLabels } from "./PhoneField";
 
-/** The texts of the field. The design system has no i18n, so the caller supplies them. */
-export interface PhoneFieldLabels {
-  /** Accessible name of the calling-code input. */
-  countryCode: string;
-  /** Shown when the typed text matches no country. */
-  noMatches: string;
-}
-
-export interface FormPhoneFieldProps<TValues extends FieldValues> {
+export interface FormPhoneFieldProps<TValues extends FieldValues>
+  extends Omit<PhoneFieldProps, "name" | "value" | "onValueChange" | "onBlur" | "errorMessage" | "invalid" | "inputRef"> {
   control: Control<TValues>;
   name: FieldPath<TValues>;
-  label: string;
-  countries: readonly PhoneCountry[];
-  /** The calling code shown while no number has been entered. */
-  defaultDialCode: string;
-  labels: PhoneFieldLabels;
-  placeholder?: string;
-  /** The most digits the number takes. */
-  maxDigits?: number;
-  hint?: string;
-  required?: boolean;
-  disabled?: boolean;
-  size?: FieldSize;
-  orientation?: FieldOrientation;
   /** Turns a stored schema message (an i18n key) into display text. */
   formatError?: (message: string) => string;
 }
 
 /**
- * A phone number bound to a react-hook-form string field holding it in E.164:
+ * A PhoneField bound to a react-hook-form string field holding the number in E.164:
  * the calling code and the digits with nothing between, e.g. "+12025550123"
  * (`joinPhone` and `splitPhone` convert it). A searchable calling-code picker and a digits-only
  * number share one box. The box is always left to right: numbers read that way
@@ -68,18 +29,11 @@ export interface FormPhoneFieldProps<TValues extends FieldValues> {
 export const FormPhoneField = <TValues extends FieldValues>({
   control,
   name,
-  label,
-  countries,
-  defaultDialCode,
-  labels,
-  placeholder,
+  formatError,
   maxDigits = 13,
-  hint,
-  required,
   disabled = false,
   size = "medium",
-  orientation,
-  formatError,
+  ...phoneProps
 }: FormPhoneFieldProps<TValues>) => (
   <Controller
     control={control}
@@ -88,209 +42,20 @@ export const FormPhoneField = <TValues extends FieldValues>({
       const errorMessage = toErrorText(fieldState.error?.message, formatError);
 
       return (
-        <FieldFrame
-          name={field.name}
-          label={label}
+        <PhoneField
+          {...phoneProps}
+          maxDigits={maxDigits}
           disabled={disabled}
-          invalid={fieldState.invalid}
-          touched={fieldState.isTouched}
-          dirty={fieldState.isDirty}
           size={size}
-          {...(hint ? { hint } : {})}
-          {...(required ? { required } : {})}
-          {...(orientation ? { orientation } : {})}
+          name={field.name}
+          inputRef={field.ref}
+          value={typeof field.value === "string" ? field.value : ""}
+          onValueChange={field.onChange}
+          onBlur={field.onBlur}
+          invalid={fieldState.invalid}
           {...(errorMessage === undefined ? {} : { errorMessage })}
-        >
-          <PhoneControl
-            ref={field.ref}
-            value={typeof field.value === "string" ? field.value : ""}
-            onChange={field.onChange}
-            onBlur={field.onBlur}
-            invalid={fieldState.invalid}
-            required={required ?? false}
-            disabled={disabled}
-            countries={countries}
-            defaultDialCode={defaultDialCode}
-            labels={labels}
-            maxDigits={maxDigits}
-            size={size}
-            {...(placeholder ? { placeholder } : {})}
-          />
-        </FieldFrame>
+        />
       );
     }}
   />
 );
-
-interface PhoneControlProps {
-  value: string;
-  onChange: (value: string) => void;
-  onBlur: () => void;
-  invalid: boolean;
-  /** Marks the number input required for assistive technology; the label shows the asterisk. */
-  required: boolean;
-  disabled: boolean;
-  countries: readonly PhoneCountry[];
-  defaultDialCode: string;
-  labels: PhoneFieldLabels;
-  maxDigits: number;
-  size: FieldSize;
-  placeholder?: string;
-}
-
-const PhoneControl = forwardRef<HTMLInputElement, PhoneControlProps>(
-  (
-    {
-      value,
-      onChange,
-      onBlur,
-      invalid,
-      required,
-      disabled,
-      countries,
-      defaultDialCode,
-      labels,
-      maxDigits,
-      size,
-      placeholder,
-    },
-    ref,
-  ) => {
-    // null means "show the chosen calling code"; a string is what the user is typing to search.
-    const [typed, setTyped] = useState<string | null>(null);
-    // The country picked while no number exists yet (the value then carries no code to remember it by).
-    const [pickedCode, setPickedCode] = useState<string | null>(null);
-    // Inside a Field, Base UI labels every control with the field's label through aria-labelledby, which
-    // outranks aria-label. The calling-code input points aria-labelledby at its own text instead, so it is
-    // announced (and found by its label) as the calling code, not as a second control named after the field.
-    const countryCodeLabelId = useId();
-
-    const { dialCode: valueDialCode, digits } = splitPhone(
-      value,
-      countries.map((country) => country.dialCode),
-    );
-    const picked = countries.find((country) => country.code === pickedCode);
-    const dialCode = valueDialCode || picked?.dialCode || defaultDialCode;
-    // A shared code (+1, +44) shows the country that was picked, else the first with it.
-    const selected =
-      countries.find((country) => country.code === pickedCode && country.dialCode === dialCode) ??
-      countries.find((country) => country.dialCode === dialCode) ??
-      null;
-
-    const query = (typed ?? "").trim().toLowerCase();
-    const codeQuery = query.replace(/^\+/, "");
-    const visible = query
-      ? countries.filter(
-          (country) =>
-            country.label.toLowerCase().includes(query) ||
-            country.searchText?.includes(query) === true ||
-            country.dialCode.replace("+", "").startsWith(codeQuery),
-        )
-      : countries;
-
-    return (
-      <div
-        dir="ltr"
-        className={cn(fieldControl({ size }), "gap-0 ps-0")}
-        data-invalid={invalid || undefined}
-        data-disabled={disabled || undefined}
-      >
-        <span id={countryCodeLabelId} hidden>
-          {labels.countryCode}
-        </span>
-        <Combobox.Root
-          // The list is already filtered above, so Base UI's own filter is off.
-          items={visible}
-          filter={null}
-          value={selected}
-          onValueChange={(next) => {
-            if (!next) return;
-            setPickedCode(next.code);
-            if (digits) onChange(joinPhone(next.dialCode, digits));
-          }}
-          inputValue={typed ?? dialCode}
-          onInputValueChange={(next, details) => {
-            // Choosing an item also rewrites the input to its label; only typing is a search.
-            if (details.reason === "input-change") setTyped(next);
-          }}
-          onOpenChange={(open) => {
-            if (!open) setTyped(null);
-          }}
-          itemToStringLabel={(country) => country.dialCode}
-          isItemEqualToValue={(a, b) => a.code === b.code}
-          disabled={disabled}
-        >
-          <Combobox.InputGroup className="flex w-27 shrink-0 items-center gap-1 self-stretch border-e border-line ps-3 pe-1.5">
-            <Combobox.Input
-              aria-labelledby={countryCodeLabelId}
-              className={cn(fieldInput, "text-body-sm font-medium")}
-              autoComplete="off"
-              // The input shows the chosen code; select it so typing replaces it instead of extending it.
-              onFocus={(event) => {
-                event.currentTarget.select();
-              }}
-              onBlur={onBlur}
-            />
-            {/*
-              A mouse affordance only: the input is the keyboard and screen reader control. An undefined
-              aria-labelledby clears the field's label that Base UI gives it, so that label names the number
-              input alone.
-            */}
-            <Combobox.Trigger
-              className="inline-flex w-4 shrink-0 cursor-pointer items-center justify-center self-stretch border-0 bg-transparent p-0 text-fg-secondary outline-none disabled:cursor-not-allowed [&_svg]:size-3.5"
-              aria-hidden="true"
-              aria-labelledby={undefined}
-              tabIndex={-1}
-            >
-              <ChevronDown />
-            </Combobox.Trigger>
-          </Combobox.InputGroup>
-          <Combobox.Portal>
-            <Combobox.Positioner className={popup.positioner} sideOffset={6} align="start">
-              {/* Long (every country), so it is a scrolling list of about eight rows, not the whole screen. */}
-              <Combobox.Popup className={cn(popup.popup, "w-72 max-w-(--available-width) max-h-[min(20rem,var(--available-height))]")}>
-                <Combobox.Empty className="px-2 py-1.5 text-body-sm text-fg-secondary empty:hidden">
-                  {labels.noMatches}
-                </Combobox.Empty>
-                {/* The list of calling codes is announced under the same name as the input that opens it. */}
-                <Combobox.List aria-labelledby={countryCodeLabelId}>
-                  {(country: PhoneCountry) => (
-                    <Combobox.Item key={country.code} value={country} className={cn(popup.item, "gap-2")}>
-                      <span className={popup.indicator}>
-                        <Combobox.ItemIndicator>
-                          <Check aria-hidden="true" />
-                        </Combobox.ItemIndicator>
-                      </span>
-                      <span dir="ltr" className="w-12 shrink-0 text-fg-secondary tabular-nums">
-                        {country.dialCode}
-                      </span>
-                      <span className="min-w-0 truncate">{country.label}</span>
-                    </Combobox.Item>
-                  )}
-                </Combobox.List>
-              </Combobox.Popup>
-            </Combobox.Positioner>
-          </Combobox.Portal>
-        </Combobox.Root>
-        <Field.Control
-          ref={ref}
-          className={cn(fieldInput, "ps-3")}
-          type="text"
-          inputMode="numeric"
-          autoComplete="tel-national"
-          placeholder={placeholder}
-          disabled={disabled}
-          aria-required={required || undefined}
-          value={digits}
-          onValueChange={(next) => {
-            const onlyDigits = next.replace(/\D/g, "").slice(0, maxDigits);
-            onChange(onlyDigits ? joinPhone(dialCode, onlyDigits) : "");
-          }}
-          onBlur={onBlur}
-        />
-      </div>
-    );
-  },
-);
-
-PhoneControl.displayName = "PhoneControl";

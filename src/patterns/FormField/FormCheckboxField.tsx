@@ -6,36 +6,31 @@ import {
   type FieldPath,
   type FieldValues,
 } from "react-hook-form";
-import { Field } from "@base-ui/react/field";
-import { CheckboxBox } from "../../components/Checkbox/CheckboxBox";
 import { toErrorText } from "./error-message";
-import { FieldMessages } from "./FieldFrame";
-import { fieldChoice, fieldRoot } from "./field-styles";
+import { CheckboxField, type CheckboxFieldProps } from "./CheckboxField";
 
-export interface FormCheckboxFieldProps<TValues extends FieldValues> {
+export interface FormCheckboxFieldProps<TValues extends FieldValues>
+  extends Omit<
+    CheckboxFieldProps,
+    "name" | "checked" | "onCheckedChange" | "onBlur" | "errorMessage" | "invalid" | "inputRef"
+  > {
   control: Control<TValues>;
   name: FieldPath<TValues>;
-  label: string;
-  hint?: string;
-  disabled?: boolean;
-  /** "large" is a 20px box (the default is 17px). */
-  size?: "medium" | "large";
   /** Turns a stored schema message (an i18n key) into display text. */
   formatError?: (message: string) => string;
   /** Called after the value changes. */
   onCheckedChange?: (checked: boolean) => void;
 }
 
-/** A checkbox bound to a boolean react-hook-form field, with consistent error display. */
+/** A CheckboxField bound to a boolean react-hook-form field, with consistent error display. */
 export const FormCheckboxField = <TValues extends FieldValues>({
   control,
   name,
-  label,
-  hint,
-  disabled = false,
-  size = "medium",
   formatError,
   onCheckedChange,
+  disabled = false,
+  size = "medium",
+  ...checkboxProps
 }: FormCheckboxFieldProps<TValues>) => (
   <Controller
     control={control}
@@ -44,32 +39,21 @@ export const FormCheckboxField = <TValues extends FieldValues>({
       const errorMessage = toErrorText(fieldState.error?.message, formatError);
 
       return (
-        <Field.Root
-          name={field.name}
-          invalid={fieldState.invalid}
-          touched={fieldState.isTouched}
-          dirty={fieldState.isDirty}
+        <CheckboxField
+          {...checkboxProps}
           disabled={disabled}
-          className={fieldRoot()}
-        >
-          <Field.Label className={fieldChoice}>
-            <CheckboxBox
-              size={size}
-              checked={field.value === true}
-              inputRef={field.ref}
-              onCheckedChange={(checked) => {
-                field.onChange(checked);
-                onCheckedChange?.(checked);
-              }}
-              onBlur={field.onBlur}
-            />
-            {label}
-          </Field.Label>
-          <FieldMessages
-            {...(errorMessage === undefined ? {} : { errorMessage })}
-            {...(hint ? { hint } : {})}
-          />
-        </Field.Root>
+          size={size}
+          name={field.name}
+          inputRef={field.ref}
+          checked={field.value === true}
+          onCheckedChange={(checked) => {
+            field.onChange(checked);
+            onCheckedChange?.(checked);
+          }}
+          onBlur={field.onBlur}
+          invalid={fieldState.invalid}
+          {...(errorMessage === undefined ? {} : { errorMessage })}
+        />
       );
     }}
   />

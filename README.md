@@ -145,8 +145,8 @@ Every component follows the same few rules, so one you have not used yet works l
 
 | What | Props | Examples |
 | --- | --- | --- |
-| A value the user picks | `value` + `onValueChange` | `Tabs`, `SegmentedControl`, `DateTimePicker`, `SearchInput`, `TreeSelect`, `MenuRadioGroup`, `OtpInput` |
-| On or off | `checked` + `onCheckedChange` | `CheckboxBox`, `FormCheckboxField`, `FormSwitchField` |
+| A value the user picks | `value` + `onValueChange` | `Tabs`, `SegmentedControl`, `TextField`, `SelectField`, `RadioGroupField`, `PhoneField`, `DateTimePicker`, `SearchInput`, `TreeSelect`, `MenuRadioGroup`, `OtpInput` |
+| On or off | `checked` + `onCheckedChange` | `CheckboxBox`, `CheckboxField`, `SwitchField`, `FormCheckboxField`, `FormSwitchField` |
 | A popup's state | `open` + `onOpenChange` | `Dialog`, `Drawer` |
 | The accessible name, where there is no visible label | `aria-label` | `Tabs`, `SegmentedControl`, `DataTable`, `Popover`, `StatGroup` |
 | Text the user reads | a prop (`label`, `labels`, `title`), never built in | every component |
@@ -155,8 +155,41 @@ A handler receives the new value itself (`onValueChange("active")`), not an even
 
 ### Forms
 
-The fields bound to react-hook-form come from their own entry, so an app that does not use them never loads
-react-hook-form:
+Every form field comes in two forms. The **plain field** is in the main entry and works with any form library or
+none: it is controlled, taking `value` and `onValueChange` (`checked` and `onCheckedChange` for a checkbox or
+switch), and the validation message as `errorMessage`. The **bound field** is in the `/forms` entry and takes a
+react-hook-form `control` and a `name` instead; it renders the plain field. An app that does not use
+react-hook-form never loads it.
+
+| Plain field (main entry) | Bound to react-hook-form (`/forms`) |
+| --- | --- |
+| `TextField` | `FormTextField` |
+| `TextAreaField` | `FormTextAreaField` |
+| `SelectField` | `FormSelectField` |
+| `CheckboxField` | `FormCheckboxField` |
+| `SwitchField` | `FormSwitchField` |
+| `RadioGroupField` | `FormRadioGroupField` |
+| `PhoneField` | `FormPhoneField` |
+| `DateTimePicker` | `FormDateTimeField` |
+| `TreeSelect` | `FormTreeSelectField` |
+
+With state of your own, or any other form library:
+
+```tsx
+import { useState } from "react";
+import { Button, SelectField, TextField } from "@primecoder/fast-ui";
+
+const [name, setName] = useState("");
+const [role, setRole] = useState("");
+
+<form onSubmit={save}>
+  <TextField label="Name" value={name} onValueChange={setName} errorMessage={name === "" ? "Enter a name" : undefined} />
+  <SelectField label="Role" value={role} onValueChange={setRole} options={roles} />
+  <Button type="submit" variant="primary">Save</Button>
+</form>;
+```
+
+With react-hook-form:
 
 ```tsx
 import { useForm } from "react-hook-form";
@@ -172,8 +205,12 @@ const { control, handleSubmit } = useForm({ defaultValues: { name: "", role: "" 
 </form>;
 ```
 
-`@primecoder/fast-ui/forms` has `FormTextField`, `FormTextAreaField`, `FormSelectField`, `FormCheckboxField`,
-`FormSwitchField`, `FormRadioGroupField`, `FormDateTimeField`, `FormTreeSelectField` and `FormPhoneField`.
+The bound fields take the plain field's props, except the ones react-hook-form supplies (`value`, `onValueChange`,
+`errorMessage`, `invalid`, `onBlur`, `inputRef`, and `name`, which is typed to the form's field names), and add
+`rules` (on the text fields) and `formatError`, which turns a stored validation message into display text. A
+plain field takes the text as it is: `errorMessage` is already in the user's language. `inputRef` and `onBlur`
+are for a form library that focuses the first invalid field and tracks which fields were left.
+
 The pieces to build a field of your own (`FieldFrame`, `fieldControl`, `fieldInput`, `toErrorText`) stay in the
 main entry.
 

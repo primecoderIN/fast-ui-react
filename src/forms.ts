@@ -1,6 +1,7 @@
 // `@primecoder/fast-ui/forms`: the form fields, each bound to react-hook-form through its `control` and `name`.
 // They are a separate entry so that react-hook-form is needed only by an app that imports them: the main
-// entry never loads it. Each field renders the design system's label, hint, error and control.
+// entry never loads it. Each renders the main entry's plain field (`FormTextField` renders `TextField`, ...) with
+// the value, the validation message and the focus-on-error ref taken from react-hook-form.
 
 export { FormCheckboxField, type FormCheckboxFieldProps } from "./patterns/FormField/FormCheckboxField";
 export {

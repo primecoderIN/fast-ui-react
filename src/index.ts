@@ -90,8 +90,28 @@ export {
 } from "./patterns/TreeSelect/TreeSelect";
 export { joinPhone, splitPhone } from "./patterns/PhoneField/phone-value";
 
-// The form fields bound to react-hook-form are a separate entry, `@primecoder/fast-ui/forms` (forms.ts), so
-// an app without react-hook-form never loads it. What follows is what any field is built from.
+// The form fields, controlled: `value` + `onValueChange` (or `checked` + `onCheckedChange`), with the validation
+// message as `errorMessage`. They work with any form library or none. Bound to react-hook-form, each is a
+// `Form*` field of the separate entry `@primecoder/fast-ui/forms` (forms.ts), so an app without react-hook-form
+// never loads it.
+export { TextField, type TextFieldProps } from "./patterns/FormField/TextField";
+export { TextAreaField, type TextAreaFieldProps } from "./patterns/FormField/TextAreaField";
+export { SelectField, type SelectFieldProps, type SelectOption } from "./patterns/FormField/SelectField";
+export { CheckboxField, type CheckboxFieldProps } from "./patterns/FormField/CheckboxField";
+export { SwitchField, type SwitchFieldProps } from "./patterns/FormField/SwitchField";
+export {
+  RadioGroupField,
+  type RadioGroupFieldProps,
+  type RadioOption,
+} from "./patterns/FormField/RadioGroupField";
+export {
+  PhoneField,
+  type PhoneFieldProps,
+  type PhoneCountry,
+  type PhoneFieldLabels,
+} from "./patterns/PhoneField/PhoneField";
+
+// What any field is built from.
 export type { FieldOrientation, FieldSize } from "./patterns/FormField/field-types";
 // The pieces a field with its own control is built from (a picker that opens a panel): the shell with
 // label and messages, the box of the control, the message-to-text step and the floating panel's surface.

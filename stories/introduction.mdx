@@ -40,8 +40,10 @@ names; the icons are **lucide**.
   `data-popup-open:`, `data-invalid:`, `data-starting-style:`, `data-ending-style:`.
 - **Presentation only.** Components hold no copy of their own: every text a user reads arrives through props
   (labels, `PaginationLabels`, `ToastLabels`, `PhoneFieldLabels`), so the caller translates it.
-- **Form fields bind to react-hook-form.** Each takes the form's `control` and a field `name`; the caller's
-  `formatError` turns a stored validation message into the text shown.
+- **Form fields are controlled, and bind to react-hook-form on request.** A plain field (`TextField`,
+  `SelectField`, ...) takes `value` and `onValueChange` and the validation message as `errorMessage`, so it works
+  with any form library or none. Its `Form*` twin in `/forms` takes the form's `control` and a field `name`; the
+  caller's `formatError` turns a stored validation message into the text shown.
 
 ## Accessibility
 
