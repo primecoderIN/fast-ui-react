@@ -1,37 +1,55 @@
 # fast-ui roadmap
 
-**Status:** planned, not started. Agreed on 27 November 2026.
+**Status:** phases 0 to 6 done; phases 7 to 9 planned (from a second comparison, below); phase 10 optional. Agreed on
+27 November 2026. One commit per phase, on `master`.
 
 **Scope:** fast-ui will get every component that other React libraries have and it lacks, from a comparison with 12 of
 them (MUI, Fluent UI, Chakra UI, Ant Design, Mantine, Radix Themes, React Bootstrap, Carbon, React Spectrum S2,
 HeroUI v3, shadcn/ui, PrimeReact). The package fixes found in the same review come first.
 
+A second comparison, made after phase 6 (27 November 2026) from each library's own component list, put fast-ui at 128
+exports against about 175 for Mantine, about 115 for Chakra UI, 78 for PrimeReact, 73 for Ant Design, about 72 for
+HeroUI, 67 for React Spectrum, about 60 for Material UI (and MUI X on top), 58 for shadcn/ui, 56 for Radix Themes,
+about 50 for Fluent UI, 41 for Carbon and about 25 for React Bootstrap. It found what phases 7 to 9 add. Names are
+from the libraries' sites; how their components behave was not tested.
+
 ## In numbers
 
 | | Count |
 | --- | --- |
-| New components | **57** |
-| New fields bound to react-hook-form (`/forms` entry) | **14** |
+| New components | **58** done, 29 planned (phases 7 to 9) |
+| New fields bound to react-hook-form (`/forms` entry) | **14** done, 6 planned |
 | Existing form fields rebuilt on the new plain fields | 7 (their API does not change) |
 | Existing component extended | 1 (`Menu`: submenus, checkbox items, link items) |
-| Exports, today → after | about 40 → about 110 |
+| Exports | about 40 at the start; 128 after phase 6 |
 
-| Phase | What | Components | New form fields |
-| --- | --- | --- | --- |
-| 0 | Package fixes | 0 | 0 |
-| 1 | Plain form fields | 7 | 0 (7 rebuilt) |
-| 2 | Choice and number inputs | 10 | 8 |
-| 3 | Layout and navigation | 16 | 0 |
-| 4 | Dates, files and data display | 10 | 2 |
-| 5 | Charts (new `/charts` entry) | 5 | 0 |
-| 6 | Advanced components | 9 | 4 |
-| | **Total** | **57** | **14** |
+| Phase | What | Components | New form fields | Status |
+| --- | --- | --- | --- | --- |
+| 0 | Package fixes | 0 | 0 | Done |
+| 1 | Plain form fields | 7 | 0 (7 rebuilt) | Done |
+| 2 | Choice and number inputs | 10 | 8 | Done |
+| 3 | Layout and navigation | 16 | 0 | Done |
+| 4 | Dates, files and data display | 10 | 2 | Done |
+| 5 | Charts (new `/charts` entry) | 6 | 0 | Done |
+| 6 | Advanced components | 9 | 4 | Done |
+| 7 | Feedback and display | 10 | 0 | Planned |
+| 8 | Inputs | 10 | 6 | Planned |
+| 9 | Layout, navigation and charts | 9 | 0 | Planned |
+| 10 | Large components (optional) | 4 | 0 | Only if needed |
+| | **Total, phases 0 to 9** | **87** | **20** | |
 
 Sizes in the tables below: **S** is a small wrapper over a Base UI part or plain markup, **M** has real logic or several
 parts, **L** has its own interaction model (keyboard, drag, virtual focus) and is the bulk of a phase's work. "Base UI"
 names the `@base-ui/react` part (installed version: 1.9.0) that provides the behaviour; "own" means fast-ui writes it.
 
-## Phase 0: package fixes
+## Phase 0: package fixes (done)
+
+How 0.2 was done: `scripts/generate-fonts.mjs` (`npm run fonts`, run by the build) copies the variable Inter files and
+licence from the `@fontsource-variable/inter` devDependency into `src/styles/fonts/` and writes `src/styles/fonts.css`;
+`foundation.css` imports it, and `scripts/copy-styles.mjs` copies both to `dist/`. Storybook now loads the font the
+same way (its Google Fonts `preview-head.html` is gone). Checked in Chromium against the built `dist/styles.css`:
+English downloads only the Latin file (47 KB), Russian the Cyrillic one, and right to left (Hebrew) none, drawn in
+Arial.
 
 | # | Fix | Where | Why |
 | --- | --- | --- | --- |
@@ -44,7 +62,16 @@ names the `@base-ui/react` part (installed version: 1.9.0) that provides the beh
 After phase 0 the setup is: `npm install @primecoder/fast-ui`, `import "@primecoder/fast-ui/styles.css"`, and
 `<DesignSystemProvider>`.
 
-## Phase 1: plain form fields (7)
+## Phase 1: plain form fields (7) (done)
+
+How it was done: each plain field is its own file (`TextField.tsx`, ..., `PhoneField/PhoneField.tsx`) and the
+`Form*` field became a `Controller` that renders it and takes `value`, `errorMessage`, `invalid`, `onBlur` and
+`inputRef` from react-hook-form, so the `Form*` props and behaviour are unchanged. The optional props of the plain
+fields are declared `| undefined`, so `errorMessage={errors.name?.message}` compiles in an app with
+`exactOptionalPropertyTypes`. `FieldFrame`'s `name`, `touched` and `dirty` became optional (Base UI tracks them
+itself without a form library). Two guards were added: `tests/unit/entries.test.ts` fails if the main entry
+reaches react-hook-form, and `mcp.test.ts` now lists `MenuSeparator` as the one component that takes no props
+(it was failing before phase 1) and checks each export against the entry that exports it.
 
 Each one takes `value`/`onValueChange` (or `checked`/`onCheckedChange`) plus `label`, `hint`, `errorMessage`,
 `successMessage`, `invalid`, `required`, `size`, `orientation`, and renders `FieldFrame`. It is exported from the main
@@ -64,7 +91,16 @@ entry. The existing `Form*Field` becomes a few lines of `Controller` that render
 Also: `FieldFrame`'s doc comments stop calling `name` "the react-hook-form field name", since the plain fields use it
 too.
 
-## Phase 2: choice and number inputs (10 components, 8 form fields)
+## Phase 2: choice and number inputs (10 components, 8 form fields) (done)
+
+How it was done, and where it differs from the table: the ten are bare controls (the box alone, as `TreeSelect` and
+`DateTimePicker` are), not labelled fields like the phase 1 ones; a bare control goes in `FieldFrame` for a label,
+and each `Form*Field` does that. `FormSliderField` takes a number or an array (a range), so there is no separate
+range field. `Combobox`, `MultiSelect` and `Autocomplete` share `ComboboxPopup`; `TagsInput`, `Rating` and the
+colour picker's area are written here (a native radio group, an input of chips, a pointer-and-keyboard area).
+`useFieldIds` ties the label, message and hint ids of the controls Base UI's Field does not describe. The colour
+maths is in `color-value.ts` with unit tests. A list that is empty with no "no matches" text is hidden (Base UI
+otherwise draws an empty box).
 
 | Component | What it is | Built on | Size | Form field |
 | --- | --- | --- | --- | --- |
@@ -79,7 +115,15 @@ too.
 | `Rating` | Stars, read-only or input | own (radio-group semantics) | S | `FormRatingField` |
 | `ColorPicker` | Colour area, hue slider, hex input, swatches | own, Base UI `slider` | L | `FormColorField` |
 
-## Phase 3: layout and navigation (16 components, plus Menu)
+## Phase 3: layout and navigation (16 components, plus Menu) (done)
+
+How it was done, and where it differs from the table: `Menu` gained `MenuSubmenu`, `MenuCheckboxItem`,
+`MenuLinkItem` and `MenuGroup`; `ContextMenu` and `Menubar` reuse its popup. The layout tokens added are
+`size-header`, `size-sidenav`, `size-sidenav-collapsed`, `container-max` and `z-sticky`; the motion tokens the plan
+listed were not added (the code keeps the `duration-150`/`ease-standard` convention). Base UI 1.9's accordion has no
+arrow-key navigation, so `Accordion` adds it. Not covered by an automated test: AppShell's narrow-screen drawer (the
+test browser's viewport is above the `md` breakpoint), the pointer drag of the colour area, and scrolling a
+`ScrollArea` by key (user-event does not perform the browser's default scroll).
 
 Layout comes first because an app that imports `styles.css` has no Tailwind of its own: only the classes fast-ui's
 components use are in that stylesheet, so today fast-ui gives such an app no way to lay out a page.
@@ -105,22 +149,27 @@ components use are in that stylesheet, so today fast-ui gives such an app no way
 
 `Menu` also gets submenus, checkbox items, link items and group labels. Base UI's menu supports all four.
 
-## Phase 4: dates, files and data display (10 components, 2 form fields)
+## Phase 4: dates, files and data display (10 components, 2 form fields) (done)
 
-| Component | What it is | Built on | Size | Form field |
-| --- | --- | --- | --- | --- |
-| `Calendar` | Month grid shown inline: one date or a range | own, taken out of `DateTimePanel`, date-fns | M | none |
-| `DateRangePicker` | Start and end date in one popup | own, `Calendar`, popover | L | `FormDateRangeField` |
-| `FileUpload` | Button and drop zone, file list with progress and remove; type and size limits | own | L | `FormFileUploadField` |
-| `List` | Rows with icon, text, secondary text, actions; optional selection | own | M | none |
-| `TreeView` | Nested items: expand, collapse, select, full keyboard support | own | L | none |
-| `DescriptionList` | Label and value pairs (a record's details) | own (`<dl>`) | S | none |
-| `Timeline` | Events in order with time and status | own | S | none |
-| `Carousel` | Slides with previous/next and position dots | own, CSS scroll-snap | M | none |
-| `Kbd` | A keyboard key | own | S | none |
-| `CodeSnippet` | Code or a command, with a copy button | own | S | none |
+How it was done, and where it differs from the table: `Calendar` reuses the date helpers of `DateTimePicker`
+(`picker-values.ts`) instead of being cut out of `DateTimePanel`, which is untouched. The token `font-family-mono`
+(`Kbd`, `CodeSnippet`) was added. `FileUpload` never sends files: the app reports progress and errors by file
+(`statuses`) and words what was refused (`onReject`). A finding about the existing date picker, since fixed: its day buttons were named "Saturday, October 24th, 2026"
+while showing "24", which fails WCAG's label-in-name check. `DateTimePanel` now uses `dayLabel` too ("Saturday 24
+October 2026"), and the `OpenPanel` story leaves the panel open so the check reads it.
 
-## Phase 5: charts (5 components, new entry `@primecoder/fast-ui/charts`)
+## Phase 5: charts (6 components, new entry `@primecoder/fast-ui/charts`) (done)
+
+How it was done, and where it differs from the table: Recharts 3 (confirmed by the user) is a dev dependency and an
+optional peer; the `/charts` entry is wired through `package.json` exports, the Vite build, the Storybook and
+TypeScript aliases (`@/design-system/charts`), the MCP generator (three entries now) and the entry tests, which
+fail if the main or forms entry ever reaches `recharts`. `GaugeChart` (added at the user's request) and `Sparkline` are plain SVG, not
+Recharts: a gauge is one value in a range, which is a `role="meter"`, and a sparkline goes in every row of a table; both
+have their maths in pure, tested modules. The chart tokens are `chart-1` to `chart-5`,
+`chart-grid` and `chart-axis`; `chart-1` is `primary-large`, so branding reaches the charts. Each chart hides its
+plot from assistive technology and gives the data as a table. The plot is always left to right. Not covered by an
+automated test: how the charts look at other widths, and the real tooltip on touch.
+
 
 A separate entry, like `/forms`, so an app that draws no charts never loads the chart library.
 
@@ -136,7 +185,21 @@ Recharts draws SVG, which can read CSS variables, so these charts use the new ch
 theme and tenant branding. `getChartPalette` stays as it is for libraries that draw to a canvas. Its own
 comment notes that branding does not reach it.
 
-## Phase 6: advanced components (9 components, 4 form fields)
+## Phase 6: advanced components (9 components, 4 form fields) (done)
+
+How it was done, and where it differs from the table: the user confirmed the defaults (TipTap for the editor, a small
+encoder for QR codes). `uqr` (MIT, 79 kB, pure ESM) is a regular dependency of `QRCode`; the TipTap packages are dev
+dependencies and optional peers. The editor needed **two** entries, not one: `/editor` (`RichTextEditor`, needs
+TipTap) and `/editor-forms` (`FormRichTextField`, needs TipTap and react-hook-form), because a bundler resolves
+every import of a module it reaches, so a single entry would have made an app that wants the editor install
+react-hook-form too. The entry tests now check all five entries against every optional package. `MentionsInput`
+is a textbox with `aria-autocomplete` and `aria-activedescendant` (a text area may not take the combobox role).
+`CheckboxBox` gained `aria-labelledby`, because inside a field Base UI names every checkbox after the field's label.
+`Tour` is controlled (the app keeps the step) and a click outside does not end it. Storybook's `optimizeDeps.include`
+lists the optional packages so a cold test run does not re-optimise and drop the browser. Not covered by an
+automated test: the editor's keyboard shortcuts (Ctrl or Cmd with B, I, K, Z), the tour's ring while the page
+scrolls, and a real touch drag on `ResizablePanels` (the pointer drag is tested with synthetic events).
+
 
 | Component | What it is | Built on | Size | Form field |
 | --- | --- | --- | --- | --- |
@@ -149,6 +212,70 @@ comment notes that branding does not reach it.
 | `Tour` | Step-by-step guide pointing at parts of the page | own, popover, `scrim` token | M | none |
 | `FloatingActionButton` | Main action fixed to a corner, optionally opening more actions | own, `Button`, `Menu` | S | none |
 | `QRCode` | A QR code from text or a URL | a small QR-encoding library (to choose) | S | none |
+
+## Phase 7: feedback and display (10 new components, planned)
+
+What other libraries have here and fast-ui does not. `ProgressBar` only slides (no value), so a determinate bar and a ring
+are the first gap; the rest are the plain pieces nearly every library has.
+
+| # | Component | What it is | Built on | Size |
+| --- | --- | --- | --- | --- |
+| 7.1 | `ProgressBar` gains `value` | A determinate bar: with a `value` (0 to `max`) it fills, with a label and optional text; without one it slides as now. Extends an existing component | Base UI `progress` | S |
+| 7.2 | `ProgressCircle` | A ring that fills, or spins when the value is unknown; the value or a label in the middle | Base UI `progress`, own SVG | S |
+| 7.3 | `Table` | A plain semantic table (`Table`, `TableHead`, `TableBody`, `TableRow`, `TableCell`, `TableCaption`) with the design system's look; `DataTable` stays for sorting and selection | own | S |
+| 7.4 | `Image` | An image with a fallback (a glyph or initials) while it loads or fails, and an optional aspect ratio | own | S |
+| 7.5 | `AspectRatio` | Holds a box to a ratio (16:9, 1:1) for an image, a video or a map | own | S |
+| 7.6 | `AvatarGroup` | Overlapping avatars with a "+3" count when there are more than `max` | `Avatar` | S |
+| 7.7 | `Indicator` | A dot, a count or a status mark on a corner of any element (an avatar, a button) | own | S |
+| 7.8 | `Popconfirm` | A small bubble beside a button that asks "Delete this?" with a confirm and a cancel, instead of a full dialog | Base UI `popover` | M |
+| 7.9 | `Result` | A full-page outcome: a large glyph, a title, a line of text and actions (success, error, not found, no access) | own | S |
+| 7.10 | `LoadingOverlay` | A veil with a spinner over one region, which keeps the region from being used while it loads | own | S |
+| 7.11 | `NotificationList` | A list of persistent notifications (an inbox): read and unread, a time, an action, a button that dismisses; `Toast` stays for the passing kind | `List` | M |
+
+## Phase 8: inputs (10 new components, 6 form fields, planned)
+
+| # | Component | What it is | Built on | Size | Form field |
+| --- | --- | --- | --- | --- | --- |
+| 8.1 | `DateInput` | A date you can type: day, month and year as parts with the keyboard, plus the calendar button; the same value text as `DateTimePicker` | `Calendar`, own mask | L | `FormDateInputField` |
+| 8.2 | `TimeInput` | A time you can type, in 12 or 24 hours, with the sliders as an option | own mask | M | `FormTimeInputField` |
+| 8.3 | `MonthPicker` | A grid of months for a year, for a billing month or a report period | `Calendar` helpers | M | none |
+| 8.4 | `YearPicker` | A grid of years, in decades | `Calendar` helpers | S | none |
+| 8.5 | `Chip` and `ChipGroup` | A selectable pill, one or several chosen; filters and tags | Base UI `toggle-group` | S | `FormChipGroupField` |
+| 8.6 | `CheckboxGroupField` | Several checkboxes under one label, the value an array | Base UI `checkbox-group` | S | `FormCheckboxGroupField` |
+| 8.7 | `CardChoice` | Radio or checkbox options drawn as cards, with a title and a description: plans, shipping methods | Base UI `radio-group`, `checkbox-group` | M | `FormCardChoiceField` |
+| 8.8 | `ButtonGroup` | Buttons joined in a row, and a split button: an action and a menu of others | `Button`, `Menu` | S | none |
+| 8.9 | `MaskedTextField` | A text input with a pattern (card number, postcode, a custom mask); the mask engine is a pure, tested module | own | M | `FormMaskedField` |
+| 8.10 | `EditableText` | Text that becomes an input when clicked, confirmed with Enter or a blur | own | M | none |
+
+The mask engine is written here, not a dependency.
+
+## Phase 9: layout, navigation and charts (9 components, planned)
+
+| # | Component | What it is | Built on | Size |
+| --- | --- | --- | --- | --- |
+| 9.1 | `Center` | Centres its child, horizontally, vertically or both | own | S |
+| 9.2 | `Spacer` | Takes the room left in a row or column, pushing what follows to the end | own | S |
+| 9.3 | `Masonry` | Columns of cards of different heights, filled in order (CSS columns) | own | S |
+| 9.4 | `Navbar` | The top bar of a site: a logo, links or a `NavigationMenu`, actions, and a menu button on a narrow screen | `NavigationMenu`, `Drawer` | M |
+| 9.5 | `BottomNavigation` | Three to five destinations along the bottom edge of a phone | `Tabs` | S |
+| 9.6 | `ScatterChart` | Points on two axes, optionally sized or coloured by a third value | Recharts | M |
+| 9.7 | `RadarChart` | Several measures of one or two things on a web of axes | Recharts | M |
+| 9.8 | `ComposedChart` | Lines and bars (and areas) on the same axes: revenue as bars, margin as a line | Recharts | M |
+| 9.9 | `HeatmapChart` | A grid of cells coloured by value, for a week by hour; a plain SVG, with the scale from the chart tokens | own | M |
+
+`Flex` and `Box` are not on the list: `Stack` already is a flex row or column, and a `div` with a class is a box.
+Funnel and treemap charts are the next two if asked for (Recharts has both).
+
+## Phase 10: large components (optional, only if an app needs them)
+
+Each of these is a project of its own and would get its own plan before any code.
+
+| Component | What it is | Who has it |
+| --- | --- | --- |
+| `Scheduler` | An event calendar: day, week, month and agenda views, events that can be added and moved | Mantine (Schedule), MUI X (Scheduler) |
+| `DataGrid` | A grid with cell editing, virtual scrolling, column resize and grouping | MUI X, PrimeReact (DataTable, TreeTable) |
+| Sortable lists and `Kanban` | Items dragged within and between lists, with the keyboard and announcements | React Spectrum (drag and drop primitives), HeroUI (paid) |
+| `VirtualList` | A list of thousands of rows that draws only the visible ones | MUI X, Ant Design, PrimeReact |
 
 ## New design tokens
 
@@ -193,6 +320,9 @@ Each phase is one minor release, and every change is additive:
 | 0.5.0 | Phase 4 |
 | 0.6.0 | Phase 5 |
 | 0.7.0 | Phase 6 |
+| 0.8.0 | Phase 7 (planned) |
+| 0.9.0 | Phase 8 (planned) |
+| 0.10.0 | Phase 9 (planned) |
 
 ## Decisions, with the default the plan assumes
 
@@ -202,8 +332,13 @@ Each phase is one minor release, and every change is additive:
 3. **QR code:** a small encoder as a regular dependency. Bundlers drop it for apps that don't use `QRCode`.
 4. **Names of the plain fields:** the `Form*Field` names without `Form` (`TextField`, `SelectField`, …).
 5. **When to call it 1.0:** not decided. After phase 4 the core set is complete.
+6. **Phases 7 to 9:** `ProgressBar` gets a `value` instead of a second component, so existing apps keep working. The
+   input mask is our own small module, not a dependency. `HeatmapChart` and `Sparkline` stay plain SVG; the other new
+   charts use Recharts, in the `/charts` entry.
 
 ## Not in scope
 
-Anything none of the 12 libraries' gaps called for: editable data grid, virtualised lists, event scheduler, image
-gallery.
+Found in some of the 13 libraries and left out on purpose, as too niche or better served by a dedicated package: an
+emoji picker, code highlighting, diff and JSON viewers, floating windows, a marquee, a terminal, an organization chart,
+a watermark, a knob and an angle slider, rolling numbers, Sankey, candlestick and waffle charts, an image gallery and
+lightbox. The large components of phase 10 are in scope only if an app needs them.
