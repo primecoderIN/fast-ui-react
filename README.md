@@ -13,30 +13,24 @@ text of their own: every string a user reads arrives through props, so the app t
 npm install @primecoder/fast-ui
 ```
 
-The package needs React 19 and `@base-ui/react` in the app:
+The package needs React 19 in the app (`react` and `react-dom`, which a React app already has). Everything else,
+Base UI included, comes with it. `react-hook-form` is needed only for the form fields, which are a separate entry
+(see [Forms](#forms)): `npm install react-hook-form` if the app uses them.
 
-```bash
-npm install react react-dom @base-ui/react
-```
-
-`react-hook-form` is needed only for the form fields, which are a separate entry (see
-[Forms](#forms)): `npm install react-hook-form` if the app uses them.
-
-**1. Import the stylesheet once**, at the app's entry. It carries the tokens, the base rules and every
-Tailwind class the components use, so the app needs no Tailwind of its own:
+**1. Import the stylesheet once**, at the app's entry. It carries the font, the tokens, the base rules and every
+Tailwind class the components use, so the app needs no Tailwind and no font of its own:
 
 ```ts
 import "@primecoder/fast-ui/styles.css";
 ```
 
-**2. Link the font.** The design system's font is Inter (400, 500, 600, 700); the package does not load it.
-Hebrew falls back to Arial.
+The font is Inter, served from the package's own files (`dist/fonts/`): no `<link>` to add and no request to
+another site, so a Content-Security-Policy of `font-src 'self'` allows it. One variable file per character set
+covers every weight, and a browser downloads only the files whose characters a page shows (47 KB for English), and
+none if the app sets another font with `createTheme`. Hebrew uses Arial. The font's licence (SIL Open Font
+License) ships next to it.
 
-```html
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-```
-
-**3. Wrap the app in the provider.** It sets `data-theme` and `dir` on `<html>`, applies tenant branding, and
+**2. Wrap the app in the provider.** It sets `data-theme` and `dir` on `<html>`, applies tenant branding, and
 hosts the toaster and the shared tooltip delay.
 
 ```tsx
@@ -123,8 +117,11 @@ export const App = () => (
   a brace, a comment or `url()`), is dropped, and the rest of the theme still applies. `theme.ignored` lists
   what was dropped, such as `"light.surfce"`, so data that arrives at run time can be checked.
 - **Which wins.** `light` and `dark` beat `tokens`, and the theme beats `branding`: set a token in one place.
-  A `font-family` in `tokens` also replaces the Arial the design system uses for Hebrew, so give a font that
-  covers both, or set `light` and `dark` only.
+  A theme also beats the stylesheet's right-to-left rule, so a `font-family` in `tokens`, `light` or `dark`
+  replaces the Arial the design system uses for Hebrew: give a font that covers Hebrew, or keep Arial after it
+  in the list (`"Georgia, Arial, serif"`).
+- **Another font is the app's to load.** The package ships Inter only; an app that sets another `font-family`
+  loads that font itself (a `<link>`, its own `@font-face`, or a Fontsource package).
 - **White label.** A tenant's look is one `createTheme` call: the primary colour, any other colour, the font,
   the corner radii, the shadows and the type scale, made from data fetched for the tenant at run time.
 
@@ -217,7 +214,8 @@ package for the classes the components use:
 ```
 
 The foundation empties Tailwind's own colour, type, radius and shadow scales, so `bg-red-500` or `text-lg`
-generate nothing: only the design system's tokens exist.
+generate nothing: only the design system's tokens exist. It brings the font too (`fonts.css`, the same Inter files
+as the ready-made stylesheet), which the app's bundler copies from the package like any other asset.
 
 ### AI coding assistants (MCP)
 
@@ -233,6 +231,9 @@ Other clients, and what it offers: [mcp/README.md](mcp/README.md).
 
 ## Develop
 
+Developing the package needs Node 24 or later (`devEngines` in `package.json`). Apps that use the package do not:
+what it ships runs in the browser, so `devEngines`, unlike `engines`, is not checked when an app installs it.
+
 ```bash
 npm install
 npm run storybook        # the documentation, on http://localhost:6006
@@ -241,7 +242,7 @@ npm run test:unit        # the pure logic (theming, helpers) in Node, in about a
 npm run test:stories     # every story as authored (light, left to right), with the accessibility check
 npm run test:a11y        # every story again in the dark theme and right to left
 npm run typecheck        # the library, the stories and the tests
-npm run build            # dist/: one module per source file, types, styles.css, foundation.css
+npm run build            # dist/: one module per source file, types, styles.css, foundation.css, fonts
 npm run mcp:build        # the MCP server (mcp/): its catalog from the source, then the server
 ```
 
@@ -256,6 +257,9 @@ npm run mcp:build        # the MCP server (mcp/): its catalog from the source, t
 - **`src/theme/token-names.ts` is generated** from `src/styles/tokens.css` by `npm run tokens`, and the build
   runs it. A token added to `tokens.css` reaches `createTheme`'s types after that; do not edit the file by hand.
   A unit test fails while the two differ.
+- **`src/styles/fonts.css` and `src/styles/fonts/` are generated** from the `@fontsource-variable/inter`
+  devDependency by `npm run fonts`, and the build runs it. To update Inter, update that package; do not edit the
+  files by hand. Storybook loads the font from them, as an app does.
 - **Props follow the conventions above:** `value`/`onValueChange`, `checked`/`onCheckedChange`,
   `open`/`onOpenChange`, `aria-label` (never `ariaLabel`), and no built-in text.
 - **A component file starts with `"use client"`** (it renders, or uses hooks or Base UI), and a pure module
@@ -270,8 +274,9 @@ npm run mcp:build        # the MCP server (mcp/): its catalog from the source, t
 | --- | --- | --- |
 | `dist/index.js`, `dist/**/*.js` | Vite (library mode) | one ES module per source file, `index.js` re-exporting them, so an app's bundler keeps only what it imports. Dependencies stay imports. Component modules start with `"use client"`; the pure helpers (`createTheme`, `cn`, the token names) do not, so a Server Component can call them. The React Compiler runs on it, so it imports `react/compiler-runtime` (React 19) |
 | `dist/**/*.d.ts` | `tsc` | the type declarations |
-| `dist/styles.css` | Tailwind CLI | the ready-made, minified stylesheet |
-| `dist/foundation.css`, `tokens.css`, `theme.css`, `global.css` | copied | the unprocessed foundation for apps with their own Tailwind |
+| `dist/styles.css` | Tailwind CLI | the ready-made, minified stylesheet, with the font's `@font-face` rules |
+| `dist/foundation.css`, `fonts.css`, `tokens.css`, `theme.css`, `global.css` | copied | the unprocessed foundation for apps with their own Tailwind |
+| `dist/fonts/` | copied | Inter's variable WOFF2 files, one per character set, and the font's licence; both stylesheets point to them |
 
 ## Publish
 
