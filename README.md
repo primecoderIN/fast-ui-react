@@ -17,6 +17,7 @@ The package needs React 19 in the app (`react` and `react-dom`, which a React ap
 Base UI included, comes with it. `react-hook-form` is needed only for the form fields, which are a separate entry
 (see [Forms](#forms)): `npm install react-hook-form` if the app uses them. `recharts` is needed only for the charts,
 another separate entry (see [Charts](#charts)): `npm install recharts` if the app draws them.
+The rich text editor is a third (see [Rich text](#rich-text)): it needs the TipTap packages.
 
 **1. Import the stylesheet once**, at the app's entry. It carries the font, the tokens, the base rules and every
 Tailwind class the components use, so the app needs no Tailwind and no font of its own:
@@ -190,6 +191,10 @@ hint or message. Each has a bound field in `/forms` that adds them.
 | `ColorPicker` | `FormColorField` | the colour as `"#rrggbb"`, or `""` |
 | `DateRangePicker` | `FormDateRangeField` | `{ start, end }`, `"yyyy-MM-dd"` each |
 | `FileUpload` | `FormFileUploadField` | an array of `File`s |
+| `TransferList` | `FormTransferListField` | an array of the chosen items' `id`s |
+| `Cascader` | `FormCascaderField` | the path: an array of the `value` of each step |
+| `MentionsInput` | `FormMentionsField` | the text, with each mention written into it |
+| `RichTextEditor` (`/editor`) | `FormRichTextField` (`/editor-forms`) | the text as HTML |
 | `ToggleButton`, `ToggleGroup` | none | pressed or not; an array of the pressed items' `value`s |
 
 Without react-hook-form, put a bare control in `FieldFrame` for its label, message and hint, and give the control
@@ -343,6 +348,42 @@ const data = [
 - **Numbers.** `formatValue` and `formatX` write the axis, the tooltip and the table: `(n) => `${n} kr``.
 - **Size.** The chart fills the width of its container, and `height` (default 240) sets the plot's height; give
   the container a width.
+
+### Advanced components
+
+| For | Use |
+| --- | --- |
+| A search over commands, opened from a shortcut | `CommandPalette` (the app opens it, usually on Ctrl or Cmd and K) |
+| Panels with draggable, keyboard-operable dividers | `ResizablePanels` |
+| Moving items between two lists | `TransferList` |
+| Choosing through levels (country, region, city) | `Cascader` |
+| A text area that suggests people after "@" | `MentionsInput` |
+| A guided walk through the page | `Tour` (a ring and a card for each step) |
+| The page's main action in a corner | `FloatingActionButton` (with `actions`, it opens a menu) |
+| A QR code for a link | `QRCode` (SVG, black on white whatever the theme) |
+| Formatted text | `RichTextEditor`, from [its own entry](#rich-text) |
+
+`QRCode` always draws dark on light, because a code with its colours inverted is not read by every scanner. It is an
+image to a screen reader, named by `aria-label`: put the address in text beside it.
+
+#### Rich text
+
+The editor is built on [TipTap](https://tiptap.dev), which an app installs only if it uses the editor:
+
+```bash
+npm install @tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit
+```
+
+```tsx
+import { RichTextEditor } from "@primecoder/fast-ui/editor";
+import { FormRichTextField } from "@primecoder/fast-ui/editor-forms"; // with react-hook-form
+```
+
+The two are separate entries so that using the editor alone does not need `react-hook-form`, and using the forms
+without the editor does not need TipTap. The value is HTML, with paragraphs, two heading levels, bulleted and
+numbered lists, bold, italic and links. **Clean it before showing text that another person wrote**: the editor writes
+only those elements, but pasted HTML is the visitor's. Every text (the toolbar's names, the link field's buttons)
+comes through `labels`.
 
 ### Layout and navigation
 

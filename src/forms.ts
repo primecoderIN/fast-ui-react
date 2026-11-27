@@ -38,3 +38,6 @@ export { FormRatingField, type FormRatingFieldProps } from "./patterns/FormField
 export { FormColorField, type FormColorFieldProps } from "./patterns/ColorPicker/FormColorField";
 export { FormDateRangeField, type FormDateRangeFieldProps } from "./patterns/Calendar/FormDateRangeField";
 export { FormFileUploadField, type FormFileUploadFieldProps } from "./patterns/FileUpload/FormFileUploadField";
+export { FormTransferListField, type FormTransferListFieldProps } from "./patterns/TransferList/FormTransferListField";
+export { FormCascaderField, type FormCascaderFieldProps } from "./patterns/Cascader/FormCascaderField";
+export { FormMentionsField, type FormMentionsFieldProps } from "./patterns/MentionsInput/FormMentionsField";

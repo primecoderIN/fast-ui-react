@@ -42,6 +42,11 @@ interface CheckboxBoxProps {
   disabled?: boolean;
   /** For a box with no visible label beside it. */
   "aria-label"?: string;
+  /**
+   * The id of the element that names the box. Inside a form field Base UI names every control after the field's
+   * label; this gives a box its own name (a row of a list, one of several boxes in one field).
+   */
+  "aria-labelledby"?: string;
   name?: string;
   inputRef?: Ref<HTMLInputElement>;
   onBlur?: FocusEventHandler<HTMLElement>;

@@ -3,8 +3,32 @@
 import type { Catalog, ExportDoc, ExportKind, GuideDoc, TokenDoc } from "./catalog.js";
 
 /** What each optional peer dependency is for, and the entry that needs it: only an app that imports that entry installs it. */
-const OPTIONAL_PEER_USE: Record<string, string> = { "react-hook-form": "the form fields", recharts: "the charts" };
-const OPTIONAL_PEER_ENTRY: Record<string, string> = { "react-hook-form": "forms", recharts: "charts" };
+const OPTIONAL_PEER_USE: Record<string, string> = {
+  "react-hook-form": "the form fields",
+  recharts: "the charts",
+  "@tiptap/core": "the rich text editor",
+  "@tiptap/pm": "the rich text editor",
+  "@tiptap/react": "the rich text editor",
+  "@tiptap/starter-kit": "the rich text editor",
+};
+const OPTIONAL_PEER_ENTRY: Record<string, string> = {
+  "react-hook-form": "forms",
+  recharts: "charts",
+  "@tiptap/core": "editor",
+  "@tiptap/pm": "editor",
+  "@tiptap/react": "editor",
+  "@tiptap/starter-kit": "editor",
+};
+
+/** The install lines for the optional peers, one for each use: the packages that serve it go on one line. */
+const optionalInstallLines = (packageName: string, optional: readonly string[]): string[] => {
+  const uses = [...new Set(optional.map((name) => OPTIONAL_PEER_USE[name] ?? "the entries that use it"))];
+  return uses.map((use) => {
+    const names = optional.filter((name) => (OPTIONAL_PEER_USE[name] ?? "the entries that use it") === use);
+    const entry = OPTIONAL_PEER_ENTRY[names[0] ?? ""];
+    return `npm install ${names.join(" ")}   # only for ${use}${entry ? ` (${packageName}/${entry})` : ""}`;
+  });
+};
 
 export const EXPORT_KINDS = ["component", "hook", "function", "type", "constant", "namespace"] as const;
 
@@ -105,7 +129,7 @@ export const createTools = (catalog: Catalog) => {
       "## Install",
       "```bash",
       `npm install ${catalog.package} ${peers.join(" ")}`,
-      ...catalog.optionalPeerDependencies.map((name) => `npm install ${name}   # only for ${OPTIONAL_PEER_USE[name] ?? "the entries that use it"} (${catalog.package}/${OPTIONAL_PEER_ENTRY[name] ?? ""})`),
+      ...optionalInstallLines(catalog.package, catalog.optionalPeerDependencies),
       "```",
       "",
       "## Set up (once per app)",
@@ -127,7 +151,7 @@ export const createTools = (catalog: Catalog) => {
     ].join("\n");
   };
 
-  const listExports = (filter: { kind?: ExportKind | undefined; entry?: "main" | "forms" | "charts" | undefined }): string => {
+  const listExports = (filter: { kind?: ExportKind | undefined; entry?: "main" | "forms" | "charts" | "editor" | "editor-forms" | undefined }): string => {
     const items = catalog.exports.filter(
       (item) => (!filter.kind || item.kind === filter.kind) && (!filter.entry || item.entry === filter.entry),
     );

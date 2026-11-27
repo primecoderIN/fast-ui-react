@@ -215,5 +215,43 @@ export { Carousel, type CarouselLabels, type CarouselProps } from "./patterns/Ca
 export { Kbd, type KbdProps } from "./components/Kbd/Kbd";
 export { CodeSnippet, type CodeSnippetLabels, type CodeSnippetProps } from "./components/CodeSnippet/CodeSnippet";
 
+// Advanced components.
+export {
+  CommandPalette,
+  type CommandGroup,
+  type CommandItem,
+  type CommandPaletteLabels,
+  type CommandPaletteProps,
+} from "./patterns/CommandPalette/CommandPalette";
+export {
+  ResizablePanels,
+  type ResizablePanel,
+  type ResizablePanelsLabels,
+  type ResizablePanelsProps,
+} from "./patterns/ResizablePanels/ResizablePanels";
+export {
+  TransferList,
+  type TransferListItem,
+  type TransferListLabels,
+  type TransferListProps,
+} from "./patterns/TransferList/TransferList";
+export {
+  Cascader,
+  type CascaderLabels,
+  type CascaderOption,
+  type CascaderProps,
+} from "./patterns/Cascader/Cascader";
+export {
+  MentionsInput,
+  type MentionSuggestion,
+  type MentionsInputProps,
+} from "./patterns/MentionsInput/MentionsInput";
+export { Tour, type TourLabels, type TourProps, type TourStep } from "./patterns/Tour/Tour";
+export {
+  FloatingActionButton,
+  type FloatingActionButtonProps,
+} from "./components/FloatingActionButton/FloatingActionButton";
+export { QRCode, type QRCodeProps } from "./patterns/QRCode/QRCode";
+
 // ---- Hooks ----
 export { useAppToast } from "./hooks/useAppToast";

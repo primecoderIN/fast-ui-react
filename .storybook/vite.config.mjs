@@ -1,6 +1,6 @@
 // The Vite config Storybook and the story tests build with. It is separate from the package's own
 // vite.config.mjs (a library build) and compiles the stories as an app would: Tailwind, the React Compiler,
-// and `@/design-system` (and `@/design-system/forms`) resolving to the package's source entries, so the
+// and `@/design-system` (and its `/forms`, `/charts`, `/editor` and `/editor-forms` entries) resolving to the package's source entries, so the
 // stories import the public API.
 import path from "node:path";
 import { defineConfig } from "vite";
@@ -18,6 +18,11 @@ export default defineConfig({
       { find: /^@\/design-system$/, replacement: source("index.ts") },
       { find: /^@\/design-system\/forms$/, replacement: source("forms.ts") },
       { find: /^@\/design-system\/charts$/, replacement: source("charts.ts") },
+      { find: /^@\/design-system\/editor$/, replacement: source("editor.ts") },
+      { find: /^@\/design-system\/editor-forms$/, replacement: source("editor-forms.ts") },
     ],
   },
+  // Packages only some stories import. Declared here so Vite prepares them before the stories load: found
+  // mid-run, it re-optimises and reloads the page, which drops a test run's browser connection.
+  optimizeDeps: { include: ["recharts", "uqr", "@tiptap/react", "@tiptap/starter-kit"] },
 });

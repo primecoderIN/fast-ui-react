@@ -1,0 +1,198 @@
+"use client";
+
+import { useId, useRef, useState, type Ref } from "react";
+import { cn } from "../../utils/cn";
+import * as popup from "../../utils/popup";
+import type { FieldSize } from "../FormField/field-types";
+import { fieldControl } from "../FormField/field-styles";
+import { applyMention, findMention } from "./mention-text";
+
+export interface MentionSuggestion {
+  /** Identifies the person. */
+  id: string;
+  /** The name that is written into the text and shown in the list. */
+  label: string;
+  /** A second line in the list, e.g. an email address. It is also searched. */
+  description?: string | undefined;
+}
+
+export interface MentionsInputProps {
+  /** The text, with each mention written as the trigger and the name: "Ask @Jane Doe about it". */
+  value: string;
+  onValueChange: (value: string) => void;
+  /** The people that can be mentioned. */
+  suggestions: readonly MentionSuggestion[];
+  /** The character that starts a mention. Default "@". */
+  trigger?: string | undefined;
+  /** Called with the person when one is chosen from the list. */
+  onMention?: ((suggestion: MentionSuggestion) => void) | undefined;
+  /** The most suggestions listed. Default 6. */
+  maxSuggestions?: number | undefined;
+  placeholder?: string | undefined;
+  rows?: number | undefined;
+  disabled?: boolean | undefined;
+  /** Draws the box red and marks the text area invalid for assistive technology. */
+  invalid?: boolean | undefined;
+  /** Marks the text area required for assistive technology; the label shows the asterisk. */
+  required?: boolean | undefined;
+  size?: FieldSize | undefined;
+  /** For a `<label htmlFor>` that names the text area. */
+  id?: string | undefined;
+  "aria-label"?: string | undefined;
+  /** The id of the element that names the text area, such as a field's label. */
+  "aria-labelledby"?: string | undefined;
+  /** The ids of the field's message and hint, read after the name. */
+  "aria-describedby"?: string | undefined;
+  /** The text area was left. */
+  onBlur?: (() => void) | undefined;
+  /** The `<textarea>`, for a form library to focus the first invalid field. */
+  inputRef?: Ref<HTMLTextAreaElement> | undefined;
+  className?: string | undefined;
+}
+
+/**
+ * A text area that suggests people as you type their name after "@": the list filters as you type, the arrow keys
+ * move through it, Enter or Tab writes the name into the text and Escape closes the list. The value is plain text,
+ * so the app finds the mentions it needs in it. To a screen reader it is a text box whose suggestions are announced as
+ * the arrow keys move through them.
+ */
+export const MentionsInput = ({
+  value,
+  onValueChange,
+  suggestions,
+  trigger = "@",
+  onMention,
+  maxSuggestions = 6,
+  placeholder,
+  rows = 4,
+  disabled = false,
+  invalid = false,
+  required = false,
+  size = "medium",
+  id,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
+  onBlur,
+  inputRef,
+  className,
+}: MentionsInputProps) => {
+  const listId = useId();
+  const area = useRef<HTMLTextAreaElement | null>(null);
+  const [caret, setCaret] = useState(0);
+  const [active, setActive] = useState(0);
+  // The start of a mention whose list the person closed with Escape: it stays closed until they type another.
+  const [dismissed, setDismissed] = useState<number | null>(null);
+
+  const mention = findMention(value, caret, trigger);
+  const query = mention?.query.toLowerCase() ?? "";
+  const matches = mention
+    ? suggestions
+        .filter((item) => item.label.toLowerCase().includes(query) || (item.description?.toLowerCase().includes(query) ?? false))
+        .slice(0, maxSuggestions)
+    : [];
+  const isOpen = mention !== null && matches.length > 0 && dismissed !== mention.start;
+  const current = Math.min(active, Math.max(matches.length - 1, 0));
+  const optionId = (index: number) => `${listId}-${String(index)}`;
+
+  const choose = (item: MentionSuggestion) => {
+    if (!mention) return;
+    const next = applyMention(value, mention, item.label, caret, trigger);
+    onValueChange(next.text);
+    onMention?.(item);
+    setCaret(next.caret);
+    setActive(0);
+    // The caret is put after the inserted name once React has written the new text.
+    requestAnimationFrame(() => {
+      area.current?.setSelectionRange(next.caret, next.caret);
+      area.current?.focus();
+    });
+  };
+
+  return (
+    <div className={cn("relative", className)}>
+      <textarea
+        ref={(element) => {
+          area.current = element;
+          if (typeof inputRef === "function") inputRef(element);
+          else if (inputRef) inputRef.current = element;
+        }}
+        {...(id ? { id } : {})}
+        {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
+        {...(ariaLabelledBy ? { "aria-labelledby": ariaLabelledBy } : {})}
+        {...(ariaDescribedBy ? { "aria-describedby": ariaDescribedBy } : {})}
+        // A text area may not take the combobox role, so it stays a textbox that points at its list while the list is
+        // open: `aria-activedescendant` names the suggestion the arrow keys are on.
+        aria-autocomplete="list"
+        {...(isOpen ? { "aria-controls": listId, "aria-activedescendant": optionId(current) } : {})}
+        aria-invalid={invalid || undefined}
+        aria-required={required || undefined}
+        rows={rows}
+        placeholder={placeholder}
+        disabled={disabled}
+        value={value}
+        data-invalid={invalid || undefined}
+        data-disabled={disabled || undefined}
+        className={cn(fieldControl({ size }), "block min-h-19 resize-y py-2.5 placeholder:text-fg-tertiary")}
+        onChange={(event) => {
+          setCaret(event.target.selectionStart);
+          setActive(0);
+          onValueChange(event.target.value);
+        }}
+        onSelect={(event) => {
+          setCaret(event.currentTarget.selectionStart);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && isOpen && mention) {
+            event.preventDefault();
+            setDismissed(mention.start);
+            return;
+          }
+          if (!isOpen) return;
+          if (event.key === "ArrowDown") {
+            event.preventDefault();
+            setActive((current + 1) % matches.length);
+          } else if (event.key === "ArrowUp") {
+            event.preventDefault();
+            setActive((current - 1 + matches.length) % matches.length);
+          } else if (event.key === "Enter" || event.key === "Tab") {
+            const item = matches[current];
+            if (item) {
+              event.preventDefault();
+              choose(item);
+            }
+          }
+        }}
+        onBlur={onBlur}
+      />
+      <ul
+        id={listId}
+        role="listbox"
+        aria-label={ariaLabel}
+        hidden={!isOpen}
+        className={cn(popup.popup, "absolute inset-x-0 top-full z-1200 mt-1 m-0 list-none", !isOpen && "hidden")}
+      >
+        {matches.map((item, index) => (
+          <li
+            key={item.id}
+            id={optionId(index)}
+            role="option"
+            aria-selected={index === current}
+            className={cn(popup.item, "flex-col items-start gap-0 data-[active]:bg-primary-light")}
+            {...(index === current ? { "data-active": "", "data-highlighted": "" } : {})}
+            // The text area keeps the focus: choosing with the pointer must not blur it first.
+            onMouseDown={(event) => {
+              event.preventDefault();
+            }}
+            onClick={() => {
+              choose(item);
+            }}
+          >
+            <span>{item.label}</span>
+            {item.description ? <span className="text-caption text-fg-secondary">{item.description}</span> : null}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};

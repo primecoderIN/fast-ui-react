@@ -9,7 +9,9 @@
     "paths": {
       "@/design-system": ["./src/index.ts"],
       "@/design-system/forms": ["./src/forms.ts"],
-      "@/design-system/charts": ["./src/charts.ts"]
+      "@/design-system/charts": ["./src/charts.ts"],
+      "@/design-system/editor": ["./src/editor.ts"],
+      "@/design-system/editor-forms": ["./src/editor-forms.ts"]
     }
   },
   "include": ["src", "stories", ".storybook", "tests"]
