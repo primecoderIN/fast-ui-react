@@ -17,7 +17,7 @@ components and patterns, and form fields for react-hook-form. **Base UI** provid
 - **Right to left and translatable.** Components hold no text of their own: every string arrives through props, so
   the app translates it with any i18n library.
 - **No CSS-in-JS.** Static CSS from one stylesheet; no runtime style engine and no Tailwind needed in the app.
-- **Light to install.** One package plus React. Form, chart and editor features are separate entries that need their
+- **One package to install.** One package plus React. Form, chart and editor features are separate entries that need their
   own optional packages only if you import them.
 - **Server Components friendly.** Works in the Next.js App Router and Pages Router.
 - **Made for assistants too.** An [MCP server](mcp/README.md) and [`llms.txt`](llms.txt) let coding assistants use it
@@ -73,11 +73,11 @@ More in [Getting started](docs/getting-started.md): the font, the entries, Next.
 | --- | --- |
 | Forms | `TextField`, `TextAreaField`, `SelectField`, `CheckboxField`, `SwitchField`, `RadioGroupField`, `PhoneField`, `NumberField`, `Combobox`, `Autocomplete`, `MultiSelect`, `TagsInput`, `Slider`, `Rating`, `ColorPicker`, `OtpInput`, `FileUpload`, `MentionsInput`, and a `Form*Field` for react-hook-form |
 | Dates | `Calendar`, `DateRangePicker`, `DateTimePicker` |
-| Overlays | `Dialog`, `Drawer`, `Popover`, `Tooltip`, `Menu`, `ContextMenu`, `CommandPalette`, `Toast`, `Tour` |
+| Overlays | `Dialog`, `Drawer`, `Popover`, `Tooltip`, `Menu`, `ContextMenu`, `CommandPalette`, toasts (`useAppToast`), `Tour` |
 | Layout | `Stack`, `Grid`, `Container`, `AppShell`, `ResizablePanels`, `ScrollArea`, `Separator` |
 | Navigation | `Tabs`, `SideNav`, `NavigationMenu`, `Menubar`, `Breadcrumbs`, `Pagination`, `Stepper`, `Link` |
-| Data display | `DataTable`, `List`, `Card`, `Stat`, `Timeline`, `TreeView`, `DescriptionList`, `Avatar`, `StatusBadge`, `Skeleton`, `Carousel`, `QRCode` |
-| Feedback | `Alert`, `EmptyState`, `Spinner`, `ProgressBar`, `Toast` |
+| Data display | `DataTable`, `List`, `Card`, `Stat`, `Timeline`, `TreeView`, `DescriptionList`, `Avatar`, `StatusBadge`, `SkeletonText` and the other skeletons, `Carousel`, `QRCode` |
+| Feedback | `Alert`, `EmptyState`, `Spinner`, `ProgressBar`, toasts (`useAppToast`) |
 | Charts | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `GaugeChart`, `Sparkline` |
 | Rich content | `RichTextEditor`, `CodeSnippet`, `Kbd` |
 
@@ -118,8 +118,9 @@ tests run in Chromium. Details in [Browser support](docs/browser-support.md).
 
 ## Documentation
 
-These guides are Markdown in [docs/](docs/), and the same pages are in Storybook under **Guides**, beside the
-components they describe (run `npm run storybook`, see [Develop](#develop)).
+These guides are Markdown in [docs/](docs/), and the same pages are in Storybook, beside the components they
+describe (run `npm run storybook`, see [Develop](#develop)): under **Guides**, except Testing and Design principles,
+which are the **Testing** and **Introduction** pages.
 
 | | |
 | --- | --- |
@@ -173,6 +174,6 @@ The package is at version 0.x and follows [semantic versioning](https://semver.o
 contain breaking changes, which [the changelog](CHANGELOG.md) marks. The [roadmap](ROADMAP.md) lists what is
 planned.
 
-## License
+## Licence
 
 [MIT](LICENSE). The bundled Inter font is under the SIL Open Font License; its licence ships next to the font files.

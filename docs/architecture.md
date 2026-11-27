@@ -60,6 +60,6 @@ Do not edit these by hand; the command regenerates them.
 | `src/theme/token-names.ts` | `npm run tokens` (the build runs it) | `src/styles/tokens.css` |
 | `src/styles/fonts.css`, `src/styles/fonts/` | `npm run fonts` (the build runs it) | the `@fontsource-variable/inter` devDependency |
 | `mcp/catalog.json` | `npm run mcp:build` (the tests run it) | the source, the stories and `docs/` |
-| `docs/components.md`, `docs/testing.md`, `llms.txt`, `llms-full.txt` | `npm run docs` | the catalogue, the doc comments, `docs/` and `stories/testing.mdx` |
+| `docs/components.md`, `docs/testing.md`, `docs/design-principles.md`, `llms.txt`, `llms-full.txt` | `npm run docs` | the catalogue, the doc comments, `docs/`, `stories/testing.mdx` and `stories/introduction.mdx` |
 
 A unit test fails while a generated file differs from what its command produces.

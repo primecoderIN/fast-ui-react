@@ -16,6 +16,7 @@ export interface DonutSlice {
 }
 
 export interface DonutChartProps {
+  /** The slices, in the order they go round the ring. With none nothing is drawn, and the data table has no rows. */
   slices: readonly DonutSlice[];
   /** What the chart shows, e.g. "Orders by status". It names the chart and its data table. */
   "aria-label": string;
@@ -26,11 +27,12 @@ export interface DonutChartProps {
   /** Writes a value in the legend, the tooltip and the data table. */
   formatValue?: ((value: number) => string) | undefined;
   /** In the hole: a total, a score. It is hidden from a screen reader, so the data table must say the same. */
-  centerLabel?: ReactNode;
+  centerLabel?: ReactNode | undefined;
   /** The size of the ring in pixels. Default 220. */
   size?: number | undefined;
   /** Leave out the legend under the chart. */
   hideLegend?: boolean | undefined;
+  /** Extra classes for the chart's box. Merged last. */
   className?: string | undefined;
 }
 

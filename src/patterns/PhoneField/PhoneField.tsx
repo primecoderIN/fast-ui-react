@@ -9,7 +9,7 @@ import * as popup from "../../utils/popup";
 import { FieldFrame } from "../FormField/FieldFrame";
 import type { FieldOrientation, FieldSize } from "../FormField/field-types";
 import { fieldControl, fieldInput } from "../FormField/field-styles";
-import { joinPhone, splitPhone } from "./phone-value";
+import { joinPhone, readInternationalPhone, splitPhone } from "./phone-value";
 
 /** A choice in the calling-code list. Several countries share a code, so `code` tells them apart. */
 export interface PhoneCountry {
@@ -66,9 +66,10 @@ export interface PhoneFieldProps {
 
 /**
  * A phone number: a searchable calling-code picker and a digits-only number in one box, holding the number in
- * E.164. The box is always left to right: numbers read that way in a right-to-left language too. It is
- * controlled: it shows `value` and reports each change through `onValueChange`. Bound to react-hook-form, it is
- * FormPhoneField.
+ * E.164. The box is always left to right: numbers read that way in a right-to-left language too. A number pasted
+ * with its calling code ("+44 7700 900123") sets the code as well as the digits. It is controlled: it shows `value`
+ * and reports each change through `onValueChange`; clearing the digits keeps the calling code shown. Bound to
+ * react-hook-form, it is FormPhoneField.
  */
 export const PhoneField = ({
   label,
@@ -285,7 +286,25 @@ const PhoneControl = forwardRef<HTMLInputElement, PhoneControlProps>(
           value={digits}
           onValueChange={(next) => {
             const onlyDigits = next.replace(/\D/g, "").slice(0, maxDigits);
+            // An empty value carries no calling code, so the one shown is remembered here; otherwise it would go
+            // back to `defaultDialCode` and the next digits typed would join that.
+            if (!onlyDigits) setPickedCode(selected?.code ?? null);
             onChange(onlyDigits ? joinPhone(dialCode, onlyDigits) : "");
+          }}
+          onPaste={(event) => {
+            // A pasted number with its own calling code ("+44 7700 900123") replaces the whole number, code and all.
+            const pasted = readInternationalPhone(
+              event.clipboardData.getData("text/plain"),
+              countries.map((country) => country.dialCode),
+            );
+            if (!pasted) return;
+            event.preventDefault();
+            const country =
+              countries.find((option) => option.code === selected?.code && option.dialCode === pasted.dialCode) ??
+              countries.find((option) => option.dialCode === pasted.dialCode);
+            setPickedCode(country?.code ?? null);
+            const pastedDigits = pasted.digits.slice(0, maxDigits);
+            onChange(pastedDigits ? joinPhone(pasted.dialCode, pastedDigits) : "");
           }}
           onBlur={onBlur}
         />

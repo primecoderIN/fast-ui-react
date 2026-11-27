@@ -16,6 +16,11 @@ export interface AutocompleteProps {
   onValueChange: (value: string) => void;
   /** Shown when the typed text matches no suggestion. If omitted the list is hidden while nothing matches. */
   noMatchesLabel?: string | undefined;
+  /**
+   * The number of suggestions the typed text matches, as a screen reader announces it (politely, as it changes):
+   * `(count) => `${count} suggestions``. Nothing is announced if omitted.
+   */
+  resultsLabel?: ((count: number) => string) | undefined;
   placeholder?: string | undefined;
   disabled?: boolean | undefined;
   /** Draws the box red and marks the input invalid for assistive technology. */
@@ -25,7 +30,7 @@ export interface AutocompleteProps {
   /** "small" is the compact density. */
   size?: FieldSize | undefined;
   /** A decorative icon at the start of the box. */
-  contentBefore?: ReactNode;
+  contentBefore?: ReactNode | undefined;
   /** The field's name in a submitted form. */
   name?: string | undefined;
   /** For a `<label htmlFor>` that names the input. */
@@ -53,6 +58,7 @@ export const Autocomplete = ({
   value,
   onValueChange,
   noMatchesLabel,
+  resultsLabel,
   placeholder,
   disabled = false,
   invalid = false,
@@ -94,7 +100,11 @@ export const Autocomplete = ({
         onBlur={onBlur}
       />
     </div>
-    <ComboboxPopup noMatchesLabel={noMatchesLabel} naming={{ "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy }}>
+    <ComboboxPopup
+      noMatchesLabel={noMatchesLabel}
+      resultsLabel={resultsLabel}
+      naming={{ "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy }}
+    >
       {(suggestion: string) => (
         <BaseAutocomplete.Item key={suggestion} value={suggestion} className={popup.item}>
           {suggestion}

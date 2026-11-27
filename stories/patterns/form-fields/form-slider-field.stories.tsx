@@ -58,13 +58,14 @@ export const Range: Story = {
   args: { label: "Price", initial: [20, 60], thumbLabels: ["Minimum price", "Maximum price"] },
 };
 
-/** The message is the thumb's description and an alert. */
+/** The message is the thumb's description and an alert, and the thumb is invalid. */
 export const Invalid: Story = {
   args: { hint: "From 0 to 100.", error: "Volume is too loud" },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("alert")).toHaveTextContent("Volume is too loud");
     const thumb = canvas.getByRole("slider", { name: "Volume" });
-    await expect(thumb).toHaveAccessibleDescription(/Volume is too loud/);
+    await expect(thumb).toHaveAccessibleDescription("Volume is too loud From 0 to 100.");
+    await expect(thumb).toHaveAttribute("aria-invalid", "true");
   },
 };
 

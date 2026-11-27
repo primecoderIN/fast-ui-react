@@ -11,16 +11,29 @@ This is the way to apply a brand; it needs no CSS. See [Theme, branding and toke
 
 Every colour, size and radius is a CSS variable (`--fast-primary`, `--fast-surface` ...) that the components read
 through Tailwind utilities (`bg-primary`, `text-fg-secondary`, `border-line`). Change a variable on an element and
-everything inside it follows:
+what reads that variable inside it follows:
 
 ```css
 .billing-section {
   --fast-primary: #6d28d9;
+  --fast-primary-hover: #5b21b6;
+  --fast-primary-active: #4c1d95;
+  --fast-primary-text: #5b21b6;
+  --fast-focus: #6d28d9;
 }
 ```
 
+Two limits apply to a variable set on an element rather than through `createTheme`:
+
+- **Each shade is its own variable.** `--fast-primary` is only the fill: hover, pressed, light, pale, text and the
+  focus ring are separate tokens, so set each one the section uses (the list above covers buttons and links).
+  Tokens derived from others at the root (`selected`, `surface-hover`, the shadows, `chart-1`) keep the page's value.
+  `createTheme`'s `branding` derives the whole ramp from one colour, but for the whole page.
+- **Popups are outside the element.** Menus, dialogs, popovers, tooltips and toasts render at the end of `<body>`,
+  so they keep the page's values.
+
 The variables, their groups and the utilities that read them are listed in `llms-full.txt` (see
-[AI coding assistants](ai-assistants.md)) and in `src/styles/tokens.css`.
+[AI coding assistants](ai-assistants.md)) and in the package's `dist/tokens.css`.
 
 ## 3. A class on one element
 

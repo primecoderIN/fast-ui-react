@@ -79,6 +79,24 @@ describe("links", () => {
   }
 });
 
+describe("guides in the package", () => {
+  // docs/ ships in the npm package; a relative link from it to a file that does not ship breaks in node_modules.
+  // Such a file is linked on GitHub instead (an absolute URL).
+  const pkg = JSON.parse(read("package.json")) as { files: string[] };
+  const shipped = [...pkg.files, "README.md", "LICENSE", "package.json"];
+
+  for (const name of DOCS) {
+    it(`docs/${name}: links only to files the package ships`, () => {
+      const outside = [...withoutFences(read(`docs/${name}`)).matchAll(/\[[^\]]*\]\(([^)\s#]+)/g)]
+        .map((match) => match[1] ?? "")
+        .filter((target) => !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(target))
+        .map((target) => path.posix.normalize(`docs/${target}`))
+        .filter((file) => !shipped.some((entry) => file === entry || file.startsWith(`${entry}/`)));
+      expect(outside).toEqual([]);
+    });
+  }
+});
+
 describe("guides in Storybook", () => {
   // Every guide has a page under Guides that renders its Markdown. The others are generated from Storybook pages (testing,
   // design principles) or are the component reference, which Storybook shows as the component pages.

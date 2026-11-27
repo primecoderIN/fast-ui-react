@@ -100,3 +100,17 @@ export const Interactions: Story = {
     await expect(await screen.findByText("No fruit matches")).toBeVisible();
   },
 };
+
+/** `resultsLabel` says how many options the typed text matches, in a polite status a screen reader announces. */
+export const ResultCountInteractions: Story = {
+  tags: ["!autodocs"],
+  args: { resultsLabel: (count: number) => `${String(count)} fruits` },
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole("combobox", { name: "Fruit" });
+    await userEvent.click(input);
+    await findOpenPopup("listbox");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("6 fruits"));
+    await userEvent.type(input, "gra");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("2 fruits"));
+  },
+};

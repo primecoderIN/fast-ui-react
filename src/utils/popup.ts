@@ -3,7 +3,7 @@
  * Popup parts: select, combobox, menu, popover and (for the positioner) tooltip.
  * Components import this as a namespace and join their own classes with `cn`:
  *
- *   import * as popup from "../../styles/popup";
+ *   import * as popup from "../../utils/popup";
  *   <Menu.Popup className={cn(popup.popup, "min-w-43.5")} />
  */
 
@@ -18,9 +18,12 @@ export const popup = [
   "data-ending-style:scale-98 data-ending-style:opacity-0",
 ].join(" ");
 
-/** A row in a list of choices: select option, menu item, combobox option. Teal while highlighted. */
+/**
+ * A row in a list of choices: select option, menu item, combobox option. Teal while highlighted. Figma draws a 7px
+ * corner; the theme's small radius stands in for it, so a theme's radii reach the rows.
+ */
 export const item = [
-  "box-border flex min-h-9.5 cursor-default select-none items-center gap-2.25 rounded-[7px] px-2.5 py-1.5 text-body-sm text-fg-body outline-none",
+  "box-border flex min-h-9.5 cursor-default select-none items-center gap-2.25 rounded-sm px-2.5 py-1.5 text-body-sm text-fg-body outline-none",
   "data-highlighted:bg-primary-light data-highlighted:text-primary-text data-disabled:text-fg-disabled",
 ].join(" ");
 

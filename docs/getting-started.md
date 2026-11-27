@@ -11,10 +11,13 @@ installs, downloads or bundles what they need:
 | You use | Import from | Also install |
 | --- | --- | --- |
 | Components, patterns, theming | `@primecoder/fast-ui` | nothing |
-| Form fields bound to react-hook-form ([Forms](forms.md)) | `@primecoder/fast-ui/forms` | `react-hook-form` |
-| Charts ([Charts](charts.md)) | `@primecoder/fast-ui/charts` | `recharts` |
-| The rich text editor ([Advanced components](advanced-components.md#rich-text)) | `@primecoder/fast-ui/editor` | `@tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit` |
+| Form fields bound to react-hook-form ([Forms](forms.md)) | `@primecoder/fast-ui/forms` | `react-hook-form` 7.91 or later 7.x |
+| Charts ([Charts](charts.md)) | `@primecoder/fast-ui/charts` | `recharts` 3.11 or later 3.x |
+| The rich text editor ([Advanced components](advanced-components.md#rich-text)) | `@primecoder/fast-ui/editor` | `@tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit`, 3.35 or later 3.x |
 | The rich text editor as a form field | `@primecoder/fast-ui/editor-forms` | the TipTap packages and `react-hook-form` |
+
+These are optional peer dependencies with those ranges (`peerDependencies` in `package.json`): an app on Recharts 2
+or TipTap 2 gets a peer-dependency warning from npm and must upgrade to use that entry.
 
 **1. Import the stylesheet once**, at the app's entry. It carries the font, the tokens, the base rules and every
 Tailwind class the components use, so the app needs no Tailwind and no font of its own:
@@ -26,8 +29,8 @@ import "@primecoder/fast-ui/styles.css";
 The font is Inter, served from the package's own files (`dist/fonts/`): no `<link>` to add and no request to
 another site, so a Content-Security-Policy of `font-src 'self'` allows it. One variable file per character set
 covers every weight, and a browser downloads only the files whose characters a page shows (47 KB for English), and
-none if the app sets another font with `createTheme`. Hebrew uses Arial. The font's licence (SIL Open Font
-License) ships next to it.
+none if the app sets another font with `createTheme`. A right-to-left page uses Arial instead, since Inter has no
+Hebrew or Arabic. The font's licence (SIL Open Font License) ships next to it.
 
 **2. Wrap the app in the provider.** It sets `data-theme` and `dir` on `<html>`, applies tenant branding, and
 hosts the toaster and the shared tooltip delay.

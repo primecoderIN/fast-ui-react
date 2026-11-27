@@ -25,21 +25,25 @@ router link: `render={<RouterLink to="/orders" />}`; the component keeps its loo
 navigation.
 
 ```tsx
-import { AppShell, Container, SideNav, Stack } from "@primecoder/fast-ui";
+import { useState } from "react";
+import { AppShell, Container, SideNav, Stack, type SideNavProps } from "@primecoder/fast-ui";
 
-const [navOpen, setNavOpen] = useState(false);
-
-<AppShell
-  labels={{ navigation: "Main navigation", openNavigation: "Open menu", skipToContent: "Skip to content" }}
-  navOpen={navOpen}
-  onNavOpenChange={setNavOpen}
-  header={<strong>Acme</strong>}
-  nav={<SideNav aria-label="Main" current="orders" onNavigate={() => setNavOpen(false)} sections={sections} />}
->
-  <Container>
-    <Stack gap={6}>{/* the page */}</Stack>
-  </Container>
-</AppShell>;
+export function Layout({ sections }: { sections: SideNavProps["sections"] }) {
+  const [navOpen, setNavOpen] = useState(false);
+  return (
+    <AppShell
+      labels={{ navigation: "Main navigation", openNavigation: "Open menu", closeNavigation: "Close menu", skipToContent: "Skip to content" }}
+      navOpen={navOpen}
+      onNavOpenChange={setNavOpen}
+      header={<strong>Acme</strong>}
+      nav={<SideNav aria-label="Main" current="orders" onNavigate={() => setNavOpen(false)} sections={sections} />}
+    >
+      <Container>
+        <Stack gap={6}>{/* the page */}</Stack>
+      </Container>
+    </AppShell>
+  );
+}
 ```
 
 From the `md` breakpoint (768px) the navigation is a column beside the page, `--fast-size-sidenav` wide; below it

@@ -83,10 +83,11 @@
     "typecheck": "tsc --noEmit && tsc --noEmit --project tsconfig.stories.json && tsc --noEmit -p mcp/tsconfig.json",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "test": "npm run mcp:build && vitest --run",
+    "test": "npm run mcp:build && vitest --run --project=unit --project=storybook --project=storybook-dark --project=storybook-rtl && npm run test:ssr",
     "test:unit": "npm run mcp:build && vitest --project=unit --run",
     "test:stories": "vitest --project=storybook --run",
     "test:a11y": "vitest --project=storybook-dark --project=storybook-rtl --run",
+    "test:ssr": "vitest --project=ssr --run && vitest --project=hydrate --run",
     "prepack": "npm run build"
   },
   "peerDependencies": {

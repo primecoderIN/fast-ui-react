@@ -14,11 +14,11 @@ export interface ListItem {
   /** The row's main text. */
   primary: ReactNode;
   /** A line under it, in smaller type. */
-  secondary?: ReactNode;
+  secondary?: ReactNode | undefined;
   /** At the start of the row: an Avatar, an IconTile. */
-  leading?: ReactNode;
+  leading?: ReactNode | undefined;
   /** At the end of the row: a StatusBadge, a menu button. It sits outside the row's own link or choice, so it can be a button. */
-  trailing?: ReactNode;
+  trailing?: ReactNode | undefined;
   /** Makes the row a link. */
   href?: string | undefined;
   /** The app's router link, `<RouterLink to="/orders/1" />`, to render in place of the plain `<a>`. */

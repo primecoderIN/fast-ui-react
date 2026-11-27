@@ -4,7 +4,7 @@ import { useAppToast, Button } from "@/design-system";
 import { findOpenPopup } from "../popup";
 
 // One story on the docs page: there every story mounts its own DesignSystemProvider, and each provider's
-// toaster would show the same toast. The Interactions story is left off it.
+// toaster would show the same toast. The other stories are left off it.
 const meta = {
   title: "Components/Toast",
   parameters: {
@@ -26,7 +26,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Kinds: Story = {
+/** A button for each kind, and one that raises a toast with the same `id` again, which replaces it. */
+export const Playground: Story = {
   render: function Render() {
     const toast = useAppToast();
     return (
@@ -77,7 +78,7 @@ export const Kinds: Story = {
  * error is announced as an alert.
  */
 export const Interactions: Story = {
-  ...Kinds,
+  ...Playground,
   tags: ["!autodocs"],
   // The error toast stays aria-hidden until it takes focus, though Tab can reach it: Base UI announces it through
   // a separate alert instead. The accessibility check lists that, by design, without failing the story.
@@ -101,23 +102,55 @@ export const Interactions: Story = {
 const shownToasts = (region: HTMLElement) =>
   region.querySelectorAll(":is([role='dialog'], [role='alertdialog']):not([data-limited])");
 
-/** A toast raised with the `id` of a visible one replaces it instead of stacking a second. */
+/**
+ * F6 moves the focus into the stack of toasts. There Tab reaches the toast, then its dismiss button, and Enter
+ * dismisses it; the focus goes back where it was.
+ */
+export const Keyboard: Story = {
+  ...Playground,
+  tags: ["!autodocs"],
+  play: async ({ canvas, userEvent }) => {
+    const success = canvas.getByRole("button", { name: "Success" });
+    success.focus();
+    await userEvent.keyboard("{Enter}");
+    const toast = await findOpenPopup("dialog", { name: "Success" });
+    const notifications = screen.getByRole("region", { name: "Notifications" });
+    await userEvent.keyboard("{F6}");
+    await expect(notifications).toHaveFocus();
+    await userEvent.tab();
+    await waitFor(() => expect(toast).toHaveFocus());
+    await userEvent.tab();
+    await expect(within(toast).getByRole("button", { name: "Dismiss notification" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(within(notifications).queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(success).toHaveFocus());
+  },
+};
+
+/**
+ * A toast raised with the `id` of a visible one replaces it instead of stacking a second, and starts its time
+ * again: the life bar under it restarts.
+ */
 export const SameIdInteractions: Story = {
-  ...Kinds,
+  ...Playground,
   tags: ["!autodocs"],
   play: async ({ canvas, userEvent }) => {
     const button = canvas.getByRole("button", { name: "Same id (replaces)" });
     await userEvent.click(button);
-    await findOpenPopup("dialog", { name: "Update" });
+    const toast = await findOpenPopup("dialog", { name: "Update" });
+    const bar = toast.querySelector("i");
+    await expect(bar).not.toBeNull();
     await userEvent.click(button);
     const notifications = screen.getByRole("region", { name: "Notifications" });
     await waitFor(() => expect(shownToasts(notifications)).toHaveLength(1));
+    // A new bar element: its animation starts from full again.
+    await waitFor(() => expect(toast.querySelector("i")).not.toBe(bar));
   },
 };
 
 /** At most four toasts show; a fifth and sixth push out the oldest. */
 export const LimitInteractions: Story = {
-  ...Kinds,
+  ...Playground,
   tags: ["!autodocs"],
   play: async ({ canvas, userEvent }) => {
     for (const kind of ["Success", "Warning", "Info", "Success", "Warning", "Info"]) {

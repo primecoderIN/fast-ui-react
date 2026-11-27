@@ -24,10 +24,10 @@ npm test                 # every test: unit, then every story light, dark and ri
 npm run test:unit        # the pure logic (theming, helpers) in Node, in about a second
 npm run test:stories     # every story as authored (light, left to right), with the accessibility check
 npm run test:a11y        # every story again in the dark theme and right to left
-npm run typecheck        # the library, the stories and the tests
+npm run typecheck        # the library, the stories, the tests and the MCP server
 npm run build            # dist/: one module per source file, types, styles.css, foundation.css, fonts
 npm run mcp:build        # the MCP server (mcp/): its catalogue from the source, then the server
-npm run docs             # docs/components.md, llms.txt and llms-full.txt, from the catalogue and docs/
+npm run docs             # docs/components.md, testing.md, design-principles.md, llms.txt, llms-full.txt
 ```
 
 The full run sometimes loses its browser connection under heavy load; run it again. After adding a dependency, the
@@ -70,6 +70,7 @@ the package name.
 
 Do not edit `src/theme/token-names.ts` (from `tokens.css`, by `npm run tokens`), `src/styles/fonts.css` and
 `src/styles/fonts/` (from `@fontsource-variable/inter`, by `npm run fonts`), `mcp/catalog.json`, `docs/components.md`,
+`docs/testing.md` and `docs/design-principles.md` (from `stories/testing.mdx` and `stories/introduction.mdx`),
 `llms.txt` or `llms-full.txt`. Change their source and run the command; a unit test fails while a file differs from
 its source.
 

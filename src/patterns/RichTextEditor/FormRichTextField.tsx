@@ -23,13 +23,13 @@ export interface FormRichTextFieldProps<TValues extends FieldValues>
   control: Control<TValues>;
   name: FieldPath<TValues>;
   label: string;
-  hint?: string;
+  hint?: string | undefined;
   /** Label above the control (default) or in a column beside it. */
-  orientation?: FieldOrientation;
+  orientation?: FieldOrientation | undefined;
   /** react-hook-form validation rules, for forms that do not use a schema resolver. */
-  rules?: ControllerProps<TValues, FieldPath<TValues>>["rules"];
+  rules?: ControllerProps<TValues, FieldPath<TValues>>["rules"] | undefined;
   /** Turns a stored schema message (an i18n key) into display text. */
-  formatError?: (message: string) => string;
+  formatError?: ((message: string) => string) | undefined;
 }
 
 /** A RichTextEditor in a field, bound to a react-hook-form string field holding the text as HTML. */

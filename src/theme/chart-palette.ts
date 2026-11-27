@@ -72,7 +72,7 @@ const LIGHT: ChartPalette = {
   primary: "#00C5C1",
   primaryStrong: "#00977A",
   primaryMuted: "#E9FBFA",
-  series: ["#00AFA9", "#F59E0B", "#7C3AED", "#16A34A", "#9CA3AF"],
+  series: ["#00977A", "#F59E0B", "#7C3AED", "#16A34A", "#9CA3AF"],
   status: {
     success: "#16A34A",
     info: "#00C5C1",

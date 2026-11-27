@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import { ScrollArea } from "@/design-system";
+import { keyboardFocus } from "../keyboard";
 
 const LINES = Array.from({ length: 30 }, (_, index) => `Event ${String(index + 1)}: a deploy finished`);
 
@@ -56,6 +57,12 @@ export const Both: Story = {
     children: <div className="h-80 w-200 p-3 text-body-sm text-fg-body">Content larger than the area in both directions.</div>,
   },
 };
+
+/**
+ * Tab reaches the region, which shows the focus ring; there the arrow keys, Page Up and Page Down, Home and End
+ * scroll it (the browser's own scrolling, which a test's key presses do not reach).
+ */
+export const Keyboard: Story = { ...keyboardFocus('[role="region"]') };
 
 /**
  * The region takes the keyboard focus, so a person who cannot use a pointer scrolls it with the arrow keys, Page Up

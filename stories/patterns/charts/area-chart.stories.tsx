@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, waitFor } from "storybook/test";
+import { expect, waitFor, within } from "storybook/test";
 import { AreaChart } from "@/design-system/charts";
 import { CARTESIAN_ARGS } from "./chart-data";
 
@@ -17,6 +17,9 @@ export const Playground: Story = {
   play: async ({ canvas, canvasElement }) => {
     await waitFor(() => expect(canvasElement.querySelectorAll(".recharts-area")).toHaveLength(2));
     await expect(canvas.getByRole("table", { name: "Orders and returns per month" })).toBeInTheDocument();
+    // The second area's edge is dashed, and so is its legend swatch.
+    await expect(canvasElement.querySelectorAll(".recharts-area-curve")[1]).toHaveAttribute("stroke-dasharray", "8 4");
+    await expect(canvasElement.querySelectorAll("ul line")[1]).toHaveAttribute("stroke-dasharray", "8 4");
   },
 };
 
@@ -29,3 +32,11 @@ export const Stacked: Story = {
 };
 
 export const Straight: Story = { args: { curve: "linear" } };
+
+/** With no data the chart draws its axes only, and its data table has its header and no rows. */
+export const Empty: Story = {
+  args: { data: [] },
+  play: async ({ canvas }) => {
+    await expect(within(canvas.getByRole("table", { name: "Orders and returns per month" })).getAllByRole("row")).toHaveLength(1);
+  },
+};

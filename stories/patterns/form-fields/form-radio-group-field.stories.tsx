@@ -75,6 +75,18 @@ export const Invalid: Story = {
   },
 };
 
+/** `disabled`: every option is greyed out and none can be chosen or focused. */
+export const Disabled: Story = {
+  args: { disabled: true },
+  play: async ({ canvas, userEvent }) => {
+    const express = canvas.getByRole("radio", { name: "Express (1–2 days)" });
+    await expect(express).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(express);
+    await expect(express).not.toBeChecked();
+    await expect(canvas.getByRole("radio", { name: "Standard (3–5 days)" })).toBeChecked();
+  },
+};
+
 /** `orientation="horizontal"` puts the label in the column beside the options, for a long form. */
 export const Horizontal: Story = {
   args: { orientation: "horizontal" },

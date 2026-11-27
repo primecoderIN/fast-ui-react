@@ -21,14 +21,15 @@ export interface FormRatingFieldProps<TValues extends FieldValues>
   control: Control<TValues>;
   name: FieldPath<TValues>;
   label: string;
-  hint?: string;
-  required?: boolean;
+  hint?: string | undefined;
+  /** The label shows the asterisk and the group is announced as required. Validation is the form's (`rules`). */
+  required?: boolean | undefined;
   /** Label above the control (default) or in a column beside it. */
-  orientation?: FieldOrientation;
+  orientation?: FieldOrientation | undefined;
   /** react-hook-form validation rules, for forms that do not use a schema resolver. */
-  rules?: ControllerProps<TValues, FieldPath<TValues>>["rules"];
+  rules?: ControllerProps<TValues, FieldPath<TValues>>["rules"] | undefined;
   /** Turns a stored schema message (an i18n key) into display text. */
-  formatError?: (message: string) => string;
+  formatError?: ((message: string) => string) | undefined;
 }
 
 /** A Rating in a field, bound to a react-hook-form field holding a number from 0 (none) to the number of stars. */
@@ -83,6 +84,7 @@ export const FormRatingField = <TValues extends FieldValues>({
               onValueChange={field.onChange}
               onBlur={field.onBlur}
               invalid={fieldState.invalid}
+              required={required}
               disabled={disabled}
             />
           </FieldFrame>

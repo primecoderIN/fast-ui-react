@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useState, type ReactNode } from "react";
+import { forwardRef, useId, useState, type ReactNode } from "react";
 import { Combobox } from "@base-ui/react/combobox";
 import { Check, ChevronDown } from "lucide-react";
 import { cn } from "../../utils/cn";
@@ -19,28 +19,33 @@ export interface TreeSelectProps {
   options: readonly TreeSelectOption[];
   value: string | null;
   onValueChange: (id: string) => void;
-  onBlur?: () => void;
-  placeholder?: string;
-  disabled?: boolean;
+  onBlur?: (() => void) | undefined;
+  placeholder?: string | undefined;
+  disabled?: boolean | undefined;
   /** Draws the box red and marks the input invalid for assistive technology. */
-  invalid?: boolean;
+  invalid?: boolean | undefined;
   /** Marks the input required for assistive technology; the label shows the asterisk. */
-  required?: boolean;
+  required?: boolean | undefined;
   /** Shown when the typed text matches nothing. */
   noMatchesLabel: string;
+  /**
+   * The number of options listed for the typed text, parents kept for a matching child included, as a screen reader
+   * announces it (politely, as it changes): `(count) => `${count} results``. Nothing is announced if omitted.
+   */
+  resultsLabel?: ((count: number) => string) | undefined;
   /** "small" is the compact density. */
-  size?: FieldSize;
+  size?: FieldSize | undefined;
   /** A decorative icon at the start of the box. */
-  contentBefore?: ReactNode;
+  contentBefore?: ReactNode | undefined;
   /** For a `<label htmlFor>` that names the input. */
-  id?: string;
+  id?: string | undefined;
   /**
    * The accessible name of the input and of its list of options, for a combobox with no label element of its
    * own. Give this or `aria-labelledby`: a `<label htmlFor>` alone names the input but not the list.
    */
-  "aria-label"?: string;
+  "aria-label"?: string | undefined;
   /** The id of the element that names the input and its list of options, such as a field's label. */
-  "aria-labelledby"?: string;
+  "aria-labelledby"?: string | undefined;
 }
 
 interface VisibleOption {
@@ -50,7 +55,9 @@ interface VisibleOption {
 
 /**
  * A searchable single-select for two-level lists such as an organization and
- * its departments. Children are listed indented beneath their parent. Typing
+ * its departments. Children are listed indented beneath their parent, and each
+ * child's option is described by its parent's name, so a screen reader that
+ * reads the options one by one says which parent a child is under. Typing
  * keeps a parent that matches itself or through any child, and shows all of a
  * matching parent's children, or only the matching children otherwise.
  */
@@ -66,6 +73,7 @@ export const TreeSelect = forwardRef<HTMLInputElement, TreeSelectProps>(
       invalid = false,
       required = false,
       noMatchesLabel,
+      resultsLabel,
       size = "medium",
       contentBefore,
       id,
@@ -76,6 +84,10 @@ export const TreeSelect = forwardRef<HTMLInputElement, TreeSelectProps>(
   ) => {
     // null means "show the selected option's label"; a string is what the user is typing.
     const [typed, setTyped] = useState<string | null>(null);
+    // The id of an option's label, by the option's id: a child's option points at its parent's label.
+    const baseId = useId();
+    const positions = new Map(options.map((option, at) => [option.id, at]));
+    const labelIdOf = (optionId: string) => `${baseId}-${String(positions.get(optionId) ?? -1)}`;
 
     // Two levels: a root, and the options whose parent is a root. An option that would fit neither (its parent
     // is itself a child, or the parents form a loop) is listed as a root, so no option silently disappears.
@@ -176,6 +188,9 @@ export const TreeSelect = forwardRef<HTMLInputElement, TreeSelectProps>(
         <Combobox.Portal>
           <Combobox.Positioner className={popup.positioner} sideOffset={4}>
             <Combobox.Popup className={cn(popup.popup, "min-w-(--anchor-width)")}>
+              {resultsLabel === undefined ? null : (
+                <Combobox.Status className="sr-only">{resultsLabel(visibleOptions.length)}</Combobox.Status>
+              )}
               <Combobox.Empty className="px-2 py-1.5 text-body-sm text-fg-secondary empty:hidden">
                 {noMatchesLabel}
               </Combobox.Empty>
@@ -189,13 +204,16 @@ export const TreeSelect = forwardRef<HTMLInputElement, TreeSelectProps>(
                     key={option.id}
                     value={option}
                     className={cn(popup.item, childIds.has(option.id) && "ps-6")}
+                    // The indent shows the parent on screen; the description says it. A child is always listed
+                    // after its parent, so the label it points at is there.
+                    {...(childIds.has(option.id) && option.parentId ? { "aria-describedby": labelIdOf(option.parentId) } : {})}
                   >
                     <span className={popup.indicator}>
                       <Combobox.ItemIndicator>
                         <Check aria-hidden="true" />
                       </Combobox.ItemIndicator>
                     </span>
-                    {option.label}
+                    <span id={labelIdOf(option.id)}>{option.label}</span>
                   </Combobox.Item>
                 )}
               </Combobox.List>

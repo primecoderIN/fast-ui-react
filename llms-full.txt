@@ -23,10 +23,13 @@ installs, downloads or bundles what they need:
 | You use | Import from | Also install |
 | --- | --- | --- |
 | Components, patterns, theming | `@primecoder/fast-ui` | nothing |
-| Form fields bound to react-hook-form (Forms (the "Forms" section)) | `@primecoder/fast-ui/forms` | `react-hook-form` |
-| Charts (Charts (the "Charts" section)) | `@primecoder/fast-ui/charts` | `recharts` |
-| The rich text editor (Advanced components (the "Advanced components" section)) | `@primecoder/fast-ui/editor` | `@tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit` |
+| Form fields bound to react-hook-form (Forms (the "Forms" section)) | `@primecoder/fast-ui/forms` | `react-hook-form` 7.91 or later 7.x |
+| Charts (Charts (the "Charts" section)) | `@primecoder/fast-ui/charts` | `recharts` 3.11 or later 3.x |
+| The rich text editor (Advanced components (the "Advanced components" section)) | `@primecoder/fast-ui/editor` | `@tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit`, 3.35 or later 3.x |
 | The rich text editor as a form field | `@primecoder/fast-ui/editor-forms` | the TipTap packages and `react-hook-form` |
+
+These are optional peer dependencies with those ranges (`peerDependencies` in `package.json`): an app on Recharts 2
+or TipTap 2 gets a peer-dependency warning from npm and must upgrade to use that entry.
 
 **1. Import the stylesheet once**, at the app's entry. It carries the font, the tokens, the base rules and every
 Tailwind class the components use, so the app needs no Tailwind and no font of its own:
@@ -38,8 +41,8 @@ import "@primecoder/fast-ui/styles.css";
 The font is Inter, served from the package's own files (`dist/fonts/`): no `<link>` to add and no request to
 another site, so a Content-Security-Policy of `font-src 'self'` allows it. One variable file per character set
 covers every weight, and a browser downloads only the files whose characters a page shows (47 KB for English), and
-none if the app sets another font with `createTheme`. Hebrew uses Arial. The font's licence (SIL Open Font
-License) ships next to it.
+none if the app sets another font with `createTheme`. A right-to-left page uses Arial instead, since Inter has no
+Hebrew or Arabic. The font's licence (SIL Open Font License) ships next to it.
 
 **2. Wrap the app in the provider.** It sets `data-theme` and `dir` on `<html>`, applies tenant branding, and
 hosts the toaster and the shared tooltip delay.
@@ -104,7 +107,44 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 - **Event handlers stay on the client.** A component that passes `onValueChange` or `onClick` is rendered from a
   Client Component file, as in any Next.js app; a Server Component can render one that takes only data.
 - **Put `dir` on `<html>` in the layout** as well as on the provider, so the server's HTML is already right to
-  left. The provider sets `data-theme` when the page hydrates, so until then the page shows the light theme.
+  left. Without the steps below, the provider sets `data-theme` and the theme's `<style>` when the page hydrates,
+  so until then the page shows the default light theme and colours.
+
+## No flash of the wrong theme
+
+The server knows the user's choice if the app keeps it in a cookie. Render it on `<html>`, and render the theme's
+stylesheet in `<head>` under the id the provider uses; the provider then finds both already right and changes
+nothing when it hydrates:
+
+```tsx
+// app/layout.tsx
+import type { ReactNode } from "react";
+import { cookies } from "next/headers";
+import { createTheme, DesignSystemProvider, THEME_STYLE_ID } from "@primecoder/fast-ui";
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const mode = (await cookies()).get("theme")?.value === "dark" ? "dark" : "light";
+  const theme = createTheme(await loadTenantTheme()); // the app's own loader: the tenant's ThemeDefinition
+  return (
+    <html lang="en" dir="ltr" data-theme={mode}>
+      <head>
+        <style id={THEME_STYLE_ID} dangerouslySetInnerHTML={{ __html: theme.css }} />
+      </head>
+      <body>
+        <DesignSystemProvider themeMode={mode} direction="ltr" theme={theme}>
+          {children}
+        </DesignSystemProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+`theme.css` is safe to write into the page: `createTheme` keeps only known token names and drops any value that
+could leave its declaration (see Theme, branding and tokens (the "Theme, branding and tokens" section)). Under a nonce-based
+Content-Security-Policy, give the `<style>` the same `nonce` as the provider. For `themeMode="system"`, the server
+cannot know the system's setting; a small inline script in `<head>` (with the nonce) can set `data-theme` from
+`matchMedia("(prefers-color-scheme: dark)")` before the first paint.
 - **In the Pages Router**, import the stylesheet and wrap the app in the provider in `pages/_app.tsx`.
 
 ---
@@ -119,7 +159,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 | `direction` | `"ltr"` \| `"rtl"` | The text direction (`dir` on `<html>`). |
 | `theme` | `Theme` | A theme made with `createTheme` (below): the primary colour and any other design token. |
 | `branding` | `TenantBranding` | Only the primary colour, with the shades derived from it. `createTheme`'s `branding` is the same object; use one of the two. |
-| `toastLabels` | `ToastLabels` | The toasts' titles and dismiss text, in the user's language. English when omitted. |
+| `toastLabels` | `ToastLabelsInput` | The toasts' titles and dismiss text, in the user's language. Any left out are in English. |
 | `nonce` | `string` | The page's Content-Security-Policy nonce (below). |
 
 **`createTheme`** sets the primary colour and any design token, for both themes or for one. Make the theme
@@ -142,21 +182,58 @@ export const App = () => (
 );
 ```
 
-- **Token names** are the `--fast-*` variables in `src/styles/tokens.css` without the prefix: colours
+- **Token names** are the `--fast-*` variables in the package's `dist/tokens.css` without the prefix: colours
   (`surface`, `fg-secondary`, `tone-error-solid`), the font (`font-family`), radii (`radius-md`), shadows
   (`shadow-card`) and the type scale (`text-body`, `text-body-line-height`, `text-h1-font-weight`). They are typed, so the editor completes them and a typo does not compile; `TOKEN_NAMES`
   lists them at run time. Storybook's Colors page shows the colour tokens.
 - **What is left out.** A name that is not a token, or a value that could leave its declaration (it holds `;`,
-  a brace, a comment or `url()`), is dropped, and the rest of the theme still applies. `theme.ignored` lists
-  what was dropped, such as `"light.surfce"`, so data that arrives at run time can be checked.
+  a brace, a comment, `url()` or `image()`, or an unclosed quote or bracket), is dropped, and the rest of the
+  theme still applies. `theme.ignored` lists what was dropped, such as `"light.surfce"`, so data that arrives at run time can be checked.
+- **What follows the primary.** The ramp of fills, hovers, links and focus, and also selected rows, row hover and the
+  info card. The success, warning, error and info tones stay as they are, so a red or green brand never looks like
+  an error or a success.
+- **On unmount** the provider puts back the `dir` and `data-theme` the page had before it.
 - **Which wins.** `light` and `dark` beat `tokens`, and the theme beats `branding`: set a token in one place.
   A theme also beats the stylesheet's right-to-left rule, so a `font-family` in `tokens`, `light` or `dark`
-  replaces the Arial the design system uses for Hebrew: give a font that covers Hebrew, or keep Arial after it
-  in the list (`"Georgia, Arial, serif"`).
+  replaces the Arial the design system uses on right-to-left pages: give a font that covers the page's script, or
+  keep Arial after it in the list (`"Georgia, Arial, serif"`).
 - **Another font is the app's to load.** The package ships Inter only; an app that sets another `font-family`
   loads that font itself (a `<link>`, its own `@font-face`, or a Fontsource package).
 - **White label.** A tenant's look is one `createTheme` call: the primary colour, any other colour, the font,
   the corner radii, the shadows and the type scale, made from data fetched for the tenant at run time.
+
+## Changing it at run time
+
+Everything the provider takes can change while the app runs, with no reload and no rebuild:
+
+```tsx
+const theme = useMemo(
+  () => createTheme({ branding: { primary }, tokens: { "font-family": font } }),
+  [primary, font],
+);
+
+<DesignSystemProvider themeMode={mode} direction={direction} theme={theme}>
+```
+
+- **Colours and font.** Pass a new `theme` (or `branding`): a colour the user picked, a font, the tenant fetched
+  after sign-in. The provider rewrites its one `<style>` element in place. The variables live on `<html>`, so every
+  component, popups in `<body>` included, takes the new values at once, and the charts measure their axes again
+  for a new font. The provider compares the CSS text, so a theme rebuilt with the same values costs nothing.
+- **Light and dark.** Change `themeMode`; the switch cross-fades where the browser supports view transitions and
+  the visitor has not asked for reduced motion.
+- **Direction.** Change `direction`; see Internationalization (the "Internationalization" section).
+
+## Several tenants
+
+One provider sets the page's look, so a page shows one tenant at a time: a multi-tenant app builds the theme from
+the signed-in tenant's data. That data is checked (unknown token names and unsafe values are dropped and listed in
+`theme.ignored`), but not judged:
+
+- **Contrast is the tenant's.** `onPrimary`, the text on the primary fill, is not derived from the primary colour:
+  it stays the default dark text unless given, so a dark primary needs `onPrimary: "#fff"`. Nothing checks that a
+  tenant's colours are readable.
+- **Not every value is a token.** Colours, the font, the type scale, radii, shadows and the layout sizes are; the
+  spacing scale, the focus ring's width and the animation timings are not.
 
 ## A Content-Security-Policy nonce
 
@@ -260,7 +337,7 @@ names; the icons are **lucide**.
 
 ## Responsive behaviour
 
-Layouts change at Tailwind's `sm` breakpoint (640px). Below it, a `StatGroup` stacks its stats, and dialogs and drawers
+Layouts change at Tailwind's `sm` breakpoint (640px), and the app shell's navigation at `md` (768px). Below `sm`, a `StatGroup` stacks its stats, and dialogs and drawers
 take the width of the screen less a small margin. Right to left mirrors every layout through logical
 utilities (`ps-*`, `ms-*`, `inset-s-*`, `text-start`); `rtl:` is only for a glyph or a slide that must flip.
 
@@ -279,16 +356,29 @@ This is the way to apply a brand; it needs no CSS. See Theme, branding and token
 
 Every colour, size and radius is a CSS variable (`--fast-primary`, `--fast-surface` ...) that the components read
 through Tailwind utilities (`bg-primary`, `text-fg-secondary`, `border-line`). Change a variable on an element and
-everything inside it follows:
+what reads that variable inside it follows:
 
 ```css
 .billing-section {
   --fast-primary: #6d28d9;
+  --fast-primary-hover: #5b21b6;
+  --fast-primary-active: #4c1d95;
+  --fast-primary-text: #5b21b6;
+  --fast-focus: #6d28d9;
 }
 ```
 
+Two limits apply to a variable set on an element rather than through `createTheme`:
+
+- **Each shade is its own variable.** `--fast-primary` is only the fill: hover, pressed, light, pale, text and the
+  focus ring are separate tokens, so set each one the section uses (the list above covers buttons and links).
+  Tokens derived from others at the root (`selected`, `surface-hover`, the shadows, `chart-1`) keep the page's value.
+  `createTheme`'s `branding` derives the whole ramp from one colour, but for the whole page.
+- **Popups are outside the element.** Menus, dialogs, popovers, tooltips and toasts render at the end of `<body>`,
+  so they keep the page's values.
+
 The variables, their groups and the utilities that read them are listed in `llms-full.txt` (see
-AI coding assistants (the "AI coding assistants" section)) and in `src/styles/tokens.css`.
+AI coding assistants (the "AI coding assistants" section)) and in the package's `dist/tokens.css`.
 
 ## 3. A class on one element
 
@@ -411,7 +501,8 @@ To get the props of a component without importing its type, use React's helper:
 ## Strictness
 
 Optional props are declared `| undefined`, so the types work with `exactOptionalPropertyTypes: true`: passing
-`undefined` to an optional prop is allowed.
+`undefined` to an optional prop is allowed. A unit test (`tests/unit/optional-props.test.ts`) checks every optional
+property in the source, so a new prop cannot forget it.
 
 ## Form fields
 
@@ -425,8 +516,10 @@ interface Values {
   email: string;
 }
 
-const { control } = useForm<Values>();
-<FormTextField control={control} name="email" label="Email" />; // name: "email" only
+export function EmailForm() {
+  const { control } = useForm<Values>();
+  return <FormTextField control={control} name="email" label="Email" />; // name: "email" only
+}
 ```
 
 The types are `Form<Field>FieldProps<Values>`. The plain fields (`TextField` ...) need no generics:
@@ -436,7 +529,9 @@ The types are `Form<Field>FieldProps<Values>`. The plain fields (`TextField` ...
 
 - `TokenName` is the union of every token's name (generated from `tokens.css`), and `TokenValues` the object of
   values `createTheme` takes, so a misspelled token is a type error.
-- `Theme`, `ThemeDefinition`, `TenantBranding`, `ThemeMode` and `TextDirection` type the provider's props.
+- `DesignSystemProviderProps` types the provider's props; `ThemePreference` (`"light" | "dark" | "system"`) its
+  `themeMode`, `TextDirection` its `direction`, `TenantBranding` its `branding` and `Theme` (made by `createTheme` from a
+  `ThemeDefinition`) its `theme`. `ThemeMode` is the resolved `"light" | "dark"`.
 
 ## Entries and module settings
 
@@ -466,7 +561,7 @@ react-hook-form never loads it.
 | `DateTimePicker` | `FormDateTimeField` |
 | `TreeSelect` | `FormTreeSelectField` |
 
-These ten inputs are **bare controls**, like `DateTimePicker` and `TreeSelect`: the box alone, without a label,
+These inputs are **bare controls**, like `DateTimePicker` and `TreeSelect`: the box alone, without a label,
 hint or message. Each has a bound field in `/forms` that adds them.
 
 | Bare control (main entry) | Bound to react-hook-form (`/forms`) | The value |
@@ -494,12 +589,21 @@ the label's id so it is named by it:
 import { useId, useState } from "react";
 import { Combobox, FieldFrame } from "@primecoder/fast-ui";
 
-const labelId = useId();
-const [team, setTeam] = useState("");
-
-<FieldFrame label="Team" labelId={labelId} invalid={false}>
-  <Combobox aria-labelledby={labelId} options={teams} value={team} onValueChange={setTeam} noMatchesLabel="No team matches" />
-</FieldFrame>;
+export function TeamField({ teams }: { teams: { value: string; label: string }[] }) {
+  const labelId = useId();
+  const [team, setTeam] = useState("");
+  return (
+    <FieldFrame label="Team" labelId={labelId} invalid={false}>
+      <Combobox
+        aria-labelledby={labelId}
+        options={teams}
+        value={team}
+        onValueChange={setTeam}
+        noMatchesLabel="No team matches"
+      />
+    </FieldFrame>
+  );
+}
 ```
 
 With state of your own, or any other form library:
@@ -508,14 +612,17 @@ With state of your own, or any other form library:
 import { useState } from "react";
 import { Button, SelectField, TextField } from "@primecoder/fast-ui";
 
-const [name, setName] = useState("");
-const [role, setRole] = useState("");
-
-<form onSubmit={save}>
-  <TextField label="Name" value={name} onValueChange={setName} errorMessage={name === "" ? "Enter a name" : undefined} />
-  <SelectField label="Role" value={role} onValueChange={setRole} options={roles} />
-  <Button type="submit" variant="primary">Save</Button>
-</form>;
+export function MemberForm({ roles, save }: { roles: { value: string; label: string }[]; save: () => void }) {
+  const [name, setName] = useState("");
+  const [role, setRole] = useState("");
+  return (
+    <form onSubmit={save}>
+      <TextField label="Name" value={name} onValueChange={setName} errorMessage={name === "" ? "Enter a name" : undefined} />
+      <SelectField label="Role" value={role} onValueChange={setRole} options={roles} />
+      <Button type="submit" variant="primary">Save</Button>
+    </form>
+  );
+}
 ```
 
 With react-hook-form:
@@ -525,20 +632,26 @@ import { useForm } from "react-hook-form";
 import { Button } from "@primecoder/fast-ui";
 import { FormTextField, FormSelectField } from "@primecoder/fast-ui/forms";
 
-const { control, handleSubmit } = useForm({ defaultValues: { name: "", role: "" } });
-
-<form onSubmit={handleSubmit(save)}>
-  <FormTextField control={control} name="name" label="Name" rules={{ required: "Enter a name" }} />
-  <FormSelectField control={control} name="role" label="Role" options={roles} />
-  <Button type="submit" variant="primary">Save</Button>
-</form>;
+export function MemberForm({ roles, save }: { roles: { value: string; label: string }[]; save: (values: { name: string; role: string }) => void }) {
+  const { control, handleSubmit } = useForm({ defaultValues: { name: "", role: "" } });
+  return (
+    <form onSubmit={handleSubmit(save)}>
+      <FormTextField control={control} name="name" label="Name" rules={{ required: "Enter a name" }} />
+      <FormSelectField control={control} name="role" label="Role" options={roles} rules={{ required: "Choose a role" }} />
+      <Button type="submit" variant="primary">Save</Button>
+    </form>
+  );
+}
 ```
 
 The bound fields take the plain field's props, except the ones react-hook-form supplies (`value`, `onValueChange`,
 `errorMessage`, `invalid`, `onBlur`, `inputRef`, and `name`, which is typed to the form's field names), and add
-`rules` (on the text fields) and `formatError`, which turns a stored validation message into display text. A
+`rules` (react-hook-form's validation rules, on every bound field) and `formatError`, which turns a stored validation message into display text. A
 plain field takes the text as it is: `errorMessage` is already in the user's language. `inputRef` and `onBlur`
 are for a form library that focuses the first invalid field and tracks which fields were left.
+
+A `Slider` cannot be named by `<label htmlFor>`: Base UI puts the `id` on a part that is not the range input, so
+give it `aria-labelledby` (a `FieldFrame` label id) or `aria-label`.
 
 The pieces to build a field of your own (`FieldFrame`, `fieldControl`, `fieldInput`, `toErrorText`) stay in the
 main entry.
@@ -561,11 +674,16 @@ main entry.
 
 `Calendar` and `DateRangePicker` hold days as text, `"2026-10-24"`, like `DateTimePicker`, with no time zone. A day's
 button is named with its weekday and its number, "Saturday 24 October 2026", so the name contains what the button
-shows.
+shows. The weeks start on the locale's first day of the week (Monday for `de` or `enGB`); without a `locale`, Sunday,
+and Home and End follow it. A day that cannot be read or does not exist (`"2026-02-31"`) is treated as no day. Today is
+read only in the browser: rendered on a server with nothing picked and no `defaultMonth`, a calendar shows its month
+once hydrated.
 
 `FileUpload` never sends a file: the app does that, and reports how far it got through `statuses` (a `Map` from a
 `File` to `{ progress, error }`). What it refuses (a type not in `accept`, a file over `maxSize`, one past
 `maxFiles`) is reported through `onReject` with the reason, so the app words the message in its own language.
+With `name`, the files are also kept in a hidden file input, so a form the browser submits sends them. Without
+`multiple`, of several files dropped together the first is kept and the rest are reported as `count`.
 `formatFileSize(bytes, locale)` writes a size for the user's locale and is exported for the app's own use.
 
 ## The date and time picker
@@ -638,8 +756,13 @@ const data = [
   charts hold no text of their own. A `Sparkline` is an image named by its `aria-label`; say the trend in words.
 - **Always left to right.** The plot reads left to right on a right-to-left page too, as an axis of numbers or
   dates does; the legend and the page around it follow the page's direction.
+- **Series that differ by more than colour.** Line and area series after the first are dashed or dotted, and the
+  legend shows the same; bars differ by colour and position only.
+- **Gauge value.** `aria-valuenow` stays within the gauge's min and max; `aria-valuetext` says the value as written.
+- **Fonts.** The charts measure their axes again when the font changes (a theme, the right-to-left font, a web font
+  that finishes loading).
 - **Motion.** The charts grow in over 400 ms, and draw at once for a visitor who asks for less motion.
-- **Numbers.** `formatValue` and `formatX` write the axis, the tooltip and the table: `(n) => `${n} kr``.
+- **Numbers.** `formatValue` and `formatX` write the axis, the tooltip and the table: `` (n) => `${n} kr` ``.
 - **Size.** The chart fills the width of its container, and `height` (default 240) sets the plot's height; give
   the container a width.
 
@@ -677,9 +800,12 @@ import { FormRichTextField } from "@primecoder/fast-ui/editor-forms"; // with re
 
 The two are separate entries so that using the editor alone does not need `react-hook-form`, and using the forms
 without the editor does not need TipTap. The value is HTML, with paragraphs, two heading levels, bulleted and
-numbered lists, bold, italic and links. **Clean it before showing text that another person wrote**: the editor writes
-only those elements, but pasted HTML is the visitor's. Every text (the toolbar's names, the link field's buttons)
-comes through `labels`.
+numbered lists, bold, italic, links and line breaks (Shift+Enter): only what the toolbar makes. Other elements,
+pasted or typed through a shortcut, are dropped, and a link keeps only its address (no `class`, `target`, `rel`
+or `title`). Ctrl or Cmd+K opens the link field; an address that is not allowed (`javascript:`) keeps it open,
+marked invalid. **Clean the HTML on your server before showing text that another person wrote**: the editor's
+schema limits what it writes, but a client can send anything. The editor's own `<style>` carries the provider's
+nonce. Every text (the toolbar's names, the link field's buttons) comes through `labels`.
 
 ---
 
@@ -710,21 +836,25 @@ router link: `render={<RouterLink to="/orders" />}`; the component keeps its loo
 navigation.
 
 ```tsx
-import { AppShell, Container, SideNav, Stack } from "@primecoder/fast-ui";
+import { useState } from "react";
+import { AppShell, Container, SideNav, Stack, type SideNavProps } from "@primecoder/fast-ui";
 
-const [navOpen, setNavOpen] = useState(false);
-
-<AppShell
-  labels={{ navigation: "Main navigation", openNavigation: "Open menu", skipToContent: "Skip to content" }}
-  navOpen={navOpen}
-  onNavOpenChange={setNavOpen}
-  header={<strong>Acme</strong>}
-  nav={<SideNav aria-label="Main" current="orders" onNavigate={() => setNavOpen(false)} sections={sections} />}
->
-  <Container>
-    <Stack gap={6}>{/* the page */}</Stack>
-  </Container>
-</AppShell>;
+export function Layout({ sections }: { sections: SideNavProps["sections"] }) {
+  const [navOpen, setNavOpen] = useState(false);
+  return (
+    <AppShell
+      labels={{ navigation: "Main navigation", openNavigation: "Open menu", closeNavigation: "Close menu", skipToContent: "Skip to content" }}
+      navOpen={navOpen}
+      onNavOpenChange={setNavOpen}
+      header={<strong>Acme</strong>}
+      nav={<SideNav aria-label="Main" current="orders" onNavigate={() => setNavOpen(false)} sections={sections} />}
+    >
+      <Container>
+        <Stack gap={6}>{/* the page */}</Stack>
+      </Container>
+    </AppShell>
+  );
+}
 ```
 
 From the `md` breakpoint (768px) the navigation is a column beside the page, `--fast-size-sidenav` wide; below it
@@ -757,8 +887,17 @@ message key and shows what the app's `formatError` returns (see Forms (the "Form
 `DesignSystemProvider` sets `dir` and `data-theme` on `<html>`:
 
 ```tsx
-<DesignSystemProvider direction="rtl">{children}</DesignSystemProvider>
+<DesignSystemProvider themeMode="light" direction="rtl">
+  {children}
+</DesignSystemProvider>
 ```
+
+- **Switching at run time.** Pass a new `direction` (from the app's state or its locale) and the provider updates
+  `dir` on `<html>` straight away: the layout mirrors, the arrow keys reverse and the right-to-left font applies, with
+  no reload. On unmount it puts back the `dir` the page had before.
+- **A region in the other direction** (a right-to-left quote in a left-to-right page): put `dir` on that region's
+  element yourself and wrap it in a second `DesignSystemProvider` with the same `direction`. The inner provider only
+  tells Base UI's behaviour (arrow keys, popup placement) the direction; the outer one keeps the theme and `<html>`.
 
 - Layouts use logical properties (`ps-*`, `pe-*`, `ms-*`, `inset-s-*`, `text-start`), so they mirror without
   `rtl:` overrides. `rtl:` appears only for a glyph or a slide that must flip.
@@ -772,20 +911,21 @@ message key and shows what the app's `formatError` returns (see Forms (the "Form
 
 - `NumberField` takes `locale` and `format` (any `Intl.NumberFormat` options).
 - File sizes format through `Intl.NumberFormat`.
-- The calendars, date and date-time pickers take a date-fns `locale` for the names of months and days: import it
+- The calendars, date and date-time pickers take a date-fns `locale` for the names of months and days and the first day of the week: import it
   from `date-fns/locale/<code>` (for example `he` or `ar-SA`) and pass it. `date-fns` is a dependency of the
   package; an app that already uses it shares the copy. Dates are always written day first and times in 24 hours,
   whatever the locale. See Dates, files and data (the "Dates, files and data" section).
 
 ## Fonts
 
-Inter, the default font, covers Latin, Cyrillic, Greek and Vietnamese. Hebrew uses Arial. For Arabic, CJK or Indic
-scripts set a font that covers them with `createTheme` (see Theme, branding and tokens (the "Theme, branding and tokens" section)) and keep a
-fallback after it.
+Inter, the default font, covers Latin, Cyrillic, Greek and Vietnamese, but not Hebrew or Arabic, so a right-to-left
+page (any language) switches to Arial. For Arabic, Persian or Urdu, CJK or Indic scripts, set a font made for the
+script with `createTheme` (see Theme, branding and tokens (the "Theme, branding and tokens" section)) and keep a fallback after it. A font set
+that way applies in both directions; switch it with the language if the two need different fonts.
 
 ## Not covered
 
-Month and day names follow `locale`, but the date and time order do not. There is no built-in translation catalogue, pluralisation or message formatting, and no automatic locale
+Month and day names follow `locale`, but the date and time order do not. There is no built-in translation catalogue, pluralization or message formatting, and no automatic locale
 detection: the app decides the language and direction and passes both in.
 
 ---
@@ -1011,6 +1151,26 @@ Assert a state through the attribute that assistive technology reads:
 - **Test ids**: the components render none, and most do not pass one through. When role, label and text cannot
   single out an element, ask for a test id on it.
 
+## Unit tests with Testing Library
+
+The same queries work in Testing Library: `screen.getByRole("button", { name: "Save changes" })`. Render the
+component inside `DesignSystemProvider`, as the app does, so it gets the direction, the tooltip delay and the
+toaster:
+
+```tsx
+render(
+  <DesignSystemProvider themeMode="light" direction="ltr">
+    <SaveBar />
+  </DesignSystemProvider>,
+);
+```
+
+- **Use `themeMode="light"` or `"dark"`.** `"system"` reads `window.matchMedia`, which jsdom does not have; stub it
+  if a test needs the system setting.
+- **jsdom is not a browser.** The package's own tests run every story in Chromium (Vitest browser mode), not in
+  jsdom. Components that measure or position (charts, scroll areas, popups, resizable panels) need `ResizeObserver`
+  and layout, which jsdom lacks; test those in a browser runner (Vitest browser mode or Playwright component tests).
+
 ---
 
 # Accessibility
@@ -1035,8 +1195,10 @@ promise, so an app can plan its own testing.
   announced when it appears. A control with no visible text takes an `aria-label`, and decorative icons are hidden
   from assistive technology.
 - **Motion.** Animation stops for a visitor who asks for reduced motion (`prefers-reduced-motion`): a global rule
-  in the stylesheet, plus the carousel's autoplay.
-- **Layout.** Layouts reflow at narrow widths (the `sm` breakpoint, 640px), and the stylesheet does not lock the page's zoom.
+  in the stylesheet, and the carousel's and the tour's smooth scrolling becomes an instant jump. Nothing moves by
+  itself: the carousel has no autoplay.
+- **Layout.** Layouts reflow at narrow widths (the `sm` breakpoint, 640px; the app shell's navigation at `md`,
+  768px), and the stylesheet does not lock the page's zoom.
 
 ## How it is checked
 
@@ -1050,11 +1212,23 @@ Browser support (the "Browser support" section).
 - **Automated checks find only part of the problems.** axe finds roughly a third to a half of WCAG issues. The
   suite does not replace a screen reader pass, and no manual assistive-technology audit is recorded for this
   version. Test the pages an app composes, as a component's accessibility does not make a page accessible.
+- **Bar series differ only by colour.** Lines and areas are dashed too; bars are not.
+- **Some names need an attribute.** A `MentionsInput` named only by `id` and a `<label htmlFor>` leaves its suggestion
+  list unnamed: give it `aria-label` or `aria-labelledby`. A `DataTable` row with `onRowActivate` is announced as a
+  row, not a control: put a real link or button in a cell.
+- **Dragging has no single-pointer alternative.** `ResizablePanels` dividers move by dragging or with the keyboard (arrow
+  keys, Home, End); WCAG 2.5.7 (dragging movements) is therefore not met. Offer preset sizes or a toggle in the app if
+  it is needed.
+- **Reduced motion and status text.** A ProgressBar stays still under reduced motion (a full bar at half opacity);
+  a Spinner's label arrives just after it does, so a screen reader announces it.
+- **One story is checked only as "todo".** The Toast `Interactions` story runs axe as `todo`: Base UI keeps an error
+  toast `aria-hidden` while it can still take focus, and announces it through a separate alert instead.
 - **The app supplies the words.** Labels, error messages, alt text and page structure (headings, landmarks) are
   the app's; the package has no text of its own to get wrong. See Internationalization (the "Internationalization" section).
-- **Charts are visual.** Each chart has an accessible name and a visually hidden data table that a screen reader
-  reads instead of the drawing, so the data you pass is the data announced. See Charts (the "Charts" section).
-- **Windows high contrast** (forced colors) is not tested yet.
+- **Charts are visual.** The line, area, bar and donut charts have an accessible name and a visually hidden data
+  table that a screen reader reads instead of the drawing, so the data you pass is the data announced. A gauge is a
+  `meter` with its value; a sparkline is an image named by its `aria-label`, with no table. See Charts (the "Charts" section).
+- **Windows high contrast** (`forced-colors`) is not tested yet.
 
 ## Reporting a problem
 
@@ -1158,7 +1332,7 @@ Do not edit these by hand; the command regenerates them.
 | `src/theme/token-names.ts` | `npm run tokens` (the build runs it) | `src/styles/tokens.css` |
 | `src/styles/fonts.css`, `src/styles/fonts/` | `npm run fonts` (the build runs it) | the `@fontsource-variable/inter` devDependency |
 | `mcp/catalog.json` | `npm run mcp:build` (the tests run it) | the source, the stories and `docs/` |
-| `docs/components.md`, `docs/testing.md`, `llms.txt`, `llms-full.txt` | `npm run docs` | the catalogue, the doc comments, `docs/` and `stories/testing.mdx` |
+| `docs/components.md`, `docs/testing.md`, `docs/design-principles.md`, `llms.txt`, `llms-full.txt` | `npm run docs` | the catalogue, the doc comments, `docs/`, `stories/testing.mdx` and `stories/introduction.mdx` |
 
 A unit test fails while a generated file differs from what its command produces.
 
@@ -1212,7 +1386,8 @@ Yes: `createTheme` and tenant branding; see Theme, branding and tokens (the "The
 
 ## Does it work with TypeScript's `exactOptionalPropertyTypes`?
 
-Yes. Optional props are declared `| undefined`, so passing `undefined` is allowed under that option.
+Yes. Optional props are declared `| undefined`, so passing `undefined` is allowed under that option (a unit test
+checks every optional property in the source).
 
 ## Which React versions?
 
@@ -1225,12 +1400,12 @@ No. It is a React library.
 ## A test cannot find a component
 
 Components expose accessible roles and names, so query by role and name rather than by class. The
-testing guide shows each component's selectors with Playwright examples.
+testing guide (the "Testing with Playwright" section) shows each component's selectors with Playwright examples.
 
 ## Where do I report a bug or ask for a component?
 
 Open an issue (templates for both are provided). For a component, say what the other libraries call it and what it
-must do; see also the roadmap for what is planned.
+must do; see also the [roadmap](https://github.com/primecoderIN/fast-ui-react/blob/master/ROADMAP.md) for what is planned.
 
 ---
 
@@ -1269,7 +1444,7 @@ component's props with types and defaults, the tokens, these guides and tested e
 claude mcp add fast-ui -- npx -y @primecoder/fast-ui-mcp
 ```
 
-Other clients, and what it offers: mcp/README.md.
+Other clients, and what it offers: [the MCP server's README](https://github.com/primecoderIN/fast-ui-react/blob/master/mcp/README.md).
 
 ## Which one
 
@@ -1303,7 +1478,8 @@ its own schedule: a token or prop that is renamed without a major version breaks
 2. **Check everything.** `npm run typecheck`, then `npm test` (the unit tests, then every story light, dark and
    right to left).
 3. **Check what will ship.** `npm run build`, then `npm pack --dry-run` lists the files: `dist/`, `docs/`,
-   `CHANGELOG.md`, `LICENSE`, `llms.txt` and `llms-full.txt`, and nothing else (`files` in `package.json`).
+   `CHANGELOG.md`, `LICENSE`, `llms.txt` and `llms-full.txt` (`files` in `package.json`), plus `package.json` and
+   `README.md`, which npm always includes.
 4. **Version.** `npm version patch`, `minor` or `major`. It commits and tags in a git repository. Keep
    `mcp/package.json` at the same version: the MCP server's catalogue is generated from this package.
 5. **Name and registry.** `name` in `package.json` is the package's name; a scoped name (`@scope/name`) is
@@ -1348,7 +1524,7 @@ The CSS variables a theme sets (`createTheme`) and the Tailwind utilities that r
 - `--fast-fg-inverted` (Text): bg-fg-inverted, text-fg-inverted, border-fg-inverted. Light #ffffff, dark #111827
 - `--fast-bg` (Surfaces and borders): bg-page, text-page, border-page. Light #ffffff, dark #1a1d24
 - `--fast-surface` (Surfaces and borders): bg-surface, text-surface, border-surface. Light #ffffff, dark #1a1d24
-- `--fast-surface-hover` (Surfaces and borders): bg-surface-hover, text-surface-hover, border-surface-hover. Light #f8fdfd, dark #1f2a2e
+- `--fast-surface-hover` (Surfaces and borders): bg-surface-hover, text-surface-hover, border-surface-hover. Light color-mix(in srgb, var(--fast-primary) 3%, var(--fast-surface)), dark color-mix(in srgb, var(--fast-primary) 7%, var(--fast-surface))
 - `--fast-bg-subtle` (Surfaces and borders): bg-subtle, text-subtle, border-subtle. Light #f3f6f8, dark #262b35
 - `--fast-bg-muted` (Surfaces and borders): bg-muted, text-muted, border-muted. Light #edf2f4, dark #2a303b
 - `--fast-bg-faint` (Surfaces and borders): bg-faint, text-faint, border-faint. Light #f9fbfc, dark #1e222a
@@ -1357,13 +1533,14 @@ The CSS variables a theme sets (`createTheme`) and the Tailwind utilities that r
 - `--fast-line` (Surfaces and borders): bg-line, text-line, border-line. Light #d9e0e5, dark #2f3542
 - `--fast-line-strong` (Surfaces and borders): bg-line-strong, text-line-strong, border-line-strong. Light #cfd8df, dark #424959
 - `--fast-line-subtle` (Surfaces and borders): bg-line-subtle, text-line-subtle, border-line-subtle. Light #e5e9ec, dark #2a303b
-- `--fast-selected` (Surfaces and borders): bg-selected, text-selected, border-selected. Light #e9fbfa, dark #0d2f33
+- `--fast-selected` (Surfaces and borders): bg-selected, text-selected, border-selected. Light var(--fast-primary-light), dark var(--fast-primary-pale)
 - `--fast-overlay` (Surfaces and borders): bg-overlay, text-overlay, border-overlay. Light rgba(17, 24, 39, 0.62), dark rgba(0, 0, 0, 0.6)
 - `--fast-scrim` (Surfaces and borders): bg-scrim, text-scrim, border-scrim. Light rgba(17, 24, 39, 0.12), dark rgba(0, 0, 0, 0.35)
 - `--fast-destructive` (Destructive): bg-destructive, text-destructive, border-destructive. Light #dc2626
 - `--fast-destructive-hover` (Destructive): bg-destructive-hover, text-destructive-hover, border-destructive-hover. Light #b91c1c
 - `--fast-destructive-active` (Destructive): bg-destructive-active, text-destructive-active, border-destructive-active. Light #991b1b
 - `--fast-destructive-disabled` (Destructive): bg-destructive-disabled, text-destructive-disabled, border-destructive-disabled. Light #fca5a5
+- `--fast-on-destructive` (Destructive): bg-on-destructive, text-on-destructive, border-on-destructive. Light #ffffff
 - `--fast-focus` (Focus): bg-focus, text-focus, border-focus. Light #00977a, dark #33deda
 - `--fast-tone-success-solid` (Semantic tones: solid / tint / wash / border / text): bg-success-solid, text-success-solid, border-success-solid. Light #16a34a, dark #22c55e
 - `--fast-tone-success-tint` (Semantic tones: solid / tint / wash / border / text): bg-success-tint, text-success-tint, border-success-tint. Light #dcfce7, dark #14391f
@@ -1456,7 +1633,7 @@ The CSS variables a theme sets (`createTheme`) and the Tailwind utilities that r
 - `--fast-text-body-lg` (Type scale): text-body-lg. Light 16px
 - `--fast-text-body-lg-line-height` (Type scale): text-body-lg. Light 150%
 - `--fast-text-body` (Type scale): text-body. Light 14px
-- `--fast-text-body-line-height` (Type scale): text-body. Light 150%
+- `--fast-text-body-line-height` (Type scale): text-body. Light 1.5
 - `--fast-text-body-sm` (Type scale): text-body-sm. Light 13px
 - `--fast-text-body-sm-line-height` (Type scale): text-body-sm. Light 150%
 - `--fast-text-caption` (Type scale): text-caption. Light 12px
@@ -1483,6 +1660,9 @@ The CSS variables a theme sets (`createTheme`) and the Tailwind utilities that r
 - `--fast-text-section` (Type scale): text-section. Light 18px
 - `--fast-text-section-line-height` (Type scale): text-section. Light 1.5
 - `--fast-text-section-font-weight` (Type scale): text-section. Light 700
+- `--fast-text-figure` (Type scale): text-figure. Light 24px
+- `--fast-text-figure-line-height` (Type scale): text-figure. Light 1.5
+- `--fast-text-figure-font-weight` (Type scale): text-figure. Light 700
 
 ---
 
@@ -1540,16 +1720,16 @@ import { CheckboxBox } from "@primecoder/fast-ui";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `checked` * | `boolean` |  | Whether it is checked. Controlled: the caller keeps this state. |
-| `onCheckedChange` * | `(checked: boolean) => void` |  | Called with the new checked state; set `checked` from it. |
+| `checked` * | `boolean` |  | Whether the box is ticked. |
+| `onCheckedChange` * | `(checked: boolean) => void` |  | Called with the new state when the person ticks or clears the box (a click or Space). |
 | `indeterminate` | `boolean` | `false` | The mixed state, e.g. a table header when only some rows are selected. |
 | `size` | `"medium" \| "large"` | `"medium"` | "large" is a 20px box (the default is 17px). |
-| `disabled` | `boolean` |  | Not interactive, and shown as disabled. |
+| `disabled` | `boolean` |  | Greys the box out; it cannot be ticked or focused. |
 | `aria-label` | `string` |  | For a box with no visible label beside it. |
 | `aria-labelledby` | `string` |  | The id of the element that names the box. Inside a form field Base UI names every control after the field's label; this gives a box its own name (a row of a list, one of several boxes in one field). |
-| `name` | `string` |  | The field's name in the react-hook-form values. |
-| `inputRef` | `Ref<HTMLInputElement>` |  |  |
-| `onBlur` | `FocusEventHandler<HTMLElement>` |  |  |
+| `name` | `string` |  | The field's name in a submitted form: the box's hidden input submits "on" while ticked. |
+| `inputRef` | `Ref<HTMLInputElement>` |  | The box's hidden `<input type="checkbox">`, e.g. for a form library to focus the first invalid field. |
+| `onBlur` | `FocusEventHandler<HTMLElement>` |  | The box lost focus. |
 | `stopClickPropagation` | `boolean` | `false` | Keeps a click on the box from also reaching the row or card around it. |
 
 Tested examples: `stories/components/checkbox-box.stories.tsx`, `stories/foundations/branding.stories.tsx`
@@ -1610,7 +1790,7 @@ Tested examples: `stories/components/container.stories.tsx`
 
 #### ContextMenu
 
-A menu that opens where the pointer is, from a right click or a long press on its area, or from the keyboard's Menu key or Shift and F10 while the area has the focus. Its items are the same as Menu's. A context menu is a shortcut, never the only way: whatever it does must be reachable another way too.
+A menu that opens where the pointer is, from a right click or a long press on its area, or from the keyboard's Menu key or Shift and F10 while the area (or something in it) has the focus. The area is a tab stop for that, and the browser sends those keys to it as a `contextmenu` event. Its items are the same as Menu's, and closing the menu puts the focus back. A context menu is a shortcut, never the only way: whatever it does must be reachable another way too.
 
 ```ts
 import { ContextMenu } from "@primecoder/fast-ui";
@@ -1620,7 +1800,7 @@ import { ContextMenu } from "@primecoder/fast-ui";
 | --- | --- | --- | --- |
 | `menu` * | `ReactNode` |  | The menu's items: MenuItem, MenuSeparator, MenuSubmenu and the rest of Menu's parts. |
 | `children` * | `ReactNode` |  | The area that opens the menu when it is right-clicked or long-pressed. |
-| `aria-label` | `string` |  | Names the area, for a screen reader to say what has a menu. |
+| `aria-label` | `string` |  | Names the area, for a screen reader to say what has a menu: with it, the area is a named group. |
 | `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
 
 Tested examples: `stories/components/context-menu.stories.tsx`
@@ -1895,16 +2075,16 @@ import { OtpInput } from "@primecoder/fast-ui";
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` * | `string` |  | The digits typed so far, as text: "" up to a full code. Never holds a gap, so "12" is the first two boxes. |
-| `onValueChange` * | `(value: string) => void` |  | Called with the new value when the user picks one; set `value` from it. |
+| `onValueChange` * | `(value: string) => void` |  | Called with the new digits as the person types, deletes, pastes or cuts. |
 | `label` * | `string` |  | Names the whole code for assistive technology, such as "Verification code". |
 | `getDigitLabel` * | `(position: number, total: number) => string` |  | Names one box (`position` counts from 1), such as "Digit 3 of 6". |
 | `length` | `number` | `DEFAULT_LENGTH` | How many boxes; the code's length. |
 | `invalid` | `boolean` | `false` | Marks every box as holding a rejected code. Say why in text next to the input and point `aria-describedby` at it. |
-| `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
-| `readOnly` | `boolean` | `false` | The code cannot be edited, but is still shown and read (a check is under way). |
+| `disabled` | `boolean` | `false` | Dims the boxes and takes them out of the tab order. |
+| `readOnly` | `boolean` | `false` | The code cannot be edited (typing, Backspace, paste and cut do nothing), but is still shown and read (a check is under way). |
 | `autoFocus` | `boolean` | `false` | Puts the cursor in the first box when the input appears. |
-| `aria-describedby` | `string` |  |  |
-| `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
+| `aria-describedby` | `string` |  | The ids of the text that describes the code, such as why it was rejected; given to every box. |
+| `className` | `string` |  | Classes for the row of boxes, merged last. |
 
 Tested examples: `stories/components/otp-input.stories.tsx`
 
@@ -1928,7 +2108,7 @@ Tested examples: `stories/components/popover.stories.tsx`
 
 #### ProgressBar
 
-A thin bar with a block sliding across it: something is loading, with no way to say how far.
+A thin bar with a block sliding across it: something is loading, with no way to say how far. For a visitor who asks for reduced motion the block does not move: the whole bar shows, faded.
 
 ```ts
 import { ProgressBar } from "@primecoder/fast-ui";
@@ -1937,7 +2117,8 @@ import { ProgressBar } from "@primecoder/fast-ui";
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `label` * | `string` |  | What is in progress, e.g. "Loading". |
-| `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
+| `valueText` | `string` |  | What a screen reader says in place of a value, after the label, e.g. "Loading the list". The bar has no value (it cannot say how far), so without this it has no value text at all and a screen reader announces the label and the progress bar. |
+| `className` | `string` |  | Classes for the bar, e.g. a margin. |
 
 Tested examples: `stories/components/progress-bar.stories.tsx`
 
@@ -1956,17 +2137,18 @@ import { Rating } from "@primecoder/fast-ui";
 | `onValueChange` | `((value: number) => void)` |  | Called with the new rating. Leave it out, or set `readOnly`, to only show a rating. |
 | `max` | `number` | `5` | How many stars. Default 5. |
 | `readOnly` | `boolean` | `false` | Show the rating without letting it change: the stars are an image, not controls. |
-| `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
+| `disabled` | `boolean` | `false` | Dims the stars, which cannot be chosen or focused. |
 | `clearable` | `boolean` | `false` | Pressing the chosen star again sets the rating back to 0. |
-| `size` | `"small" \| "medium" \| "large"` | `"medium"` |  |
+| `size` | `"small" \| "medium" \| "large"` | `"medium"` | The stars' size: small 16px, medium 20px (the default), large 26px. Small and medium stars that can be chosen each sit in a 24px box, the least size of a target, so they stand further apart than read-only ones. |
 | `invalid` | `boolean` | `false` | Marks the group invalid for assistive technology. |
+| `required` | `boolean` | `false` | Marks the group required for assistive technology; a field's label shows the asterisk. |
 | `name` | `string` |  | The field's name in a submitted form. |
 | `aria-label` | `string` |  | Accessible name of the group, e.g. "Rate this order". |
-| `aria-labelledby` | `string` |  | The id of the element that names the group, such as a field's label. |
+| `aria-labelledby` | `string` |  | The id of the element that names the group, such as a field's label. A read-only rating adds the rating shown to that name. |
 | `aria-describedby` | `string` |  | The ids of the field's message and hint, read after the name. |
 | `onBlur` | `(() => void)` |  | The group was left. |
 | `inputRef` | `Ref<HTMLInputElement>` |  | The first star's radio input, for a form library to focus the first invalid field. |
-| `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
+| `className` | `string` |  | Classes for the row of stars, merged last. |
 
 Tested examples: `stories/components/rating.stories.tsx`
 
@@ -1998,12 +2180,12 @@ import { SegmentedControl } from "@primecoder/fast-ui";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `items` * | `readonly SegmentedItem[]` |  |  |
-| `value` * | `string` |  | The current value. Controlled: the caller keeps this state. |
-| `onValueChange` * | `(value: string) => void` |  | Called with the new value when the user picks one; set `value` from it. |
+| `items` * | `readonly SegmentedItem[]` |  | The choices, in order. Each `value` must be unique: it is the choice's key and what `onValueChange` reports. |
+| `value` * | `string` |  | The `value` of the chosen item. |
+| `onValueChange` * | `(value: string) => void` |  | Called with the `value` of the item chosen, by a click or by the arrow keys. |
 | `aria-label` * | `string` |  | Accessible name of the group, e.g. "Filter by status". |
 | `fill` | `boolean` | `false` | Stretch to the width of the container and share it equally; a long label may wrap onto a second line. |
-| `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
+| `className` | `string` |  | Classes for the grey pill around the choices, merged last. |
 
 Tested examples: `stories/components/segmented-control.stories.tsx`, `stories/foundations/branding.stories.tsx`
 
@@ -2046,9 +2228,9 @@ import { SkeletonItem } from "@primecoder/fast-ui";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `size` | `12 \| 16` | `12` |  |
-| `width` | `string` |  |  |
-| `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
+| `size` | `12 \| 16` | `12` | The bar's height in pixels: 12 (default) for a line of text, 16 for a heading. |
+| `width` | `string` |  | The bar's width as a CSS length, e.g. "60%". Without it the bar is as wide as its container. |
+| `className` | `string` |  | Classes for the bar, e.g. `flex-1` in a row. |
 
 
 #### SkeletonTable
@@ -2062,8 +2244,8 @@ import { SkeletonTable } from "@primecoder/fast-ui";
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `label` * | `string` |  | What is loading, for assistive technology, e.g. "Loading results". |
-| `rows` | `number` | `5` |  |
-| `columns` | `number` | `4` |  |
+| `rows` | `number` | `5` | How many rows. Default 5. |
+| `columns` | `number` | `4` | How many columns in each row. Default 4. |
 
 
 #### SkeletonText
@@ -2077,7 +2259,7 @@ import { SkeletonText } from "@primecoder/fast-ui";
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `label` * | `string` |  | What is loading, for assistive technology, e.g. "Loading results". |
-| `lines` | `number` | `3` |  |
+| `lines` | `number` | `3` | How many lines; the last is shorter, as a paragraph's is. Default 3. |
 
 Tested examples: `stories/components/skeleton.stories.tsx`
 
@@ -2094,22 +2276,22 @@ import { Slider } from "@primecoder/fast-ui";
 | `value` * | `TValue` |  | One number for one thumb, an array for a range (a thumb for each number, kept in order). |
 | `onValueChange` * | `(value: TValue extends number ? number : number[]) => void` |  | Called while the thumb moves, with a number (one thumb) or an array (a range). |
 | `onValueCommitted` | `((value: TValue extends number ? number : number[]) => void)` |  | Called once a drag or key press ends: the moment to save, where `onValueChange` would be too often. |
-| `min` | `number` | `0` |  |
-| `max` | `number` | `100` |  |
+| `min` | `number` | `0` | The least value, at the start of the track (Home goes there). Default 0. |
+| `max` | `number` | `100` | The greatest value, at the end of the track (End goes there). Default 100. |
 | `step` | `number` | `1` | What one arrow key press changes. Default 1. |
-| `largeStep` | `number` |  | What Page Up and Page Down (or Shift and an arrow) change. Default 10 times `step`. |
+| `largeStep` | `number` |  | What Page Up and Page Down (or Shift and an arrow) change. Default 10. |
 | `minStepsBetweenValues` | `number` |  | The least distance between two thumbs of a range, in steps. |
-| `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
-| `invalid` | `boolean` | `false` | Marks the slider invalid for assistive technology. |
+| `disabled` | `boolean` | `false` | Greys the slider out; its thumbs cannot be moved or focused. |
+| `invalid` | `boolean` | `false` | Marks each thumb's range input invalid (`aria-invalid`) for assistive technology. |
 | `getValueText` | `((formattedValue: string, value: number, index: number) => string)` |  | Writes a value as text for a screen reader, e.g. `(text) => `${text} km``. The number as formatted if omitted. |
 | `aria-label` | `string` |  | The thumb's name, for one thumb with no label element of its own. A range names each thumb with `thumbLabels`. |
 | `aria-labelledby` | `string` |  | The id of the element that names the slider, such as a field's label. |
-| `aria-describedby` | `string` |  | The ids of the field's message and hint, read after the name. |
+| `aria-describedby` | `string` |  | The ids of the field's message and hint, read after the name. Given to each thumb's range input. |
 | `thumbLabels` | `readonly string[]` |  | Names the thumbs of a range in order, e.g. ["Minimum price", "Maximum price"]. |
 | `name` | `string` |  | The field's name in a submitted form. |
 | `onBlur` | `(() => void)` |  | The slider was left. |
-| `id` | `string` |  |  |
-| `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
+| `id` | `string` |  | The id of the first thumb's element: the `<div>` drawn on the track, not the range input inside it, whose id Base UI sets. So a `<label htmlFor>` cannot name the slider; name it with `aria-labelledby` or `aria-label`. |
+| `className` | `string` |  | Classes for the slider's outer element (the full-width group around the track), merged last. |
 
 Tested examples: `stories/components/slider.stories.tsx`
 
@@ -2123,10 +2305,10 @@ import { Spinner } from "@primecoder/fast-ui";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` |  | What is loading, e.g. "Loading results". With a label the spinner is a status region that holds the label as visually hidden text, which a screen reader announces; without one it is decorative (inside a busy button, say). |
+| `size` | `"medium" \| "large" \| "tiny"` |  | "tiny" (14px) inside a button, "medium" (20px, the default) on its own, "large" (32px) in an empty area. |
+| `label` | `string` |  | What is loading, e.g. "Loading results". With a label the spinner is a status region (`role="status"`): it goes on the page empty and the label goes into it a moment later, as visually hidden text, so that it is a change screen readers report rather than a region that arrives with its text, which they often miss. Without a label it is decorative (inside a busy button, say). |
 | `inherit` | `boolean` | `false` | Draw in the colour of the surrounding text instead of the teal on a grey ring. |
 | `className` | `string` |  | Classes for the ring itself, e.g. a margin. |
-| `size` | `"medium" \| "large" \| "tiny" \| null` |  |  |
 
 Tested examples: `stories/components/spinner.stories.tsx`
 
@@ -2302,7 +2484,7 @@ Tested examples: `stories/components/typography.stories.tsx`
 
 #### DesignSystemProvider
 
-Applies the theme, text direction and tenant branding, and hosts the app toaster and the shared tooltip delay. The theme is `data-theme` and the direction is `dir`, both on <html>: the CSS variables switch on the first, logical utilities and the font on the second. They go on the root, not a wrapper element, because Base UI portals (menus, dialogs, tooltips, toasts) render into <body> and would otherwise sit outside a wrapper's theme. DirectionProvider only tells Base UI's own behaviour (arrow keys, popup placement) which way the text runs; it does not touch the DOM. CSPProvider gives Base UI's own inline tags the page's nonce, and the provider puts it on the <style> elements it adds itself, so a strict policy allows them all. One provider per page: what it sets lives on <html>. A provider inside another only tells Base UI's behaviour its `direction` (put the same `dir` on that part of the page yourself); the outer one keeps the theme, the branding and the toaster, so the two cannot undo each other.
+Applies the theme, text direction and tenant branding, and hosts the app toaster and the shared tooltip delay. The theme is `data-theme` and the direction is `dir`, both on <html>: the CSS variables switch on the first, logical utilities and the font on the second. They go on the root, not a wrapper element, because Base UI portals (menus, dialogs, tooltips, toasts) render into <body> and would otherwise sit outside a wrapper's theme. DirectionProvider only tells Base UI's own behaviour (arrow keys, popup placement) which way the text runs; it does not touch the DOM. CSPProvider gives Base UI's own inline tags the page's nonce, and the provider puts it on the <style> elements it adds itself, so a strict policy allows them all. One provider per page: what it sets lives on <html>. A provider inside another only tells Base UI's behaviour its `direction` (put the same `dir` on that part of the page yourself); the outer one keeps the theme, the branding and the toaster, so the two cannot undo each other. When the provider unmounts, <html> gets back the `dir` and `data-theme` it had before (none, or the server's), and the theme's and branding's <style> elements go.
 
 ```ts
 import { DesignSystemProvider } from "@primecoder/fast-ui";
@@ -2311,13 +2493,14 @@ import { DesignSystemProvider } from "@primecoder/fast-ui";
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `themeMode` * | `ThemePreference` |  | `"light"` or `"dark"`, or `"system"` to follow the operating system's setting, and change with it. |
-| `direction` * | `TextDirection` |  |  |
-| `children` * | `ReactNode` |  | The content. |
+| `direction` * | `TextDirection` |  | The text direction, `"ltr"` or `"rtl"`: the `dir` on <html>, and the way Base UI's keys and popups run. |
+| `children` * | `ReactNode` |  | The app. |
 | `branding` | `TenantBranding \| null` | `null` | A tenant's own primary colour. Omit for the default teal. |
 | `theme` | `Theme \| null` | `null` | A theme made with `createTheme`: the primary colour and any other tokens. |
 | `toastLabels` | `ToastLabelsInput` |  | The toasts' titles and dismiss label, in the user's language. Any left out are in English. |
 | `nonce` | `string` |  | The page's Content-Security-Policy nonce. It goes on every <style> and <script> tag the design system adds: Base UI's own (a ScrollArea's scrollbar style, a Select aligned with its trigger) and the provider's (the theme, the branding, the instant theme switch). Omit where no policy applies. |
 
+Tested examples: `stories/foundations/theming.stories.tsx`
 
 ### Patterns
 
@@ -2344,7 +2527,7 @@ Tested examples: `stories/patterns/accordion.stories.tsx`
 
 #### Alert
 
-An inline notification: icon, title, description, an optional action and a close button.
+An inline notification: icon, title, description, an optional action and a close button. An error alert is announced when it appears (`role="alert"`). The other tones are status regions (`role="status"`): a change to their text while they are shown is announced at the next pause, but one that appears with its text is often not announced at all. For a message that must be heard as it happens (a save that worked), keep the Alert on the page and change its text, or say it in another region that is already there.
 
 ```ts
 import { Alert } from "@primecoder/fast-ui";
@@ -2352,11 +2535,11 @@ import { Alert } from "@primecoder/fast-ui";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `tone` * | `AlertTone` |  |  |
-| `title` * | `string` |  | The title, shown and used as the accessible name. |
-| `description` | `ReactNode` |  |  |
+| `tone` * | `AlertTone` |  | The colour, the icon and the live region: "error" is an alert (`role="alert"`), announced when it appears; the others are status regions (`role="status"`). |
+| `title` * | `string` |  | The message, in a line, e.g. "Changes saved". |
+| `description` | `ReactNode` |  | More detail under the title. |
 | `action` | `{ label: string; onClick: () => void; }` |  | An optional inline link under the description. |
-| `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
+| `className` | `string` |  | Classes for the outer element, e.g. a margin. |
 | `onClose` | `(() => void)` |  | Adds a close button. |
 | `closeLabel` | `string` |  | Accessible name of the close button. |
 
@@ -2364,7 +2547,7 @@ Tested examples: `stories/patterns/alert.stories.tsx`
 
 #### AppShell
 
-The frame of an application: a sticky header, the navigation down the side, and the page. From the `md` breakpoint the navigation is a column beside the page (`--fast-size-sidenav` wide, `--fast-size-sidenav-collapsed` when collapsed); on a narrower screen it is a drawer that the header's menu button opens, and that closes by itself if the window grows. The page is a `<main>` that a skip link reaches. The sizes are tokens.
+The frame of an application: a sticky header, the navigation down the side, and the page. From the `md` breakpoint the navigation is a column beside the page (`--fast-size-sidenav` wide, `--fast-size-sidenav-collapsed` when collapsed); on a narrower screen it is a drawer that the header's menu button opens and its own close button, Escape or a tap on the page closes, and that closes by itself if the window grows. The page is a `<main>` that a skip link reaches. The sizes are tokens.
 
 ```ts
 import { AppShell } from "@primecoder/fast-ui";
@@ -2397,6 +2580,7 @@ import { Autocomplete } from "@primecoder/fast-ui";
 | `value` * | `string` |  | The text in the field: what was typed, or the suggestion that was chosen. |
 | `onValueChange` * | `(value: string) => void` |  | Called with the new text as the person types, and with a suggestion's text when one is chosen. |
 | `noMatchesLabel` | `string` |  | Shown when the typed text matches no suggestion. If omitted the list is hidden while nothing matches. |
+| `resultsLabel` | `((count: number) => string)` |  | The number of suggestions the typed text matches, as a screen reader announces it (politely, as it changes): `(count) => `${count} suggestions``. Nothing is announced if omitted. |
 | `placeholder` | `string` |  |  |
 | `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
 | `invalid` | `boolean` | `false` | Draws the box red and marks the input invalid for assistive technology. |
@@ -2430,7 +2614,7 @@ Tested examples: `stories/patterns/breadcrumbs.stories.tsx`
 
 #### Calendar
 
-A month of days on show, to pick one day or a range: the date picker's calendar, inline. The arrow buttons and Page Up and Page Down change the month, the month's name opens a list of months and years, and the arrow keys move between days (the other way in right to left). A range is two clicks, the start and then the end; a click before the start begins again.
+A month of days on show, to pick one day or a range: the date picker's calendar, inline. The arrow buttons and Page Up and Page Down change the month, the month's name opens a list of months and years, and the arrow keys move between days (the other way in right to left). A range is two clicks, the start and then the end; a click before the start begins again. The weeks start on the locale's first day of the week.
 
 ```ts
 import { Calendar } from "@primecoder/fast-ui";
@@ -2438,16 +2622,16 @@ import { Calendar } from "@primecoder/fast-ui";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` * | `string \| DateRangeValue` |  | The picked day, "yyyy-MM-dd", or an empty string for none. |
+| `value` * | `string \| DateRangeValue` |  | The picked day, "yyyy-MM-dd", or an empty string for none. A day that cannot be read, or does not exist, is none. The picked range: `start` and `end` empty for none, `end` empty while only the start is picked. |
 | `onValueChange` * | `((value: string) => void) \| ((value: DateRangeValue) => void)` |  | Called with the day the person picks. Called with the range as it grows: the start alone after the first click, then both. |
 | `mode` | `"range" \| "single"` |  | One day. A range: the first click picks the start, the second the end. |
 | `min` | `string` |  | The earliest day that can be picked, "yyyy-MM-dd". Earlier days are greyed out. |
 | `max` | `string` |  | The latest day that can be picked, "yyyy-MM-dd". |
 | `labels` | `CalendarLabels` |  | The texts, in the user's language. English if omitted. |
-| `locale` | `Locale` |  | date-fns' locale for the names of months and days, such as `he` from "date-fns/locale/he". English if omitted. |
-| `defaultMonth` | `string` |  | The month shown first when nothing is picked, as a day or a month: "2026-10-24" or "2026-10". Today's month if omitted. |
+| `locale` | `Locale` |  | date-fns' locale for the names of months and days and the first day of the week (Monday for `de`), such as `he` from "date-fns/locale/he". English, with weeks from Sunday, if omitted. |
+| `defaultMonth` | `string` |  | The month shown first when nothing is picked, as a day or a month: "2026-10-24" or "2026-10". Today's month if omitted or unreadable. |
 | `aria-label` | `string` |  | Accessible name of the calendar's group, when it has no heading of its own. |
-| `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
+| `className` | `string` |  | Classes for the calendar's box, e.g. a margin or a width. |
 
 Tested examples: `stories/patterns/calendar.stories.tsx`
 
@@ -2579,6 +2763,7 @@ import { Combobox } from "@primecoder/fast-ui";
 | `value` * | `string` |  | The chosen option's `value`; an empty string for none. |
 | `onValueChange` * | `(value: string) => void` |  | Called with the chosen option's `value`. |
 | `noMatchesLabel` * | `string` |  | Shown when the typed text matches no option. |
+| `resultsLabel` | `((count: number) => string)` |  | The number of options the typed text matches, as a screen reader announces it (politely, as it changes): `(count) => `${count} results``. Nothing is announced if omitted. |
 | `placeholder` | `string` |  |  |
 | `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
 | `invalid` | `boolean` | `false` | Draws the box red and marks the input invalid for assistive technology. |
@@ -2604,10 +2789,10 @@ import { CommandPalette } from "@primecoder/fast-ui";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `open` * | `boolean` |  | Whether it is open. Controlled: the caller keeps this state. |
-| `onOpenChange` * | `(open: boolean) => void` |  | Called with the next open state (false on Escape, an outside click or a close button); set `open` from it. |
-| `groups` * | `readonly CommandGroup[]` |  |  |
-| `labels` * | `CommandPaletteLabels` |  | Every text it shows or announces, in the user's language (the library has no built-in text). |
+| `open` * | `boolean` |  | Whether the palette is open. Each opening starts with an empty search. |
+| `onOpenChange` * | `(open: boolean) => void` |  | Called with `false` when the palette closes: Escape, a click outside, or a command run. |
+| `groups` * | `readonly CommandGroup[]` |  | The commands, in groups, in the order they are listed. |
+| `labels` * | `CommandPaletteLabels` |  | The palette's name, the search field's placeholder and the no-results text. |
 
 Tested examples: `stories/patterns/command-palette.stories.tsx`
 
@@ -2621,15 +2806,15 @@ import { DataTable } from "@primecoder/fast-ui";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `columns` * | `readonly DataTableColumn<TRow>[]` |  |  |
-| `rows` * | `readonly TRow[]` |  |  |
-| `getRowId` * | `(row: TRow) => RowId` |  |  |
+| `columns` * | `readonly DataTableColumn<TRow>[]` |  | The columns, in order from the start edge. |
+| `rows` * | `readonly TRow[]` |  | The rows to show, in the order to show them: sorting and paging are the caller's. |
+| `getRowId` * | `(row: TRow) => RowId` |  | A row's id, unique among the rows: the React key, and what `selection` holds. |
 | `aria-label` * | `string` |  | Accessible name of the table. |
-| `onRowActivate` | `((row: TRow) => void)` |  | Makes rows clickable and keyboard-activatable (Enter or Space). |
+| `onRowActivate` | `((row: TRow) => void)` |  | Makes rows clickable and keyboard-activatable (Enter or Space): each row becomes a Tab stop. A screen reader hears a row there, not a button, so this is a convenience: give the same action a real control in a cell too, such as a link to the row's page. To open a panel under the row, use `expansion`, which draws its own button. |
 | `sort` | `DataTableSort` |  | The column the rows are sorted by, shown on its header. Sorting itself is the caller's. |
-| `onSortChange` | `((columnId: string) => void)` |  |  |
+| `onSortChange` | `((columnId: string) => void)` |  | Called with a sortable column's id when its header is pressed; the caller sorts and sets `sort`. |
 | `selection` | `DataTableSelection<TRow>` |  | Adds a checkbox column. Selected ids may include rows on other pages. |
-| `expansion` | `DataTableExpansion<TRow>` |  | Lets rows expand inline. The caller owns which rows are open and how they toggle. |
+| `expansion` | `DataTableExpansion<TRow>` |  | Lets rows expand inline, each with a disclosure button. The caller owns which rows are open. |
 | `isLoading` | `boolean` | `false` | Shows placeholder rows in place of `rows`. |
 | `loadingRows` | `number` | `5` | How many placeholder rows to show while loading. |
 | `emptyState` | `ReactNode` |  | Shown under the header when there are no rows. |
@@ -2655,7 +2840,7 @@ import { DateRangePicker } from "@primecoder/fast-ui";
 | `max` | `string` |  |  |
 | `placeholder` | `string` |  | Shown while there is no range. `labels.select` if omitted. |
 | `labels` | `DateRangePickerLabels` | `ENGLISH_RANGE_LABELS` | The texts of the field and its calendar. English if omitted. |
-| `locale` | `Locale` | `enUS` | date-fns' locale for the names of months and days. English if omitted. |
+| `locale` | `Locale` | `enUS` | date-fns' locale for the names of months and days and the first day of the week. English, with weeks from Sunday, if omitted. |
 | `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
 | `invalid` | `boolean` | `false` | Draws the red border. A button cannot carry aria-invalid, so the field is announced as invalid through its message, which `aria-describedby` ties to it. |
 | `size` | `FieldSize` | `"medium"` |  |
@@ -2691,7 +2876,7 @@ import { DateTimePicker } from "@primecoder/fast-ui";
 | `display` | `"full" \| "dayMonth"` | `"full"` | "dayMonth" shows a date as "24 October", for a date whose year does not matter (a season's first day). |
 | `placeholder` | `string` |  | Shown while there is no value. `labels.select` if omitted. |
 | `labels` | `DateTimePickerLabels` | `ENGLISH_PICKER_LABELS` | The texts of the field and its panel, in the user's language. English if omitted. |
-| `locale` | `Locale` | `enUS` | date-fns' locale for the names of months and days, such as `he` from "date-fns/locale/he". English if omitted. Dates are always written day first and times in 24 hours, whatever the locale. |
+| `locale` | `Locale` | `enUS` | date-fns' locale for the names of months and days and the first day of the week (Monday for `de`), such as `he` from "date-fns/locale/he". English, with weeks from Sunday, if omitted. Dates are always written day first and times in 24 hours, whatever the locale. |
 | `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
 | `invalid` | `boolean` | `false` | Draws the red border. A button cannot carry aria-invalid, so the field is announced as invalid through its message, which `aria-describedby` ties to it. |
 | `size` | `FieldSize` | `"medium"` |  |
@@ -2773,7 +2958,7 @@ Tested examples: `stories/patterns/drawer.stories.tsx`
 
 #### EmptyState
 
-What a view shows when it has nothing to show: a title, an optional line, an icon and a call to action. It is a live region, polite by default and assertive with `announce` for a failure. `variant="inline"` is the compact form for a table's empty row.
+What a view shows when it has nothing to show: a title, an optional line, an icon and a call to action. It is a status region by default and an alert with `announce="assertive"` for a failure. A status region that appears with its text is often not announced, so where an empty result must be heard as it happens (a search that found nothing), also say so in a region that is already on the page, such as a results count. `variant="inline"` is the compact form for a table's empty row.
 
 ```ts
 import { EmptyState } from "@primecoder/fast-ui";
@@ -2781,14 +2966,14 @@ import { EmptyState } from "@primecoder/fast-ui";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `title` * | `string` |  | The title, shown and used as the accessible name. |
-| `description` | `string` |  |  |
-| `icon` | `ReactNode` | `<Search />` |  |
-| `tone` | `ToneName` | `"neutral"` |  |
+| `title` * | `string` |  | What the view has none of, e.g. "No projects yet". |
+| `description` | `string` |  | A line under the title: why, or what to do next. |
+| `icon` | `ReactNode` | `<Search />` | The glyph on the disc or tile. Default a magnifying glass. |
+| `tone` | `ToneName` | `"neutral"` | The disc's colour, for `variant="page"`. Default neutral. |
 | `action` | `ReactNode` |  | An optional call to action, e.g. a "Clear filters" button. |
-| `announce` | `"polite" \| "assertive"` | `"polite"` | "assertive" announces the state at once, for a failure; the default waits for a pause. |
+| `announce` | `"polite" \| "assertive"` | `"polite"` | The live region it is. "polite" (default) is a status region (`role="status"`): a change to its text while it is shown is announced at the next pause, but one that appears with its text is often not announced at all. "assertive", for a failure, is an alert (`role="alert"`), which is announced when it appears. |
 | `variant` | `"page" \| "inline"` | `"page"` | "page" fills a page or a card: an icon on a large disc. "inline" sits in a table's place (Figma's empty row): a small teal tile, a 13px title, one line. |
-| `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
+| `className` | `string` |  | Classes for the outer element, e.g. a height. |
 
 Tested examples: `stories/patterns/empty-state.stories.tsx`
 
@@ -2802,20 +2987,20 @@ import { FieldFrame } from "@primecoder/fast-ui";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` * | `string` |  | The visible label. |
-| `invalid` * | `boolean` |  |  |
-| `children` * | `ReactNode` |  | The content. |
+| `label` * | `string` |  | The field's label, above the control or beside it. It names the control. |
+| `invalid` * | `boolean` |  | Marks the field and its control invalid; the label turns red. |
+| `children` * | `ReactNode` |  | The control. |
 | `name` | `string` |  | The field's name: it identifies the field to Base UI and in a submitted form. |
 | `hideLabel` | `boolean` | `false` | Keep the label out of the layout and give it to assistive technology only. |
-| `hint` | `string` |  |  |
-| `required` | `boolean` | `false` |  |
-| `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
+| `hint` | `string` |  | Help under the control, in grey; it describes the control. |
+| `required` | `boolean` | `false` | Adds the asterisk to the label. It does not mark the control: give the control `aria-required` too. |
+| `disabled` | `boolean` | `false` | Disables the field: Base UI controls inside it are disabled with it (a plain `<input>` needs its own `disabled`). |
 | `errorMessage` | `string` |  | The validation message, already formatted for display. |
-| `successMessage` | `string` |  | Shown instead of nothing when there is no error, in green, with a check. |
+| `successMessage` | `string` |  | Shown instead of nothing when there is no error, in green, with a check. It describes the control and is announced when it appears. |
 | `touched` | `boolean` |  | The field has been left. Base UI tracks it itself when omitted. |
 | `dirty` | `boolean` |  | The value differs from the first one. Base UI tracks it itself when omitted. |
-| `orientation` | `FieldOrientation` | `"vertical"` |  |
-| `size` | `FieldSize` | `"medium"` |  |
+| `orientation` | `FieldOrientation` | `"vertical"` | Label above the control (default) or in a column beside it. |
+| `size` | `FieldSize` | `"medium"` | The control's size, which sets the gap under the label. |
 | `triggerLabel` | `boolean` | `false` | The control is a button that opens a popup (select, combobox). Its label must not behave as a native <label>, which would also click the button. |
 | `labelId` | `string` |  | The label's DOM id, for a control that names itself with `aria-labelledby` (a trigger whose button text is the chosen value, so it needs the label and the value both). |
 | `messageIds` | `{ error: string; hint: string; }` |  | DOM ids for the validation message and the hint, for a control that Base UI does not describe by itself (a button that opens a panel): it lists them in its `aria-describedby`. |
@@ -2824,7 +3009,7 @@ Tested examples: `stories/patterns/form-fields/field-frame.stories.tsx`
 
 #### FileUpload
 
-A drop area and a button for choosing files, and the list of what was chosen, each with its size, a progress bar if the app reports one, and a button that removes it. Files are checked against `accept`, `maxSize` and `maxFiles` as they are added; what is refused is reported, not shown, so the app words it. The drop is for the pointer; the button is for everyone else. Sending the files is the app's.
+A drop area and a button for choosing files, and the list of what was chosen, each with its size, a progress bar if the app reports one, and a button that removes it. Files are checked against `accept`, `maxSize` and `maxFiles` as they are added; what is refused is reported, not shown, so the app words it. The drop is for the pointer; the button is for everyone else. Sending the files is the app's; a form the browser submits itself sends them under `name`. A file's error is announced when the app sets it, and describes its Remove button.
 
 ```ts
 import { FileUpload } from "@primecoder/fast-ui";
@@ -2836,20 +3021,20 @@ import { FileUpload } from "@primecoder/fast-ui";
 | `onValueChange` * | `(files: File[]) => void` |  | Called with the new list when files are added or removed. |
 | `labels` * | `FileUploadLabels` |  | Every text it shows or announces, in the user's language (the library has no built-in text). |
 | `accept` | `string` |  | The kinds of file it takes, as the file input writes them: `"image/*,.pdf"`. Anything if omitted. |
-| `multiple` | `boolean` | `false` | Let several files be chosen. Otherwise a new choice replaces the one before. |
+| `multiple` | `boolean` | `false` | Let several files be chosen. Otherwise a new choice replaces the one before, and of several files dropped at once the first that passes is taken and the others are reported to `onReject` as `count`. |
 | `maxSize` | `number` |  | The largest a file may be, in bytes. |
 | `maxFiles` | `number` |  | The most files the list takes. |
 | `onReject` | `((rejections: FileUploadRejection[]) => void)` |  | Called with the files that were not added and why, so the app can tell the person in its own words. The files that were fine are added regardless. |
 | `statuses` | `ReadonlyMap<File, FileUploadStatus>` |  | Progress and errors of the files, by file: the app sets them as it sends them. |
 | `description` | `string` |  | A line in the drop area under the button: the limits, e.g. "PNG or JPG, up to 5 MB". |
-| `locale` | `string` |  | The locale that writes the sizes, a BCP 47 tag. The page's if omitted. |
+| `locale` | `string` |  | The locale that writes the sizes, a BCP 47 tag. If omitted, the runtime's default locale (the browser's, or the server's when rendered there), not the page's `lang`. |
 | `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
 | `invalid` | `boolean` | `false` | Draws the drop area red and marks it invalid for assistive technology. |
-| `name` | `string` |  | The field's name in a submitted form. |
+| `name` | `string` |  | The field's name in a submitted form. A hidden file input holds the chosen files, so a form the browser submits itself sends them under this name (where the browser can set a file input's files, as current browsers can). |
 | `id` | `string` |  |  |
 | `aria-label` | `string` |  | The accessible name of the drop area, for an upload with no label element of its own. |
 | `aria-labelledby` | `string` |  | The id of the element that names the drop area, such as a field's label. |
-| `aria-describedby` | `string` |  | The ids of the field's message and hint, read after the name. |
+| `aria-describedby` | `string` |  | The ids of the field's message and hint. They describe the drop area and its Browse button, which takes the focus. |
 | `onBlur` | `(() => void)` |  | The upload was left. |
 | `buttonRef` | `Ref<HTMLButtonElement>` |  | The button that opens the chooser, for a form library to focus the first invalid field. |
 | `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
@@ -2887,24 +3072,24 @@ import { MentionsInput } from "@primecoder/fast-ui";
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` * | `string` |  | The text, with each mention written as the trigger and the name: "Ask |
-| `onValueChange` * | `(value: string) => void` |  | Called with the new value when the user picks one; set `value` from it. |
+| `onValueChange` * | `(value: string) => void` |  | Called with the text as it is typed, and when a person is chosen from the list. |
 | `suggestions` * | `readonly MentionSuggestion[]` |  | The people that can be mentioned. |
 | `trigger` | `string` | `"@"` | The character that starts a mention. Default "@". |
 | `onMention` | `((suggestion: MentionSuggestion) => void)` |  | Called with the person when one is chosen from the list. |
 | `maxSuggestions` | `number` | `6` | The most suggestions listed. Default 6. |
-| `placeholder` | `string` |  |  |
-| `rows` | `number` | `4` |  |
-| `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
+| `placeholder` | `string` |  | Shown in the empty text area, e.g. "Type @ to mention someone". |
+| `rows` | `number` | `4` | The height of the text area in lines. Default 4. |
+| `disabled` | `boolean` | `false` | Makes the text area read only and greyed. |
 | `invalid` | `boolean` | `false` | Draws the box red and marks the text area invalid for assistive technology. |
 | `required` | `boolean` | `false` | Marks the text area required for assistive technology; the label shows the asterisk. |
-| `size` | `FieldSize` | `"medium"` |  |
-| `id` | `string` |  | For a `<label htmlFor>` that names the text area. |
-| `aria-label` | `string` |  | The accessible name, for assistive technology, where no visible label names it. |
-| `aria-labelledby` | `string` |  | The id of the element that names the text area, such as a field's label. |
+| `size` | `FieldSize` | `"medium"` | The field size, as the other inputs have it. Default `medium`. |
+| `id` | `string` |  | For a `<label htmlFor>` that names the text area. The list of suggestions is then named only by `aria-label`. |
+| `aria-label` | `string` |  | What names the text area, and its list of suggestions, when there is no visible label. |
+| `aria-labelledby` | `string` |  | The id of the element that names the text area and its list of suggestions, such as a field's label. |
 | `aria-describedby` | `string` |  | The ids of the field's message and hint, read after the name. |
 | `onBlur` | `(() => void)` |  | The text area was left. |
 | `inputRef` | `Ref<HTMLTextAreaElement>` |  | The `<textarea>`, for a form library to focus the first invalid field. |
-| `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
+| `className` | `string` |  | Extra classes for the box around the text area and its list. Merged last. |
 
 Tested examples: `stories/patterns/mentions-input.stories.tsx`
 
@@ -2985,7 +3170,7 @@ Tested examples: `stories/patterns/navigation-menu.stories.tsx`
 
 #### NumberField
 
-A number input with a button at each end to step it. Typing is free and checked on leaving (a number out of `min` and `max` snaps back), the up and down arrow keys step, and `format` and `locale` write the number the way the user reads it. Inside a FormNumberField it is labelled and described by the field.
+A number input with a button at each end to step it. Typing is free and checked on leaving (a number out of `min` and `max` snaps back), the up and down arrow keys step, and `format` and `locale` write the number the way the user reads it. The number reads left to right in a right-to-left language too, while the buttons follow the page. Inside a FormNumberField it is labelled and described by the field.
 
 ```ts
 import { NumberField } from "@primecoder/fast-ui";
@@ -2999,7 +3184,7 @@ import { NumberField } from "@primecoder/fast-ui";
 | `min` | `number` |  |  |
 | `max` | `number` |  |  |
 | `step` | `number` | `1` | What the buttons and the up and down arrow keys change. Default 1. |
-| `largeStep` | `number` |  | What Shift with the arrow keys (or Page Up and Page Down) change. Default 10 times `step`. |
+| `largeStep` | `number` |  | What Shift with the arrow keys (or Page Up and Page Down) change. Default 10. |
 | `format` | `NumberFormatOptions` |  | How the number is written: `{ style: "currency", currency: "USD" }`, `{ maximumFractionDigits: 1 }`. |
 | `locale` | `LocalesArgument` |  | The locale that writes and reads the number. The page's if omitted. |
 | `placeholder` | `string` |  |  |
@@ -3041,7 +3226,7 @@ Tested examples: `stories/foundations/branding.stories.tsx`, `stories/patterns/p
 
 #### PhoneField
 
-A phone number: a searchable calling-code picker and a digits-only number in one box, holding the number in E.164. The box is always left to right: numbers read that way in a right-to-left language too. It is controlled: it shows `value` and reports each change through `onValueChange`. Bound to react-hook-form, it is FormPhoneField.
+A phone number: a searchable calling-code picker and a digits-only number in one box, holding the number in E.164. The box is always left to right: numbers read that way in a right-to-left language too. A number pasted with its calling code ("+44 7700 900123") sets the code as well as the digits. It is controlled: it shows `value` and reports each change through `onValueChange`; clearing the digits keeps the calling code shown. Bound to react-hook-form, it is FormPhoneField.
 
 ```ts
 import { PhoneField } from "@primecoder/fast-ui";
@@ -3127,14 +3312,14 @@ import { SearchInput } from "@primecoder/fast-ui";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` * | `string` |  | The current value. Controlled: the caller keeps this state. |
-| `onValueChange` * | `(value: string) => void` |  | Called with the new value when the user picks one; set `value` from it. |
+| `value` * | `string` |  | The search text. |
+| `onValueChange` * | `(value: string) => void` |  | Called with the whole text as each key is pressed, and with "" when the clear button empties it. Debounce it yourself. |
 | `aria-label` * | `string` |  | Accessible name of the input. |
 | `clearLabel` * | `string` |  | Accessible name of the clear button that appears once there is text. |
-| `placeholder` | `string` |  |  |
-| `size` | `FieldSize` | `"medium"` |  |
-| `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
-| `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
+| `placeholder` | `string` |  | Shown while the input is empty, e.g. "Search projects". It does not name the input: give `aria-label`. |
+| `size` | `FieldSize` | `"medium"` | The box's height: "small" 32px, "medium" 42px (the default), "large" 46px, as the other fields. |
+| `disabled` | `boolean` | `false` | Greys the box out; the input cannot be focused and the clear button is not shown. |
+| `className` | `string` |  | Classes for the box around the input, merged last. |
 
 Tested examples: `stories/patterns/search-input.stories.tsx`
 
@@ -3269,7 +3454,7 @@ Tested examples: `stories/patterns/form-fields/switch-field.stories.tsx`
 
 #### TagGroup
 
-A named list of removable tags: light brand-tinted pills, each a button that removes its tag, and an optional "Clear all". The applied filters of a list, the recipients of a message, chosen labels. Renders nothing when there are no items.
+A named list of removable tags: light brand-tinted pills, each a button that removes its tag, and an optional "Clear all". The applied filters of a list, the recipients of a message, chosen labels. Renders nothing when there are no items. A remove button or Clear all that had the keyboard focus takes it away with itself, so once the app has removed the tag the focus moves on: to the tag now in its place, to the one before when it was the last, and to `emptyFocusRef` when none is left.
 
 ```ts
 import { TagGroup } from "@primecoder/fast-ui";
@@ -3277,12 +3462,13 @@ import { TagGroup } from "@primecoder/fast-ui";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `items` * | `readonly TagGroupItem[]` |  |  |
+| `items` * | `readonly TagGroupItem[]` |  | The tags, in order. |
 | `aria-label` * | `string` |  | Accessible name of the list, e.g. "Active filters". |
 | `onRemove` * | `(id: string) => void` |  | Called with a tag's id when its remove button is used. |
-| `labels` * | `TagGroupLabels` |  | Every text it shows or announces, in the user's language (the library has no built-in text). |
+| `labels` * | `TagGroupLabels` |  | The remove buttons' names and the "Clear all" text. |
 | `onClearAll` | `(() => void)` |  | Called by the "Clear all" button, shown when this and `labels.clearAll` are given. |
-| `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
+| `emptyFocusRef` | `RefObject<HTMLElement \| null>` |  | The element that takes the keyboard focus when the last tag goes (removed, or by Clear all), e.g. the field or button that adds tags. The group renders nothing once it is empty, so without this the focus is lost to the page, as it is whenever the focused element goes away. |
+| `className` | `string` |  | Classes for the outer element, e.g. a margin. |
 
 Tested examples: `stories/patterns/tag-group.stories.tsx`
 
@@ -3441,7 +3627,7 @@ This component takes no props.
 
 #### Tour
 
-A guided walk through the page: one step at a time points at a part of it with a ring and a card, and the card's buttons go back and on. The page is dimmed around the ring but not blocked, and Escape ends the tour. The app decides when to show it (a first visit) and remembers that it has. A step whose target is not on the page is not shown, so a tour should only open once its targets are there.
+A guided walk through the page: one step at a time points at a part of it with a ring and a card, and the card's buttons go back and on. The page is dimmed around the ring but not blocked, and Escape ends the tour. The focus starts on the card's Next button; on each later step it moves to the step's title, so a screen reader reads the new step. The app decides when to show it (a first visit) and remembers that it has. A step whose target is not on the page is not shown, so a tour should only open once its targets are there.
 
 ```ts
 import { Tour } from "@primecoder/fast-ui";
@@ -3468,22 +3654,22 @@ import { TransferList } from "@primecoder/fast-ui";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `items` * | `readonly TransferListItem[]` |  |  |
+| `items` * | `readonly TransferListItem[]` |  | Every item, in either list. Each item is in the second list when its `id` is in `value`, else in the first. |
 | `value` * | `readonly string[]` |  | The `id`s of the items in the second list, in the order they were added. |
 | `onValueChange` * | `(value: string[]) => void` |  | Called with the `id`s of the items in the second list. |
-| `labels` * | `TransferListLabels` |  | Every text it shows or announces, in the user's language (the library has no built-in text). |
+| `labels` * | `TransferListLabels` |  | The headings, the buttons' names and the count. |
 | `aria-label` | `string` |  | Accessible name of the whole control, e.g. "Permissions". |
 | `aria-labelledby` | `string` |  | The id of the element that names the control, such as a field's label. |
 | `aria-describedby` | `string` |  | The ids of the field's message and hint, read after the name. |
-| `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
+| `disabled` | `boolean` | `false` | Turns off every box and button. |
 | `listHeight` | `number` | `240` | The height of each list in pixels; a longer list scrolls. Default 240. |
-| `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
+| `className` | `string` |  | Extra classes for the control. Merged last. |
 
 Tested examples: `stories/patterns/transfer-list.stories.tsx`
 
 #### TreeSelect
 
-A searchable single-select for two-level lists such as an organization and its departments. Children are listed indented beneath their parent. Typing keeps a parent that matches itself or through any child, and shows all of a matching parent's children, or only the matching children otherwise.
+A searchable single-select for two-level lists such as an organization and its departments. Children are listed indented beneath their parent, and each child's option is described by its parent's name, so a screen reader that reads the options one by one says which parent a child is under. Typing keeps a parent that matches itself or through any child, and shows all of a matching parent's children, or only the matching children otherwise.
 
 ```ts
 import { TreeSelect } from "@primecoder/fast-ui";
@@ -3500,6 +3686,7 @@ import { TreeSelect } from "@primecoder/fast-ui";
 | `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
 | `invalid` | `boolean` | `false` | Draws the box red and marks the input invalid for assistive technology. |
 | `required` | `boolean` | `false` | Marks the input required for assistive technology; the label shows the asterisk. |
+| `resultsLabel` | `((count: number) => string)` |  | The number of options listed for the typed text, parents kept for a matching child included, as a screen reader announces it (politely, as it changes): `(count) => `${count} results``. Nothing is announced if omitted. |
 | `size` | `FieldSize` | `"medium"` | "small" is the compact density. |
 | `contentBefore` | `ReactNode` |  | A decorative icon at the start of the box. |
 | `id` | `string` |  | For a `<label htmlFor>` that names the input. |
@@ -3510,7 +3697,7 @@ Tested examples: `stories/patterns/tree-select.stories.tsx`
 
 #### TreeView
 
-A tree of items that open and close: folders and files, a hierarchy of categories. A tree is one stop in the Tab order; the arrow keys do the rest: Up and Down move through what is showing, the key toward the end edge opens a branch (and, on an open one, goes to its first child), the key toward the start edge closes it (and, on a closed one, goes to its parent), Home and End go to the first and last, Enter or Space chooses. A click chooses an item and opens or closes a branch. For picking one value from a list, see TreeSelect.
+A tree of items that open and close: folders and files, a hierarchy of categories. A tree is one stop in the Tab order; the arrow keys do the rest: Up and Down move through what is showing, the key toward the end edge opens a branch (and, on an open one, goes to its first child), the key toward the start edge closes it (and, on a closed one, goes to its parent), Home and End go to the first and last, Enter or Space chooses, and typing the start of a label goes to the next item that has it. A click chooses an item and opens or closes a branch; a disabled item can be reached but not chosen, opened or closed. For picking one value from a list, see TreeSelect.
 
 ```ts
 import { TreeView } from "@primecoder/fast-ui";
@@ -3518,14 +3705,14 @@ import { TreeView } from "@primecoder/fast-ui";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `items` * | `readonly TreeViewItem[]` |  |  |
+| `items` * | `readonly TreeViewItem[]` |  | The items at the top level, each with its own `children`. |
 | `aria-label` * | `string` |  | Accessible name of the tree, e.g. "Files". |
 | `selected` | `string \| null` | `null` | The `id` of the chosen item, or null for none. |
 | `onSelectedChange` | `((id: string) => void)` |  | Called with the `id` of the item the person chooses. |
 | `expanded` | `readonly string[]` |  | The `id`s of the open branches. Leave it out to let the tree keep its own. |
 | `defaultExpanded` | `readonly string[]` | `[]` | The `id`s of the branches that start open, when the tree keeps its own. |
 | `onExpandedChange` | `((expanded: string[]) => void)` |  | Called with the `id`s of the open branches. |
-| `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
+| `className` | `string` |  | Extra classes for the tree. Merged last. |
 
 Tested examples: `stories/patterns/tree-view.stories.tsx`
 
@@ -3556,6 +3743,7 @@ import { FormAutocompleteField } from "@primecoder/fast-ui/forms";
 | `placeholder` | `string` |  |  |
 | `required` | `boolean` |  | Marks the input required for assistive technology; the label shows the asterisk. |
 | `noMatchesLabel` | `string` |  | Shown when the typed text matches no suggestion. If omitted the list is hidden while nothing matches. |
+| `resultsLabel` | `((count: number) => string)` |  | The number of suggestions the typed text matches, as a screen reader announces it (politely, as it changes): `(count) => `${count} suggestions``. Nothing is announced if omitted. |
 | `contentBefore` | `ReactNode` |  | A decorative icon at the start of the box. |
 
 Tested examples: `stories/patterns/form-fields/form-autocomplete-field.stories.tsx`
@@ -3601,6 +3789,7 @@ import { FormCheckboxField } from "@primecoder/fast-ui/forms";
 | `control` * | `Control<TValues>` |  | The react-hook-form `control` from `useForm()`. |
 | `name` * | `Path<TValues>` |  | The field's name in the react-hook-form values. |
 | `label` * | `string` |  | The visible label. |
+| `rules` | `Omit<RegisterOptions<TValues, Path<TValues>>, "disabled" \| "valueAsNumber" \| "valueAsDate" \| "setValueAs">` |  | react-hook-form validation rules, for forms that do not use a schema resolver (e.g. `{ required: "namespace:key" }`): the message is shown as the field's error, through `formatError`. |
 | `formatError` | `((message: string) => string)` |  | Turns a stored schema message (an i18n key) into display text. |
 | `onCheckedChange` | `((checked: boolean) => void)` |  | Called after the value changes. |
 | `size` | `"medium" \| "large"` | `"medium"` | "large" is a 20px box (the default is 17px). |
@@ -3659,6 +3848,7 @@ import { FormComboboxField } from "@primecoder/fast-ui/forms";
 | `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
 | `placeholder` | `string` |  |  |
 | `required` | `boolean` |  | Marks the input required for assistive technology; the label shows the asterisk. |
+| `resultsLabel` | `((count: number) => string)` |  | The number of options the typed text matches, as a screen reader announces it (politely, as it changes): `(count) => `${count} results``. Nothing is announced if omitted. |
 | `contentBefore` | `ReactNode` |  | A decorative icon at the start of the box. |
 
 Tested examples: `stories/patterns/form-fields/form-combobox-field.stories.tsx`
@@ -3689,7 +3879,7 @@ import { FormDateRangeField } from "@primecoder/fast-ui/forms";
 | `placeholder` | `string` |  | Shown while there is no range. `labels.select` if omitted. |
 | `min` | `string` |  | The earliest and latest day that can be picked, "yyyy-MM-dd". |
 | `max` | `string` |  |  |
-| `locale` | `Locale` |  | date-fns' locale for the names of months and days. English if omitted. |
+| `locale` | `Locale` |  | date-fns' locale for the names of months and days and the first day of the week. English, with weeks from Sunday, if omitted. |
 
 Tested examples: `stories/patterns/form-fields/form-date-range-field.stories.tsx`
 
@@ -3713,6 +3903,7 @@ import { FormDateTimeField } from "@primecoder/fast-ui/forms";
 | `orientation` | `FieldOrientation` |  | Label above the control (default) or in a column beside it. |
 | `hideLabel` | `boolean` | `false` | Keep the label for assistive technology only, e.g. a time in a table row. |
 | `clearable` | `boolean` |  | Offer Clear. By default a field that is not `required` can be cleared and one that is cannot. |
+| `rules` | `Omit<RegisterOptions<TValues, Path<TValues>>, "disabled" \| "valueAsNumber" \| "valueAsDate" \| "setValueAs">` |  | react-hook-form validation rules, for forms that do not use a schema resolver. |
 | `formatError` | `((message: string) => string)` |  | Turns a stored schema message (such as a translation key) into display text. |
 | `id` | `string` |  |  |
 | `icon` | `ReactNode` |  | Replaces the calendar (or, for a time, clock) glyph at the end of the field. |
@@ -3725,7 +3916,7 @@ import { FormDateTimeField } from "@primecoder/fast-ui/forms";
 | `max` | `string` |  |  |
 | `defaultTime` | `string` |  | The time a day gets when it is picked and the value has none: "00:00" for the start of a range, "23:59" for its end. The time now if omitted. Seconds are dropped unless `showSeconds`. |
 | `showNow` | `boolean` |  | Offer Today (a date) or Now. Default true. |
-| `locale` | `Locale` |  | date-fns' locale for the names of months and days, such as `he` from "date-fns/locale/he". English if omitted. Dates are always written day first and times in 24 hours, whatever the locale. |
+| `locale` | `Locale` |  | date-fns' locale for the names of months and days and the first day of the week (Monday for `de`), such as `he` from "date-fns/locale/he". English, with weeks from Sunday, if omitted. Dates are always written day first and times in 24 hours, whatever the locale. |
 
 Tested examples: `stories/patterns/form-date-time-field.stories.tsx`
 
@@ -3750,9 +3941,9 @@ import { FormFileUploadField } from "@primecoder/fast-ui/forms";
 | `formatError` | `((message: string) => string)` |  | Turns a stored schema message (an i18n key) into display text. |
 | `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
 | `description` | `string` |  | A line in the drop area under the button: the limits, e.g. "PNG or JPG, up to 5 MB". |
-| `locale` | `string` |  | The locale that writes the sizes, a BCP 47 tag. The page's if omitted. |
+| `locale` | `string` |  | The locale that writes the sizes, a BCP 47 tag. If omitted, the runtime's default locale (the browser's, or the server's when rendered there), not the page's `lang`. |
 | `accept` | `string` |  | The kinds of file it takes, as the file input writes them: `"image/*,.pdf"`. Anything if omitted. |
-| `multiple` | `boolean` |  | Let several files be chosen. Otherwise a new choice replaces the one before. |
+| `multiple` | `boolean` |  | Let several files be chosen. Otherwise a new choice replaces the one before, and of several files dropped at once the first that passes is taken and the others are reported to `onReject` as `count`. |
 | `maxSize` | `number` |  | The largest a file may be, in bytes. |
 | `maxFiles` | `number` |  | The most files the list takes. |
 | `onReject` | `((rejections: FileUploadRejection[]) => void)` |  | Called with the files that were not added and why, so the app can tell the person in its own words. The files that were fine are added regardless. |
@@ -3778,11 +3969,11 @@ import { FormMentionsField } from "@primecoder/fast-ui/forms";
 | `orientation` | `FieldOrientation` |  | Label above the control (default) or in a column beside it. |
 | `rules` | `Omit<RegisterOptions<TValues, Path<TValues>>, "disabled" \| "valueAsNumber" \| "valueAsDate" \| "setValueAs">` |  | react-hook-form validation rules, for forms that do not use a schema resolver. |
 | `formatError` | `((message: string) => string)` |  | Turns a stored schema message (an i18n key) into display text. |
-| `size` | `FieldSize` | `"medium"` |  |
-| `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
+| `size` | `FieldSize` | `"medium"` | The field size, as the other inputs have it. Default `medium`. |
+| `disabled` | `boolean` | `false` | Makes the text area read only and greyed. |
 | `trigger` | `string` |  | The character that starts a mention. Default "@". |
-| `rows` | `number` |  |  |
-| `placeholder` | `string` |  |  |
+| `rows` | `number` |  | The height of the text area in lines. Default 4. |
+| `placeholder` | `string` |  | Shown in the empty text area, e.g. "Type @ to mention someone". |
 | `required` | `boolean` |  | Marks the text area required for assistive technology; the label shows the asterisk. |
 | `onMention` | `((suggestion: MentionSuggestion) => void)` |  | Called with the person when one is chosen from the list. |
 | `maxSuggestions` | `number` |  | The most suggestions listed. Default 6. |
@@ -3845,7 +4036,7 @@ import { FormNumberField } from "@primecoder/fast-ui/forms";
 | `required` | `boolean` |  | Marks the input required for assistive technology; the label shows the asterisk. |
 | `contentBefore` | `ReactNode` |  | A decorative icon or unit at the start of the box. |
 | `step` | `number` |  | What the buttons and the up and down arrow keys change. Default 1. |
-| `largeStep` | `number` |  | What Shift with the arrow keys (or Page Up and Page Down) change. Default 10 times `step`. |
+| `largeStep` | `number` |  | What Shift with the arrow keys (or Page Up and Page Down) change. Default 10. |
 | `format` | `NumberFormatOptions` |  | How the number is written: `{ style: "currency", currency: "USD" }`, `{ maximumFractionDigits: 1 }`. |
 
 Tested examples: `stories/patterns/form-fields/form-number-field.stories.tsx`
@@ -3866,6 +4057,7 @@ import { FormPhoneField } from "@primecoder/fast-ui/forms";
 | `labels` * | `PhoneFieldLabels` |  | Every text it shows or announces, in the user's language (the library has no built-in text). |
 | `countries` * | `readonly PhoneCountry[]` |  |  |
 | `defaultDialCode` * | `string` |  | The calling code shown while no number has been entered. |
+| `rules` | `Omit<RegisterOptions<TValues, Path<TValues>>, "disabled" \| "valueAsNumber" \| "valueAsDate" \| "setValueAs">` |  | react-hook-form validation rules, for forms that do not use a schema resolver (e.g. `{ required: "namespace:key" }`): the message is shown as the field's error, through `formatError`. |
 | `formatError` | `((message: string) => string)` |  | Turns a stored schema message (an i18n key) into display text. |
 | `size` | `FieldSize` | `"medium"` |  |
 | `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
@@ -3891,6 +4083,7 @@ import { FormRadioGroupField } from "@primecoder/fast-ui/forms";
 | `name` * | `Path<TValues>` |  | The field's name in the react-hook-form values. |
 | `label` * | `string` |  | The visible label. |
 | `options` * | `readonly RadioOption[]` |  |  |
+| `rules` | `Omit<RegisterOptions<TValues, Path<TValues>>, "disabled" \| "valueAsNumber" \| "valueAsDate" \| "setValueAs">` |  | react-hook-form validation rules, for forms that do not use a schema resolver (e.g. `{ required: "namespace:key" }`): the message is shown as the field's error, through `formatError`. |
 | `formatError` | `((message: string) => string)` |  | Turns a stored schema message (an i18n key) into display text. |
 | `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
 | `required` | `boolean` | `false` |  |
@@ -3915,12 +4108,12 @@ import { FormRatingField } from "@primecoder/fast-ui/forms";
 | `label` * | `string` |  | The visible label. |
 | `getValueLabel` * | `(value: number, max: number) => string` |  | What a rating of `value` out of `max` is called, e.g. `(n, max) => "3 of 5 stars"`. It names each star and the shown rating. |
 | `hint` | `string` |  |  |
-| `required` | `boolean` |  |  |
+| `required` | `boolean` |  | The label shows the asterisk and the group is announced as required. Validation is the form's (`rules`). |
 | `orientation` | `FieldOrientation` |  | Label above the control (default) or in a column beside it. |
 | `rules` | `Omit<RegisterOptions<TValues, Path<TValues>>, "disabled" \| "valueAsNumber" \| "valueAsDate" \| "setValueAs">` |  | react-hook-form validation rules, for forms that do not use a schema resolver. |
 | `formatError` | `((message: string) => string)` |  | Turns a stored schema message (an i18n key) into display text. |
-| `size` | `"small" \| "medium" \| "large"` |  |  |
-| `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
+| `size` | `"small" \| "medium" \| "large"` |  | The stars' size: small 16px, medium 20px (the default), large 26px. Small and medium stars that can be chosen each sit in a 24px box, the least size of a target, so they stand further apart than read-only ones. |
+| `disabled` | `boolean` | `false` | Dims the stars, which cannot be chosen or focused. |
 | `max` | `number` |  | How many stars. Default 5. |
 | `clearable` | `boolean` |  | Pressing the chosen star again sets the rating back to 0. |
 
@@ -3940,6 +4133,7 @@ import { FormSelectField } from "@primecoder/fast-ui/forms";
 | `name` * | `Path<TValues>` |  | The field's name in the react-hook-form values. |
 | `label` * | `string` |  | The visible label. |
 | `options` * | `readonly SelectOption[]` |  |  |
+| `rules` | `Omit<RegisterOptions<TValues, Path<TValues>>, "disabled" \| "valueAsNumber" \| "valueAsDate" \| "setValueAs">` |  | react-hook-form validation rules, for forms that do not use a schema resolver (e.g. `{ required: "namespace:key" }`): the message is shown as the field's error, through `formatError`. |
 | `formatError` | `((message: string) => string)` |  | Turns a stored schema message (an i18n key) into display text. |
 | `size` | `FieldSize` | `"medium"` | "small" is the compact density. |
 | `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
@@ -3970,11 +4164,11 @@ import { FormSliderField } from "@primecoder/fast-ui/forms";
 | `hideLabel` | `boolean` | `false` | Keep the label for assistive technology only. |
 | `rules` | `Omit<RegisterOptions<TValues, Path<TValues>>, "disabled" \| "valueAsNumber" \| "valueAsDate" \| "setValueAs">` |  | react-hook-form validation rules, for forms that do not use a schema resolver. |
 | `formatError` | `((message: string) => string)` |  | Turns a stored schema message (an i18n key) into display text. |
-| `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
-| `min` | `number` | `0` |  |
-| `max` | `number` |  |  |
+| `disabled` | `boolean` | `false` | Greys the slider out; its thumbs cannot be moved or focused. |
+| `min` | `number` | `0` | The least value, at the start of the track (Home goes there). Default 0. |
+| `max` | `number` |  | The greatest value, at the end of the track (End goes there). Default 100. |
 | `step` | `number` |  | What one arrow key press changes. Default 1. |
-| `largeStep` | `number` |  | What Page Up and Page Down (or Shift and an arrow) change. Default 10 times `step`. |
+| `largeStep` | `number` |  | What Page Up and Page Down (or Shift and an arrow) change. Default 10. |
 | `minStepsBetweenValues` | `number` |  | The least distance between two thumbs of a range, in steps. |
 | `getValueText` | `((formattedValue: string, value: number, index: number) => string)` |  | Writes a value as text for a screen reader, e.g. `(text) => `${text} km``. The number as formatted if omitted. |
 | `thumbLabels` | `readonly string[]` |  | Names the thumbs of a range in order, e.g. ["Minimum price", "Maximum price"]. |
@@ -3994,6 +4188,7 @@ import { FormSwitchField } from "@primecoder/fast-ui/forms";
 | `control` * | `Control<TValues>` |  | The react-hook-form `control` from `useForm()`. |
 | `name` * | `Path<TValues>` |  | The field's name in the react-hook-form values. |
 | `label` * | `string` |  | The visible label. |
+| `rules` | `Omit<RegisterOptions<TValues, Path<TValues>>, "disabled" \| "valueAsNumber" \| "valueAsDate" \| "setValueAs">` |  | react-hook-form validation rules, for forms that do not use a schema resolver (e.g. `{ validate: ... }`). A switch shows no message: a rule that fails marks the switch invalid for assistive technology only, so say why near it. |
 | `onCheckedChange` | `((checked: boolean) => void)` |  | Called after the value changes, e.g. to clear the fields the switch controls. |
 | `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
 | `hideLabel` | `boolean` | `false` | Show the switch alone, with the label kept for assistive technology. For a layout that draws the label itself, e.g. in a label column. |
@@ -4098,14 +4293,14 @@ import { FormTransferListField } from "@primecoder/fast-ui/forms";
 | `control` * | `Control<TValues>` |  | The react-hook-form `control` from `useForm()`. |
 | `name` * | `Path<TValues>` |  | The field's name in the react-hook-form values. |
 | `label` * | `string` |  | The visible label. |
-| `items` * | `readonly TransferListItem[]` |  |  |
-| `labels` * | `TransferListLabels` |  | Every text it shows or announces, in the user's language (the library has no built-in text). |
+| `items` * | `readonly TransferListItem[]` |  | Every item, in either list. Each item is in the second list when its `id` is in `value`, else in the first. |
+| `labels` * | `TransferListLabels` |  | The headings, the buttons' names and the count. |
 | `hint` | `string` |  |  |
 | `required` | `boolean` |  |  |
 | `orientation` | `FieldOrientation` |  | Label above the control (default) or in a column beside it. |
 | `rules` | `Omit<RegisterOptions<TValues, Path<TValues>>, "disabled" \| "valueAsNumber" \| "valueAsDate" \| "setValueAs">` |  | react-hook-form validation rules, for forms that do not use a schema resolver. |
 | `formatError` | `((message: string) => string)` |  | Turns a stored schema message (an i18n key) into display text. |
-| `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
+| `disabled` | `boolean` | `false` | Turns off every box and button. |
 | `listHeight` | `number` |  | The height of each list in pixels; a longer list scrolls. Default 240. |
 
 Tested examples: `stories/patterns/form-fields/form-transfer-list-field.stories.tsx`
@@ -4125,12 +4320,14 @@ import { FormTreeSelectField } from "@primecoder/fast-ui/forms";
 | `label` * | `string` |  | The visible label. |
 | `options` * | `readonly TreeSelectOption[]` |  |  |
 | `noMatchesLabel` * | `string` |  |  |
+| `resultsLabel` | `((count: number) => string)` |  | The number of options listed for the typed text, as a screen reader announces it. Nothing is announced if omitted. |
 | `placeholder` | `string` |  |  |
 | `required` | `boolean` |  |  |
 | `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
 | `size` | `FieldSize` | `"medium"` | "small" is the compact density. |
 | `orientation` | `FieldOrientation` |  | Label above the control (default) or in a column beside it. |
 | `contentBefore` | `ReactNode` |  | A decorative icon at the start of the box. |
+| `rules` | `Omit<RegisterOptions<TValues, Path<TValues>>, "disabled" \| "valueAsNumber" \| "valueAsDate" \| "setValueAs">` |  | react-hook-form validation rules, for forms that do not use a schema resolver. |
 | `formatError` | `((message: string) => string)` |  | Turns a stored schema message (an i18n key) into display text. |
 
 Tested examples: `stories/patterns/form-fields/form-tree-select-field.stories.tsx`
@@ -4141,7 +4338,7 @@ Tested examples: `stories/patterns/form-fields/form-tree-select-field.stories.ts
 
 #### AreaChart
 
-Filled areas over a shared x axis: a volume over time, or with `stacked` how a total divides into parts. The colours are the chart tokens and the data is also given to a screen reader as a table.
+Filled areas over a shared x axis: a volume over time, or with `stacked` how a total divides into parts. The colours are the chart tokens, and the top edge of each area after the first is dashed or dotted in its own way (the legend shows the same). The data is also given to a screen reader as a table.
 
 ```ts
 import { AreaChart } from "@primecoder/fast-ui/charts";
@@ -4149,7 +4346,7 @@ import { AreaChart } from "@primecoder/fast-ui/charts";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `data` * | `readonly Readonly<Record<string, string \| number \| null>>[]` |  |  |
+| `data` * | `readonly Readonly<Record<string, string \| number \| null>>[]` |  | The rows to draw, in x order. With none the chart draws its axes only, and its data table has no rows. |
 | `xKey` * | `string` |  | The key of the x value in each datum: a month, a date, a category. |
 | `series` * | `readonly ChartSeries[]` |  | The measures to draw, one line, area or bar group each. Five is the most the colours can tell apart. |
 | `aria-label` * | `string` |  | What the chart shows, e.g. "Orders per month". It names the chart and its data table. |
@@ -4161,13 +4358,13 @@ import { AreaChart } from "@primecoder/fast-ui/charts";
 | `formatValue` | `((value: number) => string)` |  | Writes a number on the value axis, in the tooltip and in the data table: `(n) => `${n} kr``. |
 | `hideLegend` | `boolean` | `false` | Leave out the legend under the chart (for one series, whose name the heading says). |
 | `hideGrid` | `boolean` | `false` | Leave out the grid lines. |
-| `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
+| `className` | `string` |  | Extra classes for the chart's box. Merged last. |
 
 Tested examples: `stories/patterns/charts/area-chart.stories.tsx`
 
 #### BarChart
 
-Bars for each x value: a comparison between categories, or with `stacked` how each total divides into parts. The colours are the chart tokens and the data is also given to a screen reader as a table.
+Bars for each x value: a comparison between categories, or with `stacked` how each total divides into parts. The colours are the chart tokens and the data is also given to a screen reader as a table. Unlike the lines of a LineChart, the bars of several series differ only by colour and by their place in each group.
 
 ```ts
 import { BarChart } from "@primecoder/fast-ui/charts";
@@ -4175,7 +4372,7 @@ import { BarChart } from "@primecoder/fast-ui/charts";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `data` * | `readonly Readonly<Record<string, string \| number \| null>>[]` |  |  |
+| `data` * | `readonly Readonly<Record<string, string \| number \| null>>[]` |  | The rows to draw, in x order. With none the chart draws its axes only, and its data table has no rows. |
 | `xKey` * | `string` |  | The key of the x value in each datum: a month, a date, a category. |
 | `series` * | `readonly ChartSeries[]` |  | The measures to draw, one line, area or bar group each. Five is the most the colours can tell apart. |
 | `aria-label` * | `string` |  | What the chart shows, e.g. "Orders per month". It names the chart and its data table. |
@@ -4186,7 +4383,7 @@ import { BarChart } from "@primecoder/fast-ui/charts";
 | `formatValue` | `((value: number) => string)` |  | Writes a number on the value axis, in the tooltip and in the data table: `(n) => `${n} kr``. |
 | `hideLegend` | `boolean` | `false` | Leave out the legend under the chart (for one series, whose name the heading says). |
 | `hideGrid` | `boolean` | `false` | Leave out the grid lines. |
-| `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
+| `className` | `string` |  | Extra classes for the chart's box. Merged last. |
 
 Tested examples: `stories/patterns/charts/bar-chart.stories.tsx`
 
@@ -4200,7 +4397,7 @@ import { DonutChart } from "@primecoder/fast-ui/charts";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `slices` * | `readonly DonutSlice[]` |  |  |
+| `slices` * | `readonly DonutSlice[]` |  | The slices, in the order they go round the ring. With none nothing is drawn, and the data table has no rows. |
 | `aria-label` * | `string` |  | What the chart shows, e.g. "Orders by status". It names the chart and its data table. |
 | `nameLabel` * | `string` |  | The heading of the data table's column of slice names, e.g. "Status". |
 | `valueLabel` * | `string` |  | The heading of the data table's column of values, e.g. "Orders". |
@@ -4208,7 +4405,7 @@ import { DonutChart } from "@primecoder/fast-ui/charts";
 | `centerLabel` | `ReactNode` |  | In the hole: a total, a score. It is hidden from a screen reader, so the data table must say the same. |
 | `size` | `number` | `220` | The size of the ring in pixels. Default 220. |
 | `hideLegend` | `boolean` | `false` | Leave out the legend under the chart. |
-| `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
+| `className` | `string` |  | Extra classes for the chart's box. Merged last. |
 
 Tested examples: `stories/patterns/charts/donut-chart.stories.tsx`
 
@@ -4222,7 +4419,7 @@ import { GaugeChart } from "@primecoder/fast-ui/charts";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` * | `number` |  | The value to show. A value outside the range is drawn at the nearer end, and still announced as it is. |
+| `value` * | `number` |  | The value to show. A value outside the range is drawn at the nearer end, and the meter's value (`aria-valuenow`) is held in the range too (a value that is not a number counts as the minimum), while its text (`aria-valuetext`) still says the value as it is. |
 | `aria-label` * | `string` |  | What it measures, e.g. "CPU load". It names the gauge for a screen reader, which hears it as a meter with its value, minimum and maximum. |
 | `min` | `number` | `0` | The least the gauge can show. Default 0. |
 | `max` | `number` | `100` | The most the gauge can show. Default 100. |
@@ -4232,13 +4429,13 @@ import { GaugeChart } from "@primecoder/fast-ui/charts";
 | `label` | `ReactNode` |  | Under the value, in the middle: what it is, e.g. "CPU load". Hidden from a screen reader, which has `aria-label`. |
 | `showRange` | `boolean` | `false` | Show the minimum and the maximum under the ends of the arc. |
 | `size` | `number` | `200` | The width in pixels; the height is a little over half. Default 200. |
-| `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
+| `className` | `string` |  | Extra classes for the gauge. Merged last. |
 
 Tested examples: `stories/patterns/charts/gauge-chart.stories.tsx`
 
 #### LineChart
 
-Lines over a shared x axis: a trend over time, a few measures side by side. The colours are the chart tokens, so it follows the theme and a tenant's branding. The drawing is for the eyes; a screen reader gets the data as a table. It is an SVG, drawn by Recharts, and fills the width of its container.
+Lines over a shared x axis: a trend over time, a few measures side by side. The colours are the chart tokens, so it follows the theme and a tenant's branding, and each line after the first is dashed or dotted in its own way (the legend shows the same), so the lines differ by more than colour. The drawing is for the eyes; a screen reader gets the data as a table. It is an SVG, drawn by Recharts, and fills the width of its container.
 
 ```ts
 import { LineChart } from "@primecoder/fast-ui/charts";
@@ -4246,7 +4443,7 @@ import { LineChart } from "@primecoder/fast-ui/charts";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `data` * | `readonly Readonly<Record<string, string \| number \| null>>[]` |  |  |
+| `data` * | `readonly Readonly<Record<string, string \| number \| null>>[]` |  | The rows to draw, in x order. With none the chart draws its axes only, and its data table has no rows. |
 | `xKey` * | `string` |  | The key of the x value in each datum: a month, a date, a category. |
 | `series` * | `readonly ChartSeries[]` |  | The measures to draw, one line, area or bar group each. Five is the most the colours can tell apart. |
 | `aria-label` * | `string` |  | What the chart shows, e.g. "Orders per month". It names the chart and its data table. |
@@ -4258,7 +4455,7 @@ import { LineChart } from "@primecoder/fast-ui/charts";
 | `formatValue` | `((value: number) => string)` |  | Writes a number on the value axis, in the tooltip and in the data table: `(n) => `${n} kr``. |
 | `hideLegend` | `boolean` | `false` | Leave out the legend under the chart (for one series, whose name the heading says). |
 | `hideGrid` | `boolean` | `false` | Leave out the grid lines. |
-| `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
+| `className` | `string` |  | Extra classes for the chart's box. Merged last. |
 
 Tested examples: `stories/patterns/charts/line-chart.stories.tsx`
 
@@ -4288,7 +4485,7 @@ Tested examples: `stories/patterns/charts/sparkline.stories.tsx`
 
 #### RichTextEditor
 
-A text editor for formatted text: a toolbar of bold, italic, a heading, lists and a link over a writing area, with the usual shortcuts (Ctrl or Cmd with B, I, K, Z). The value is HTML, which the app must clean before it shows text from another person (the editor writes only the elements above, but pasted HTML is the visitor's). It is built on TipTap, so the app installs the TipTap packages to use it.
+A text editor for formatted text: a toolbar of bold, italic, a heading, lists and a link over a writing area, with the usual shortcuts: Ctrl or Cmd with B, I and Z, Ctrl or Cmd with K to open the link field, and Shift+Enter for a line break. The value is HTML. The editor writes only those elements and drops the rest of what is pasted, but a request to the app's server can carry any HTML, so the app cleans the value before it shows one person's text to another. It is built on TipTap, so the app installs the TipTap packages to use it.
 
 ```ts
 import { RichTextEditor } from "@primecoder/fast-ui/editor";
@@ -4296,10 +4493,10 @@ import { RichTextEditor } from "@primecoder/fast-ui/editor";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` * | `string` |  | The text as HTML. An empty string for none. Paragraphs, headings, lists, bold, italic and links. |
+| `value` * | `string` |  | The text as HTML. An empty string for none. The editor writes paragraphs, headings (levels 2 and 3), bulleted and numbered lists, bold, italic, links and line breaks (Shift+Enter). Anything else in a value it is given or in pasted HTML is dropped (its text is kept), and a link keeps only its address, with `rel="noopener noreferrer nofollow"`. |
 | `onValueChange` * | `(value: string) => void` |  | Called with the HTML as it is edited, or "" while the document is empty. |
-| `labels` * | `RichTextEditorLabels` |  | Every text it shows or announces, in the user's language (the library has no built-in text). |
-| `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
+| `labels` * | `RichTextEditorLabels` |  | The texts of the toolbar and the link field. |
+| `disabled` | `boolean` | `false` | Makes the text read only: the toolbar is off and the writing area says it is disabled. |
 | `invalid` | `boolean` | `false` | Draws the box red and marks the editor invalid for assistive technology. |
 | `required` | `boolean` | `false` | Marks the editor required for assistive technology; the label shows the asterisk. |
 | `minHeight` | `number` | `160` | The height of the writing area at least, in pixels. Default 160. |
@@ -4308,7 +4505,7 @@ import { RichTextEditor } from "@primecoder/fast-ui/editor";
 | `aria-describedby` | `string` |  | The ids of the field's message and hint, read after the name. |
 | `onBlur` | `(() => void)` |  | The editor was left (focus moved out of the writing area). |
 | `editorRef` | `Ref<HTMLDivElement>` |  | The editor's box, for a form library to find the first invalid field. |
-| `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
+| `className` | `string` |  | Extra classes for the editor's box. Merged last. |
 
 Tested examples: `stories/patterns/rich-text-editor.stories.tsx`
 
@@ -4329,12 +4526,12 @@ import { FormRichTextField } from "@primecoder/fast-ui/editor-forms";
 | `control` * | `Control<TValues>` |  | The react-hook-form `control` from `useForm()`. |
 | `name` * | `Path<TValues>` |  | The field's name in the react-hook-form values. |
 | `label` * | `string` |  | The visible label. |
-| `labels` * | `RichTextEditorLabels` |  | Every text it shows or announces, in the user's language (the library has no built-in text). |
+| `labels` * | `RichTextEditorLabels` |  | The texts of the toolbar and the link field. |
 | `hint` | `string` |  |  |
 | `orientation` | `FieldOrientation` |  | Label above the control (default) or in a column beside it. |
 | `rules` | `Omit<RegisterOptions<TValues, Path<TValues>>, "disabled" \| "valueAsNumber" \| "valueAsDate" \| "setValueAs">` |  | react-hook-form validation rules, for forms that do not use a schema resolver. |
 | `formatError` | `((message: string) => string)` |  | Turns a stored schema message (an i18n key) into display text. |
-| `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
+| `disabled` | `boolean` | `false` | Makes the text read only: the toolbar is off and the writing area says it is disabled. |
 | `required` | `boolean` |  | Marks the editor required for assistive technology; the label shows the asterisk. |
 | `minHeight` | `number` |  | The height of the writing area at least, in pixels. Default 160. |
 
@@ -4348,6 +4545,7 @@ Tested examples: `stories/patterns/form-fields/form-rich-text-field.stories.tsx`
 | `applyTheme` | function | `main` | Applies a theme to the page, or removes the one applied when given `null`. |
 | `applyThemeMode` | function | `main` | Applies a theme to the page. |
 | `applyThemePreference` | function | `main` | Applies a theme preference. |
+| `BRANDING_STYLE_ID` | constant | `main` | The id of the <style> element that holds a tenant's branding (`applyTenantBranding`, the provider's `branding`). |
 | `cn` | function | `main` | Joins class names and resolves Tailwind conflicts, the later one winning: `cn("px-4 py-2", isCompact && "px-2", className)`. |
 | `createTheme` | function | `main` | Makes a theme: the primary colour (`branding`) and any of the design tokens, for both themes or for one. |
 | `createTooltipGroup` | function | `main` | Many triggers, one tooltip: for a table of readings where every figure explains itself on hover and a tooltip each would mean hundreds of them. |
@@ -4365,7 +4563,10 @@ Tested examples: `stories/patterns/form-fields/form-rich-text-field.stories.tsx`
 | `matchesAccept` | function | `main` | Whether a file matches an `accept` list as the file input writes it: extensions (".png"), exact types ("image/png") and wildcards ("image/*"), separated by commas. |
 | `parseHex` | function | `main` | A hex colour written the way it is stored: "#rrggbb" in lower case, from "#6D28D9", "6d28d9", "#6d2" (each digit doubled) or "6d2". |
 | `QRCode` | function | `main` | A QR code for a link or a short text, drawn as SVG (crisp at any size and in print). |
+| `readInternationalPhone` | function | `main` | Reads text pasted into a phone number's digits. |
+| `restoreThemeAttribute` | function | `main` | Puts the page's `data-theme` back to `theme`, the value it had before (`null`: no attribute), at once and without a cross-fade. |
 | `splitPhone` | function | `main` | Splits an E.164 number into its calling code and digits. |
+| `THEME_STYLE_ID` | constant | `main` | The id of the <style> element that holds the theme (`createTheme`, the provider's `theme`). |
 | `toErrorText` | function | `main` | Validation messages are stored as i18n keys (the design system has no i18n), so the caller supplies `formatError` to turn one into display text. |
 | `TOKEN_NAMES` | constant | `main` | The design tokens: each is the CSS variable `--fast-<name>`. |
 | `useAppToast` | hook | `main` | Raises toasts through the app-wide toaster hosted by DesignSystemProvider. |

@@ -3,8 +3,8 @@
 // runs, and the accessibility addon checks the result. Every story runs three times: as authored (light, left to
 // right), in the dark theme, and right to left, so the accessibility check covers each.
 //
-// `npm test` runs all of it; `npm run test:unit`, `test:stories` (as authored) and `test:a11y` (dark and right
-// to left) run parts. Storybook's test widget runs the stories too; it and a terminal run share Vitest's browser
+// `npm test` runs all of it; `npm run test:unit`, `test:stories` (as authored), `test:a11y` (dark and right
+// to left) and `test:ssr` (every story rendered on a server, then hydrated in a browser) run parts. Storybook's test widget runs the stories too; it and a terminal run share Vitest's browser
 // port (23315) and dependency cache, so run one at a time.
 //
 // The story projects start from the Storybook Vite config, so stories compile as in Storybook (Tailwind, the
@@ -53,6 +53,28 @@ export default mergeConfig(
         storyProject("storybook"),
         storyProject("storybook-dark", { theme: "dark" }),
         storyProject("storybook-rtl", { direction: "rtl" }),
+        // Every story rendered to HTML in Node, as a server does (tests/ssr). `npm run test:ssr` runs it, then
+        // `hydrate`, which needs the HTML it writes, so the two run one after the other, never in one `vitest` call.
+        {
+          extends: true,
+          test: { name: "ssr", include: ["tests/ssr/server-render.test.tsx"], environment: "node", testTimeout: 120_000 },
+        },
+        // That HTML hydrated in Chromium; any mismatch fails. The browser's clock is 12 hours behind UTC and the
+        // server render's 14 ahead, so output that depends on today's date cannot match by luck.
+        {
+          extends: true,
+          test: {
+            name: "hydrate",
+            include: ["tests/ssr/hydrate.test.tsx"],
+            testTimeout: 300_000,
+            browser: {
+              enabled: true,
+              headless: true,
+              provider: playwright({ contextOptions: { timezoneId: "Etc/GMT+12" } }),
+              instances: [{ browser: "chromium" }],
+            },
+          },
+        },
       ],
     },
   }),

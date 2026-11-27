@@ -7,13 +7,14 @@ import { clockOf, timeOf } from "./picker-values";
 /**
  * The time controls: a readout of the time and a slider each for the hour, the
  * minute and (when the picker has them) the second. A range input is a native control, so
- * arrow keys step it by one and Home and End jump to its ends.
+ * arrow keys step it by one and Home and End jump to its ends. The track is a pill and the thumb has the theme's
+ * smallest radius, so a theme's radii reach them.
  */
 const SLIDER = cn(
-  "h-2.5 w-full cursor-pointer appearance-none rounded-[5px] bg-muted opacity-70 outline-none transition-opacity",
+  "h-2.5 w-full cursor-pointer appearance-none rounded-pill bg-muted opacity-70 outline-none transition-opacity",
   "hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-40",
-  "[&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-3.75 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-[2px] [&::-webkit-slider-thumb]:bg-primary",
-  "[&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-3.75 [&::-moz-range-thumb]:rounded-[2px] [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-primary",
+  "[&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-3.75 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-check [&::-webkit-slider-thumb]:bg-primary",
+  "[&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-3.75 [&::-moz-range-thumb]:rounded-check [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-primary",
 );
 
 interface SliderRowProps {
@@ -22,7 +23,7 @@ interface SliderRowProps {
   value: number;
   disabled: boolean;
   /** Where focus goes when the panel opens, if the panel has no calendar. */
-  initialFocus?: boolean;
+  initialFocus?: boolean | undefined;
   onChange: (value: number) => void;
 }
 

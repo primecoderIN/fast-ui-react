@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type KeyboardEvent, type PointerEvent, type Ref } from "react";
+import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { Popover } from "@base-ui/react/popover";
 import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { cn } from "../../utils/cn";
@@ -194,87 +195,92 @@ const ColorPanel = ({ value, labels, swatches, onChange }: ColorPanelProps) => {
     setHexDraft(null);
   };
 
+  // Each swatch once: two that are the same colour written differently ("#FFF", "#ffffff") are one choice.
+  const swatchColors = [...new Set((swatches ?? []).map((swatch) => parseHex(swatch)).filter((color): color is string => color !== null))];
+
+  // Left to right for the page and for Base UI: the hue slider takes its direction from DirectionProvider, not from
+  // `dir`, and would run from the right (and ArrowRight lower the hue) on a right-to-left page.
   return (
-    <div dir="ltr" className="flex flex-col gap-3">
-      <div
-        ref={area}
-        role="slider"
-        tabIndex={0}
-        data-initial-focus=""
-        aria-label={labels.area}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(view.s)}
-        aria-valuetext={labels.areaValue(Math.round(view.s), Math.round(view.v))}
-        className="relative h-36 w-full cursor-crosshair touch-none rounded-md outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-page"
-        style={{
-          backgroundColor: `hsl(${String(view.h)} 100% 50%)`,
-          backgroundImage: "linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent)",
-        }}
-        onPointerDown={(event) => {
-          event.currentTarget.setPointerCapture(event.pointerId);
-          event.currentTarget.focus();
-          moveTo(event);
-        }}
-        onPointerMove={(event) => {
-          if (event.currentTarget.hasPointerCapture(event.pointerId)) moveTo(event);
-        }}
-        onKeyDown={onAreaKey}
-      >
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute size-4 -translate-x-1/2 translate-y-1/2 rounded-full border-2 border-white shadow-md ring-1 ring-black/30"
-          style={{ left: `${String(view.s)}%`, bottom: `${String(view.v)}%`, backgroundColor: hex }}
-        />
-      </div>
-      <BaseSlider.Root
-        value={Math.round(view.h)}
-        onValueChange={(next) => {
-          set({ ...view, h: next });
-        }}
-        min={0}
-        max={360}
-        step={1}
-        largeStep={10}
-      >
-        <BaseSlider.Control className="flex w-full touch-none items-center py-1.5 select-none">
-          <BaseSlider.Track className="relative h-2.5 w-full rounded-pill" style={{ backgroundImage: HUE_GRADIENT }}>
-            <BaseSlider.Thumb aria-label={labels.hue} className={cn(SLIDER_THUMB, "cursor-grab data-dragging:cursor-grabbing")} />
-          </BaseSlider.Track>
-        </BaseSlider.Control>
-      </BaseSlider.Root>
-      <div className={fieldControl({ size: "small" })} data-invalid={hexIsInvalid || undefined}>
-        <input
-          type="text"
-          aria-label={labels.hex}
-          aria-invalid={hexIsInvalid || undefined}
-          spellCheck={false}
-          autoComplete="off"
-          className={cn(fieldInput, "font-medium tabular-nums")}
-          value={hexDraft ?? hex}
-          onChange={(event) => {
-            const text = event.target.value;
-            setHexDraft(text);
-            // A full six digits is a colour already; the short form waits for Enter or leaving the input.
-            if (/^#?[0-9a-f]{6}$/i.test(text.trim())) commitHex(text);
+    <DirectionProvider direction="ltr">
+      <div dir="ltr" className="flex flex-col gap-3">
+        <div
+          ref={area}
+          role="slider"
+          tabIndex={0}
+          data-initial-focus=""
+          aria-label={labels.area}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(view.s)}
+          aria-valuetext={labels.areaValue(Math.round(view.s), Math.round(view.v))}
+          className="relative h-36 w-full cursor-crosshair touch-none rounded-md outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+          style={{
+            backgroundColor: `hsl(${String(view.h)} 100% 50%)`,
+            backgroundImage: "linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent)",
           }}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              event.preventDefault();
+          onPointerDown={(event) => {
+            event.currentTarget.setPointerCapture(event.pointerId);
+            event.currentTarget.focus();
+            moveTo(event);
+          }}
+          onPointerMove={(event) => {
+            if (event.currentTarget.hasPointerCapture(event.pointerId)) moveTo(event);
+          }}
+          onKeyDown={onAreaKey}
+        >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute size-4 -translate-x-1/2 translate-y-1/2 rounded-full border-2 border-white shadow-md ring-1 ring-black/30"
+            style={{ left: `${String(view.s)}%`, bottom: `${String(view.v)}%`, backgroundColor: hex }}
+          />
+        </div>
+        <BaseSlider.Root
+          value={Math.round(view.h)}
+          onValueChange={(next) => {
+            set({ ...view, h: next });
+          }}
+          min={0}
+          max={360}
+          step={1}
+          largeStep={10}
+        >
+          <BaseSlider.Control className="flex w-full touch-none items-center py-1.5 select-none">
+            <BaseSlider.Track className="relative h-2.5 w-full rounded-pill" style={{ backgroundImage: HUE_GRADIENT }}>
+              <BaseSlider.Thumb aria-label={labels.hue} className={cn(SLIDER_THUMB, "cursor-grab data-dragging:cursor-grabbing")} />
+            </BaseSlider.Track>
+          </BaseSlider.Control>
+        </BaseSlider.Root>
+        <div className={fieldControl({ size: "small" })} data-invalid={hexIsInvalid || undefined}>
+          <input
+            type="text"
+            aria-label={labels.hex}
+            aria-invalid={hexIsInvalid || undefined}
+            spellCheck={false}
+            autoComplete="off"
+            className={cn(fieldInput, "font-medium tabular-nums")}
+            value={hexDraft ?? hex}
+            onChange={(event) => {
+              const text = event.target.value;
+              setHexDraft(text);
+              // A full six digits is a colour already; the short form waits for Enter or leaving the input.
+              if (/^#?[0-9a-f]{6}$/i.test(text.trim())) commitHex(text);
+            }}
+            onKeyDown={(event) => {
+              // Enter that ends an input method's composition is not a commit.
+              if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+              if (event.key === "Enter") {
+                event.preventDefault();
+                commitHex(hexDraft ?? hex);
+              }
+            }}
+            onBlur={() => {
               commitHex(hexDraft ?? hex);
-            }
-          }}
-          onBlur={() => {
-            commitHex(hexDraft ?? hex);
-          }}
-        />
-      </div>
-      {swatches && swatches.length > 0 ? (
-        <div className="flex flex-wrap gap-1.5">
-          {swatches.map((swatch) => {
-            const color = parseHex(swatch);
-            if (!color) return null;
-            return (
+            }}
+          />
+        </div>
+        {swatchColors.length > 0 ? (
+          <div className="flex flex-wrap gap-1.5">
+            {swatchColors.map((color) => (
               <button
                 key={color}
                 type="button"
@@ -286,10 +292,10 @@ const ColorPanel = ({ value, labels, swatches, onChange }: ColorPanelProps) => {
                   commitHex(color);
                 }}
               />
-            );
-          })}
-        </div>
-      ) : null}
-    </div>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    </DirectionProvider>
   );
 };

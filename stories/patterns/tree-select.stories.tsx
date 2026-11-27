@@ -63,6 +63,24 @@ type Story = StoryObj<typeof meta>;
  */
 export const Playground: Story = {};
 
+/** A chosen option: the input shows its label. */
+export const WithValue: Story = {
+  args: { value: "11" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("combobox", { name: "Organization" })).toHaveValue("Acme North");
+  },
+};
+
+/** `disabled` greys the box out; it cannot be focused or opened. */
+export const Disabled: Story = {
+  args: { disabled: true, value: "2" },
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("combobox", { name: "Organization" });
+    await expect(input).toBeDisabled();
+    await expect(input).toHaveValue("Globex");
+  },
+};
+
 /** `invalid` draws the box red and marks the input invalid. */
 export const Invalid: Story = {
   args: { invalid: true },
@@ -76,7 +94,10 @@ export const Keyboard: Story = {
   ...keyboardFocus("input"),
 };
 
-/** Typing filters the list and keeps a match's parent; choosing an option sets the value. */
+/**
+ * Typing filters the list and keeps a match's parent; choosing an option sets the value. A child's option is
+ * described by its parent's name, so a screen reader says which parent it is under.
+ */
 export const Interactions: Story = {
   tags: ["!autodocs"],
   play: async ({ canvas, userEvent, args }) => {
@@ -87,9 +108,23 @@ export const Interactions: Story = {
     const list = within(listbox);
     await expect(list.getAllByRole("option")).toHaveLength(2);
     await expect(list.getByRole("option", { name: "Acme Inc" })).toBeVisible();
+    await expect(list.getByRole("option", { name: "Acme Inc" })).not.toHaveAccessibleDescription();
+    await expect(list.getByRole("option", { name: "Acme North" })).toHaveAccessibleDescription("Acme Inc");
     await userEvent.click(list.getByRole("option", { name: "Acme North" }));
     await expect(input).toHaveValue("Acme North");
     await expect(args.onValueChange).toHaveBeenLastCalledWith("11");
+  },
+};
+
+/** `resultsLabel` says how many options are listed for the typed text, in a polite status a screen reader announces. */
+export const ResultCountInteractions: Story = {
+  tags: ["!autodocs"],
+  args: { resultsLabel: (count: number) => `${String(count)} organizations` },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("combobox", { name: "Organization" }), "north");
+    await findOpenPopup("listbox");
+    // Acme North, and Acme Inc above it.
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("2 organizations"));
   },
 };
 

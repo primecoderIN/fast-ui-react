@@ -50,13 +50,13 @@ const DOT: Record<StatusTone, string> = {
   reserved: "bg-reserved-solid ring-reserved-solid/12",
 };
 
-interface StatusBadgeProps {
+export interface StatusBadgeProps {
   tone: StatusTone;
   children: ReactNode;
-  size?: "small" | "medium";
+  size?: "small" | "medium" | undefined;
   /** Puts a dot in the tone's colour before the label. */
-  dot?: boolean;
-  className?: string;
+  dot?: boolean | undefined;
+  className?: string | undefined;
 }
 
 /** Maps a status to a consistent pill. The caller decides which status gets which tone. */

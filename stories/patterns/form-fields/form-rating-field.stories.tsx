@@ -53,11 +53,13 @@ export const Playground: Story = {};
 
 export const WithHint: Story = { args: { hint: "One star is the lowest.", required: true } };
 
-/** The message is the group's description and an alert; the label turns red. */
+/** The message is the group's description and an alert; the label turns red. `required` is announced on the group. */
 export const Invalid: Story = {
   args: { required: true, error: "Rate the service" },
   play: async ({ canvas, canvasElement }) => {
-    await expectFieldError(canvasElement, canvas.getByRole("radiogroup", { name: /How was the service/ }), "Rate the service");
+    await expectFieldError(canvasElement, canvas.getByRole("radiogroup", { name: /How was the service/ }), "Rate the service", {
+      required: true,
+    });
   },
 };
 

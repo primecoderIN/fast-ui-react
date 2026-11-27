@@ -47,6 +47,15 @@ export const StatusColours: Story = {
 
 export const WithoutLegend: Story = { args: { hideLegend: true, size: 180 } };
 
+/** With no slices nothing is drawn, the legend is empty and the data table has its header and no rows. */
+export const Empty: Story = {
+  args: { slices: [], centerLabel: undefined },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(within(canvas.getByRole("table", { name: "Orders by status" })).getAllByRole("row")).toHaveLength(1);
+    await expect(canvasElement.querySelectorAll(".recharts-pie-sector")).toHaveLength(0);
+  },
+};
+
 export const Formatted: Story = {
   args: { formatValue: (value: number) => `${String(value)} orders`, valueLabel: "Orders" },
   play: async ({ canvas }) => {

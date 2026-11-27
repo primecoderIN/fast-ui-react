@@ -1,9 +1,9 @@
 "use client";
 
-import { Fragment, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { useDirection } from "@base-ui/react/direction-provider";
 import { cn } from "../../utils/cn";
-import { dividerRange, normalizeSizes, resizeSizes } from "./panel-sizes";
+import { dividerRange, normalizeSizes, reconcileSizes, resizeSizes, sameIds } from "./panel-sizes";
 
 export interface ResizablePanel {
   id: string;
@@ -55,13 +55,28 @@ export const ResizablePanels = ({
   const direction = useDirection();
   const isVertical = orientation === "vertical";
   const container = useRef<HTMLDivElement>(null);
-  const [own, setOwn] = useState(() => normalizeSizes(panels.length, panels.map((panel) => panel.defaultSize)));
-  const sizes = controlled ? normalizeSizes(panels.length, controlled) : own;
+  // The sizes the panels keep themselves, with the ids they belong to: when a panel is added or removed, those that
+  // stay keep their size and the sizes are scaled to add up to 100 again.
+  const [own, setOwn] = useState(() => ({
+    ids: panels.map((panel) => panel.id),
+    sizes: normalizeSizes(panels.length, panels.map((panel) => panel.defaultSize)),
+  }));
+  const ownSizes = sameIds(own.ids, panels) ? own.sizes : reconcileSizes(own, panels);
+  const sizes = controlled ? normalizeSizes(panels.length, controlled) : ownSizes;
   const minimums = panels.map((panel) => panel.minSize ?? 10);
+  /** Ends the drag in progress, if there is one: removes its listeners. */
+  const endDrag = useRef<(() => void) | null>(null);
+
+  useEffect(
+    () => () => {
+      endDrag.current?.();
+    },
+    [],
+  );
 
   const move = (index: number, delta: number, from: readonly number[] = sizes) => {
     const next = resizeSizes(from, index, delta, minimums);
-    if (!controlled) setOwn(next);
+    if (!controlled) setOwn({ ids: panels.map((panel) => panel.id), sizes: next });
     onSizesChange?.(next);
   };
 
@@ -82,29 +97,47 @@ export const ResizablePanels = ({
   };
 
   const onPointerDown = (index: number, event: PointerEvent<HTMLDivElement>) => {
+    // Only the main button (a touch or a pen's contact is one too) drags; a right click is for a context menu.
+    if (event.button !== 0) return;
     const box = container.current?.getBoundingClientRect();
     const length = box ? (isVertical ? box.height : box.width) : 0;
     if (length === 0) return;
+    endDrag.current?.();
+    const divider = event.currentTarget;
+    const { pointerId } = event;
     try {
-      event.currentTarget.setPointerCapture(event.pointerId);
+      divider.setPointerCapture(pointerId);
     } catch {
       // A pointer the browser does not know (a synthetic one) cannot be captured: the window's listeners still follow it.
     }
-    event.currentTarget.focus();
+    divider.focus();
     const start = isVertical ? event.clientY : event.clientX;
     const startSizes = sizes;
     // In right to left the first panel is at the right, so moving the pointer left grows it.
     const sign = !isVertical && direction === "rtl" ? -1 : 1;
+    // Another finger or pen on the page has its own pointer id: only the one that started the drag moves it.
     const onMove = (moveEvent: globalThis.PointerEvent) => {
+      if (moveEvent.pointerId !== pointerId) return;
       const at = isVertical ? moveEvent.clientY : moveEvent.clientX;
       move(index, (sign * (at - start) * 100) / length, startSizes);
     };
-    const onUp = () => {
+    // The drag ends when the pointer is lifted, when the browser cancels it (a scroll or a gesture takes over), or
+    // when the divider loses the capture.
+    const onEnd = (endEvent: globalThis.PointerEvent) => {
+      if (endEvent.pointerId === pointerId) stop();
+    };
+    const stop = () => {
       window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointerup", onEnd);
+      window.removeEventListener("pointercancel", onEnd);
+      divider.removeEventListener("lostpointercapture", onEnd);
+      endDrag.current = null;
     };
     window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointerup", onEnd);
+    window.addEventListener("pointercancel", onEnd);
+    divider.addEventListener("lostpointercapture", onEnd);
+    endDrag.current = stop;
   };
 
   return (

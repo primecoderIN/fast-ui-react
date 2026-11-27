@@ -4,7 +4,7 @@ const UNITS = ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte"] as const;
 /**
  * A file's size the way a person reads it: "12 byte", "3.4 kB", "1.2 MB" in the user's language (the unit names
  * come from the browser's Intl, so nothing here needs translating). Units step by 1024. `locale` is a BCP 47 tag;
- * the page's if omitted.
+ * if omitted, the runtime's default locale (the browser's or the server's), not the page's `lang`.
  */
 export const formatFileSize = (bytes: number, locale?: string): string => {
   let value = Math.max(0, bytes);

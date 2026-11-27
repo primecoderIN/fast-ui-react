@@ -11,21 +11,35 @@ const skeletonItemVariants = cva("block animate-pulse rounded-pill bg-line", {
   defaultVariants: { size: 12 },
 });
 
-interface SkeletonProps {
+/** What SkeletonCard takes, and what SkeletonText and SkeletonTable add to. */
+export interface SkeletonProps {
   /** What is loading, for assistive technology, e.g. "Loading results". */
   label: string;
 }
 
+export interface SkeletonItemProps {
+  /** The bar's height in pixels: 12 (default) for a line of text, 16 for a heading. */
+  size?: 12 | 16 | undefined;
+  /** The bar's width as a CSS length, e.g. "60%". Without it the bar is as wide as its container. */
+  width?: string | undefined;
+  /** Classes for the bar, e.g. `flex-1` in a row. */
+  className?: string | undefined;
+}
+
+export interface SkeletonTextProps extends SkeletonProps {
+  /** How many lines; the last is shorter, as a paragraph's is. Default 3. */
+  lines?: number | undefined;
+}
+
+export interface SkeletonTableProps extends SkeletonProps {
+  /** How many rows. Default 5. */
+  rows?: number | undefined;
+  /** How many columns in each row. Default 4. */
+  columns?: number | undefined;
+}
+
 /** One placeholder bar. Decorative: the region around it carries the label. */
-export const SkeletonItem = ({
-  size = 12,
-  width,
-  className,
-}: {
-  size?: 12 | 16;
-  width?: string;
-  className?: string;
-}) => (
+export const SkeletonItem = ({ size = 12, width, className }: SkeletonItemProps) => (
   <span
     aria-hidden="true"
     className={cn(skeletonItemVariants({ size }), className)}
@@ -35,7 +49,7 @@ export const SkeletonItem = ({
 );
 
 /** Placeholder lines for text that has not arrived. */
-export const SkeletonText = ({ label, lines = 3 }: SkeletonProps & { lines?: number }) => (
+export const SkeletonText = ({ label, lines = 3 }: SkeletonTextProps) => (
   <div role="progressbar" aria-busy="true" aria-label={label} className="flex flex-col gap-2">
     {Array.from({ length: lines }, (_, index) => (
       // The last line is shorter, as a paragraph's is.
@@ -59,11 +73,7 @@ export const SkeletonCard = ({ label }: SkeletonProps) => (
 );
 
 /** Placeholder rows for a table that is loading. */
-export const SkeletonTable = ({
-  label,
-  rows = 5,
-  columns = 4,
-}: SkeletonProps & { rows?: number; columns?: number }) => (
+export const SkeletonTable = ({ label, rows = 5, columns = 4 }: SkeletonTableProps) => (
   <div role="progressbar" aria-busy="true" aria-label={label} className="flex flex-col gap-3 p-4">
     {Array.from({ length: rows }, (_, row) => (
       <div key={row} className="flex gap-3">

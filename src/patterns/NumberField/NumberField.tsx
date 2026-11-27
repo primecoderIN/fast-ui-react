@@ -25,7 +25,7 @@ export interface NumberFieldProps {
   max?: number | undefined;
   /** What the buttons and the up and down arrow keys change. Default 1. */
   step?: number | undefined;
-  /** What Shift with the arrow keys (or Page Up and Page Down) change. Default 10 times `step`. */
+  /** What Shift with the arrow keys (or Page Up and Page Down) change. Default 10. */
   largeStep?: number | undefined;
   /** How the number is written: `{ style: "currency", currency: "USD" }`, `{ maximumFractionDigits: 1 }`. */
   format?: Intl.NumberFormatOptions | undefined;
@@ -41,7 +41,7 @@ export interface NumberFieldProps {
   /** "small" is the compact density. */
   size?: FieldSize | undefined;
   /** A decorative icon or unit at the start of the box. */
-  contentBefore?: ReactNode;
+  contentBefore?: ReactNode | undefined;
   /** The field's name in a submitted form. */
   name?: string | undefined;
   /** For a `<label htmlFor>` that names the input. */
@@ -63,7 +63,8 @@ const STEP_BUTTON =
 /**
  * A number input with a button at each end to step it. Typing is free and checked on leaving (a number out of
  * `min` and `max` snaps back), the up and down arrow keys step, and `format` and `locale` write the number the
- * way the user reads it. Inside a FormNumberField it is labelled and described by the field.
+ * way the user reads it. The number reads left to right in a right-to-left language too, while the buttons follow
+ * the page. Inside a FormNumberField it is labelled and described by the field.
  */
 export const NumberField = ({
   value,
@@ -126,6 +127,8 @@ export const NumberField = ({
         {...(invalid ? { "aria-invalid": true } : {})}
         aria-required={required || undefined}
         placeholder={placeholder}
+        // A number reads left to right in a right-to-left language too: "-5" and "$1,234.50", not "5-".
+        dir="ltr"
         className={cn(fieldInput, "px-2.5 text-center tabular-nums")}
         onBlur={onBlur}
       />

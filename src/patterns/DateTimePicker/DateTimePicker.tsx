@@ -49,8 +49,9 @@ export interface DateTimePickerProps {
   /** The texts of the field and its panel, in the user's language. English if omitted. */
   labels?: DateTimePickerLabels | undefined;
   /**
-   * date-fns' locale for the names of months and days, such as `he` from "date-fns/locale/he". English if
-   * omitted. Dates are always written day first and times in 24 hours, whatever the locale.
+   * date-fns' locale for the names of months and days and the first day of the week (Monday for `de`), such as
+   * `he` from "date-fns/locale/he". English, with weeks from Sunday, if omitted. Dates are always written day first
+   * and times in 24 hours, whatever the locale.
    */
   locale?: Locale | undefined;
   disabled?: boolean | undefined;
@@ -61,7 +62,7 @@ export interface DateTimePickerProps {
   invalid?: boolean | undefined;
   size?: FieldSize | undefined;
   /** Replaces the calendar (or, for a time, clock) glyph at the end of the field. */
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   id?: string | undefined;
   /** What names the field when there is no visible label. */
   "aria-label"?: string | undefined;

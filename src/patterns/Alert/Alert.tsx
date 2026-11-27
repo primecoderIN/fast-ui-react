@@ -51,15 +51,28 @@ type CloseProps =
   | { onClose?: undefined; closeLabel?: undefined };
 
 export type AlertProps = {
+  /**
+   * The colour, the icon and the live region: "error" is an alert (`role="alert"`), announced when it appears;
+   * the others are status regions (`role="status"`).
+   */
   tone: AlertTone;
+  /** The message, in a line, e.g. "Changes saved". */
   title: string;
-  description?: ReactNode;
+  /** More detail under the title. */
+  description?: ReactNode | undefined;
   /** An optional inline link under the description. */
-  action?: { label: string; onClick: () => void };
-  className?: string;
+  action?: { label: string; onClick: () => void } | undefined;
+  /** Classes for the outer element, e.g. a margin. */
+  className?: string | undefined;
 } & CloseProps;
 
-/** An inline notification: icon, title, description, an optional action and a close button. */
+/**
+ * An inline notification: icon, title, description, an optional action and a close button. An error alert is
+ * announced when it appears (`role="alert"`). The other tones are status regions (`role="status"`): a change to
+ * their text while they are shown is announced at the next pause, but one that appears with its text is often not
+ * announced at all. For a message that must be heard as it happens (a save that worked), keep the Alert on the
+ * page and change its text, or say it in another region that is already there.
+ */
 export const Alert = ({
   tone,
   title,

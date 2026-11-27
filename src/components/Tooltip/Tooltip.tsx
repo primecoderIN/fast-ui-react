@@ -17,7 +17,7 @@ interface TooltipProps {
   /** The element the tooltip describes. It is the trigger itself, so it keeps its own props. */
   children: ReactElement;
   /** `inline-start` and `inline-end` follow the text direction. */
-  side?: "top" | "bottom" | "left" | "right" | "inline-start" | "inline-end";
+  side?: "top" | "bottom" | "left" | "right" | "inline-start" | "inline-end" | undefined;
 }
 
 /**

@@ -33,7 +33,7 @@ component's props with types and defaults, the tokens, these guides and tested e
 claude mcp add fast-ui -- npx -y @primecoder/fast-ui-mcp
 ```
 
-Other clients, and what it offers: [mcp/README.md](../mcp/README.md).
+Other clients, and what it offers: [the MCP server's README](https://github.com/primecoderIN/fast-ui-react/blob/master/mcp/README.md).
 
 ## Which one
 

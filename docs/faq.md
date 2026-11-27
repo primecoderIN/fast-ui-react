@@ -46,7 +46,8 @@ Yes: `createTheme` and tenant branding; see [Theme, branding and tokens](theming
 
 ## Does it work with TypeScript's `exactOptionalPropertyTypes`?
 
-Yes. Optional props are declared `| undefined`, so passing `undefined` is allowed under that option.
+Yes. Optional props are declared `| undefined`, so passing `undefined` is allowed under that option (a unit test
+checks every optional property in the source).
 
 ## Which React versions?
 
@@ -59,9 +60,9 @@ No. It is a React library.
 ## A test cannot find a component
 
 Components expose accessible roles and names, so query by role and name rather than by class. The
-[testing guide](../stories/testing.mdx) shows each component's selectors with Playwright examples.
+[testing guide](testing.md) shows each component's selectors with Playwright examples.
 
 ## Where do I report a bug or ask for a component?
 
 Open an issue (templates for both are provided). For a component, say what the other libraries call it and what it
-must do; see also the [roadmap](../ROADMAP.md) for what is planned.
+must do; see also the [roadmap](https://github.com/primecoderIN/fast-ui-react/blob/master/ROADMAP.md) for what is planned.

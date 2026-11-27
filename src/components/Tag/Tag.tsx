@@ -26,13 +26,13 @@ const tagVariants = cva("inline-flex shrink-0 items-center gap-1 rounded-pill wh
   defaultVariants: { tone: "neutral", size: "medium", strong: false },
 });
 
-interface TagProps {
+export interface TagProps {
   children: ReactNode;
-  tone?: "neutral" | "brand";
-  size?: "small" | "medium" | "large";
+  tone?: "neutral" | "brand" | undefined;
+  size?: "small" | "medium" | "large" | undefined;
   /** Semibold, for a count that heads a section. */
-  strong?: boolean;
-  className?: string;
+  strong?: boolean | undefined;
+  className?: string | undefined;
 }
 
 /** A pill that labels: a category (neutral) or a count (brand). A status takes StatusBadge instead. */

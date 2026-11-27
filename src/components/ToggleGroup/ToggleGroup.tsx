@@ -11,7 +11,7 @@ export interface ToggleGroupItem {
   /** The item's text. With `hideLabel` it is only the accessible name. */
   label: string;
   /** A glyph before the label (or instead of it, with `hideLabel`). */
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   /** Show the glyph alone; the label stays the accessible name. */
   hideLabel?: boolean | undefined;
   disabled?: boolean | undefined;
@@ -64,10 +64,12 @@ export const ToggleGroup = ({
         value={item.value}
         disabled={item.disabled}
         {...(item.hideLabel ? { "aria-label": item.label } : {})}
-        // Joined: square where two items meet, round at the two ends, one border between neighbours.
+        // Joined: square where two items meet, round at the two ends, one border between neighbours. A pressed item
+        // is drawn over its neighbours, so its teal border shows whole, and the focused one over them all, so its
+        // ring is not hidden under the next item.
         className={cn(
           toggleVariants({ size, iconOnly: item.hideLabel === true }),
-          "rounded-none first:rounded-s-md last:rounded-e-md not-first:-ms-px data-pressed:z-1",
+          "rounded-none first:rounded-s-md last:rounded-e-md not-first:-ms-px data-pressed:z-1 focus-visible:z-2",
         )}
       >
         {item.icon}

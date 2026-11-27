@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { addFiles } from "../../src/patterns/FileUpload/add-files";
 import { formatFileSize, matchesAccept } from "../../src/patterns/FileUpload/file-size";
 
 describe("formatFileSize", () => {
@@ -46,5 +47,45 @@ describe("matchesAccept", () => {
 
   it("does not take a type for an extension of another", () => {
     expect(matchesAccept({ name: "notes.txt", type: "text/plain" }, "image/png")).toBe(false);
+  });
+});
+
+describe("addFiles", () => {
+  const notes = new File(["hello world"], "notes.txt", { type: "text/plain", lastModified: 1 });
+  const photo = new File([new Uint8Array(2048)], "photo.png", { type: "image/png", lastModified: 2 });
+  const dot = new File(["x"], "dot.png", { type: "image/png", lastModified: 3 });
+  const dash = new File(["y"], "dash.png", { type: "image/png", lastModified: 4 });
+
+  it("adds to the list with `multiple`, keeping a file chosen twice once and not reporting it", () => {
+    const again = new File(["hello world"], "notes.txt", { type: "text/plain", lastModified: 1 });
+    expect(addFiles([notes], [photo, again], { multiple: true })).toEqual({ files: [notes, photo], rejected: [] });
+  });
+
+  it("refuses what breaks `accept`, `maxSize` or `maxFiles`, with the reason", () => {
+    const result = addFiles([], [notes, photo, dot, dash], { accept: "image/*", maxSize: 1024, maxFiles: 1, multiple: true });
+    expect(result.files).toEqual([dot]);
+    expect(result.rejected).toEqual([
+      { file: notes, reason: "type" },
+      { file: photo, reason: "size" },
+      { file: dash, reason: "count" },
+    ]);
+  });
+
+  it("without `multiple`, replaces the file and takes the first of several, refusing the others as `count`", () => {
+    expect(addFiles([notes], [photo], { multiple: false })).toEqual({ files: [photo], rejected: [] });
+    expect(addFiles([notes], [dot, dash, photo], { multiple: false })).toEqual({
+      files: [dot],
+      rejected: [
+        { file: dash, reason: "count" },
+        { file: photo, reason: "count" },
+      ],
+    });
+  });
+
+  it("without `multiple`, still gives the reason a file was refused before a later one is taken", () => {
+    expect(addFiles([], [notes, dot], { accept: "image/*", multiple: false })).toEqual({
+      files: [dot],
+      rejected: [{ file: notes, reason: "type" }],
+    });
   });
 });

@@ -4,12 +4,12 @@ import { CircleAlert } from "lucide-react";
 import { cn } from "../../utils/cn";
 import { Button } from "../Button/Button";
 
-interface InlineErrorProps {
+export interface InlineErrorProps {
   message: string;
   /** With `onRetry`, adds a retry button after the message. */
-  retryLabel?: string;
-  onRetry?: () => void;
-  className?: string;
+  retryLabel?: string | undefined;
+  onRetry?: (() => void) | undefined;
+  className?: string | undefined;
 }
 
 /** A failure that belongs to a part of a page, in one line: icon, message, optional retry. */

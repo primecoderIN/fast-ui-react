@@ -18,7 +18,7 @@ react-hook-form never loads it.
 | `DateTimePicker` | `FormDateTimeField` |
 | `TreeSelect` | `FormTreeSelectField` |
 
-These ten inputs are **bare controls**, like `DateTimePicker` and `TreeSelect`: the box alone, without a label,
+These inputs are **bare controls**, like `DateTimePicker` and `TreeSelect`: the box alone, without a label,
 hint or message. Each has a bound field in `/forms` that adds them.
 
 | Bare control (main entry) | Bound to react-hook-form (`/forms`) | The value |
@@ -46,12 +46,21 @@ the label's id so it is named by it:
 import { useId, useState } from "react";
 import { Combobox, FieldFrame } from "@primecoder/fast-ui";
 
-const labelId = useId();
-const [team, setTeam] = useState("");
-
-<FieldFrame label="Team" labelId={labelId} invalid={false}>
-  <Combobox aria-labelledby={labelId} options={teams} value={team} onValueChange={setTeam} noMatchesLabel="No team matches" />
-</FieldFrame>;
+export function TeamField({ teams }: { teams: { value: string; label: string }[] }) {
+  const labelId = useId();
+  const [team, setTeam] = useState("");
+  return (
+    <FieldFrame label="Team" labelId={labelId} invalid={false}>
+      <Combobox
+        aria-labelledby={labelId}
+        options={teams}
+        value={team}
+        onValueChange={setTeam}
+        noMatchesLabel="No team matches"
+      />
+    </FieldFrame>
+  );
+}
 ```
 
 With state of your own, or any other form library:
@@ -60,14 +69,17 @@ With state of your own, or any other form library:
 import { useState } from "react";
 import { Button, SelectField, TextField } from "@primecoder/fast-ui";
 
-const [name, setName] = useState("");
-const [role, setRole] = useState("");
-
-<form onSubmit={save}>
-  <TextField label="Name" value={name} onValueChange={setName} errorMessage={name === "" ? "Enter a name" : undefined} />
-  <SelectField label="Role" value={role} onValueChange={setRole} options={roles} />
-  <Button type="submit" variant="primary">Save</Button>
-</form>;
+export function MemberForm({ roles, save }: { roles: { value: string; label: string }[]; save: () => void }) {
+  const [name, setName] = useState("");
+  const [role, setRole] = useState("");
+  return (
+    <form onSubmit={save}>
+      <TextField label="Name" value={name} onValueChange={setName} errorMessage={name === "" ? "Enter a name" : undefined} />
+      <SelectField label="Role" value={role} onValueChange={setRole} options={roles} />
+      <Button type="submit" variant="primary">Save</Button>
+    </form>
+  );
+}
 ```
 
 With react-hook-form:
@@ -77,20 +89,26 @@ import { useForm } from "react-hook-form";
 import { Button } from "@primecoder/fast-ui";
 import { FormTextField, FormSelectField } from "@primecoder/fast-ui/forms";
 
-const { control, handleSubmit } = useForm({ defaultValues: { name: "", role: "" } });
-
-<form onSubmit={handleSubmit(save)}>
-  <FormTextField control={control} name="name" label="Name" rules={{ required: "Enter a name" }} />
-  <FormSelectField control={control} name="role" label="Role" options={roles} />
-  <Button type="submit" variant="primary">Save</Button>
-</form>;
+export function MemberForm({ roles, save }: { roles: { value: string; label: string }[]; save: (values: { name: string; role: string }) => void }) {
+  const { control, handleSubmit } = useForm({ defaultValues: { name: "", role: "" } });
+  return (
+    <form onSubmit={handleSubmit(save)}>
+      <FormTextField control={control} name="name" label="Name" rules={{ required: "Enter a name" }} />
+      <FormSelectField control={control} name="role" label="Role" options={roles} rules={{ required: "Choose a role" }} />
+      <Button type="submit" variant="primary">Save</Button>
+    </form>
+  );
+}
 ```
 
 The bound fields take the plain field's props, except the ones react-hook-form supplies (`value`, `onValueChange`,
 `errorMessage`, `invalid`, `onBlur`, `inputRef`, and `name`, which is typed to the form's field names), and add
-`rules` (on the text fields) and `formatError`, which turns a stored validation message into display text. A
+`rules` (react-hook-form's validation rules, on every bound field) and `formatError`, which turns a stored validation message into display text. A
 plain field takes the text as it is: `errorMessage` is already in the user's language. `inputRef` and `onBlur`
 are for a form library that focuses the first invalid field and tracks which fields were left.
+
+A `Slider` cannot be named by `<label htmlFor>`: Base UI puts the `id` on a part that is not the range input, so
+give it `aria-labelledby` (a `FieldFrame` label id) or `aria-label`.
 
 The pieces to build a field of your own (`FieldFrame`, `fieldControl`, `fieldInput`, `toErrorText`) stay in the
 main entry.

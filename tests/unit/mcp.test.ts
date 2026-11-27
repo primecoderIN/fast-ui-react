@@ -79,6 +79,14 @@ describe("the catalog", () => {
     expect(catalog.tokens.find((token) => token.name === "radius-md")?.utilities).toEqual(["rounded-md"]);
   });
 
+  it("says which components need a Client Component parent, and why", () => {
+    const find = (name: string) => catalog.exports.find((item) => item.name === name);
+    expect(find("Dialog")?.clientParent).toContain("onOpenChange");
+    expect(find("FormTextField")?.clientParent).toContain("control");
+    expect(find("Typography")?.clientParent).toBeUndefined();
+    expect(tools.getExport("Dialog")).toContain("Render it from a Client Component");
+  });
+
   it("rewrites the examples' imports to the package's", () => {
     for (const example of catalog.examples) expect(example.source, example.file).not.toContain("@/design-system");
   });

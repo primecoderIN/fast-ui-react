@@ -23,7 +23,8 @@ To get the props of a component without importing its type, use React's helper:
 ## Strictness
 
 Optional props are declared `| undefined`, so the types work with `exactOptionalPropertyTypes: true`: passing
-`undefined` to an optional prop is allowed.
+`undefined` to an optional prop is allowed. A unit test (`tests/unit/optional-props.test.ts`) checks every optional
+property in the source, so a new prop cannot forget it.
 
 ## Form fields
 
@@ -37,8 +38,10 @@ interface Values {
   email: string;
 }
 
-const { control } = useForm<Values>();
-<FormTextField control={control} name="email" label="Email" />; // name: "email" only
+export function EmailForm() {
+  const { control } = useForm<Values>();
+  return <FormTextField control={control} name="email" label="Email" />; // name: "email" only
+}
 ```
 
 The types are `Form<Field>FieldProps<Values>`. The plain fields (`TextField` ...) need no generics:
@@ -48,7 +51,9 @@ The types are `Form<Field>FieldProps<Values>`. The plain fields (`TextField` ...
 
 - `TokenName` is the union of every token's name (generated from `tokens.css`), and `TokenValues` the object of
   values `createTheme` takes, so a misspelled token is a type error.
-- `Theme`, `ThemeDefinition`, `TenantBranding`, `ThemeMode` and `TextDirection` type the provider's props.
+- `DesignSystemProviderProps` types the provider's props; `ThemePreference` (`"light" | "dark" | "system"`) its
+  `themeMode`, `TextDirection` its `direction`, `TenantBranding` its `branding` and `Theme` (made by `createTheme` from a
+  `ThemeDefinition`) its `theme`. `ThemeMode` is the resolved `"light" | "dark"`.
 
 ## Entries and module settings
 

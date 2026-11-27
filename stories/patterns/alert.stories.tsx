@@ -27,7 +27,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** An error alert is announced at once (`role="alert"`); the other tones wait for a pause (`role="status"`). */
+/** An error alert is announced when it appears (`role="alert"`); the other tones are status regions (`role="status"`). */
 export const Playground: Story = {};
 
 const TONES: readonly { tone: AlertTone; title: string; description: string }[] = [

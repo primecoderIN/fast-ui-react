@@ -57,6 +57,52 @@ export const Stepped: Story = {
 
 export const Disabled: Story = { args: { disabled: true } };
 
+/**
+ * `invalid` marks the thumb's range input invalid, and `aria-describedby` points it at the text that says why (the
+ * story draws that text under the slider), so a screen reader reads both on the thumb.
+ */
+export const Invalid: Story = {
+  args: { value: 95, invalid: true, "aria-describedby": "slider-volume-error" },
+  decorators: [
+    (Story) => (
+      <div className="flex flex-col gap-1">
+        <Story />
+        <p id="slider-volume-error" className="m-0 text-caption text-error-text">
+          Keep the volume under 90 to protect your hearing.
+        </p>
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const thumb = canvas.getByRole("slider", { name: "Volume" });
+    await expect(thumb).toHaveAttribute("aria-invalid", "true");
+    await expect(thumb).toHaveAccessibleDescription("Keep the volume under 90 to protect your hearing.");
+  },
+};
+
+/** A range: each thumb is invalid and described. */
+export const InvalidRange: Story = {
+  tags: ["!autodocs"],
+  args: { ...Range.args, invalid: true, "aria-describedby": "slider-price-error" },
+  decorators: [
+    (Story) => (
+      <div className="flex flex-col gap-1">
+        <Story />
+        <p id="slider-price-error" className="m-0 text-caption text-error-text">
+          Choose a range of at least 10.
+        </p>
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    for (const name of ["Minimum price", "Maximum price"]) {
+      const thumb = canvas.getByRole("slider", { name });
+      await expect(thumb).toHaveAttribute("aria-invalid", "true");
+      await expect(thumb).toHaveAccessibleDescription("Choose a range of at least 10.");
+    }
+  },
+};
+
 /** Tab moves to the thumb. The arrow keys move it by `step`, Page Up and Page Down by `largeStep`, Home and End to the ends. */
 export const Keyboard: Story = { ...keyboardFocus('input[type="range"]') };
 

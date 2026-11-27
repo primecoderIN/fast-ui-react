@@ -13,7 +13,8 @@ const paginationButtonVariants = cva(
   [
     "inline-flex items-center justify-center rounded-md border-0 text-tiny transition-colors duration-150 ease-standard",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
-    "disabled:cursor-not-allowed disabled:text-fg-disabled",
+    // Previous and Next at an end are `aria-disabled`, not `disabled`, so the one that has the focus keeps it.
+    "aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled",
   ],
   {
     variants: {
@@ -24,7 +25,7 @@ const paginationButtonVariants = cva(
       current: { true: "", false: "" },
     },
     compoundVariants: [
-      { kind: "step", className: "bg-transparent text-fg-secondary not-disabled:hover:bg-subtle" },
+      { kind: "step", className: "bg-transparent text-fg-secondary not-aria-disabled:hover:bg-subtle" },
       { kind: "page", current: true, className: "bg-primary text-on-primary" },
       {
         kind: "page",
@@ -60,8 +61,8 @@ interface PaginationProps {
   totalItems: number;
   onPageChange: (page: number) => void;
   /** With `pageSizeOptions`, shows a page-size select. */
-  onPageSizeChange?: (pageSize: number) => void;
-  pageSizeOptions?: readonly number[];
+  onPageSizeChange?: ((pageSize: number) => void) | undefined;
+  pageSizeOptions?: readonly number[] | undefined;
   labels: PaginationLabels;
 }
 
@@ -83,6 +84,8 @@ export const Pagination = ({
   const current = Math.min(Math.max(Number.isFinite(page) ? Math.trunc(page) : 1, 1), pageCount);
   const from = total === 0 ? 0 : (current - 1) * size + 1;
   const to = Math.min(current * size, total);
+  const isFirst = current <= 1;
+  const isLast = current >= pageCount;
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface px-4 py-3 text-tiny text-fg-secondary">
@@ -110,9 +113,9 @@ export const Pagination = ({
         <button
           type="button"
           className={paginationButtonVariants({ kind: "step" })}
-          disabled={current <= 1}
+          aria-disabled={isFirst || undefined}
           onClick={() => {
-            onPageChange(current - 1);
+            if (!isFirst) onPageChange(current - 1);
           }}
         >
           <ChevronLeft aria-hidden="true" className={CHEVRON} />
@@ -141,9 +144,9 @@ export const Pagination = ({
         <button
           type="button"
           className={paginationButtonVariants({ kind: "step" })}
-          disabled={current >= pageCount}
+          aria-disabled={isLast || undefined}
           onClick={() => {
-            onPageChange(current + 1);
+            if (!isLast) onPageChange(current + 1);
           }}
         >
           {labels.next}

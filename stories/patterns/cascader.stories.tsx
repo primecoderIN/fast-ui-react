@@ -76,6 +76,10 @@ export const Interactions: Story = {
     await expect(within(panel).getAllByRole("listbox")).toHaveLength(1);
     await userEvent.click(within(panel).getByRole("option", { name: "Europe" }));
     await expect(within(panel).getByRole("listbox", { name: "Level 2" })).toBeVisible();
+    // The line between two columns is on the end side of the first, whichever way the page runs.
+    const first = getComputedStyle(within(panel).getByRole("listbox", { name: "Level 1" }));
+    await expect(first.borderInlineEndWidth).toBe("1px");
+    await expect(first.borderInlineStartWidth).toBe("0px");
     await userEvent.click(within(panel).getByRole("option", { name: "Germany" }));
     await expect(within(panel).getByRole("listbox", { name: "Level 3" })).toBeVisible();
     await userEvent.click(within(panel).getByRole("option", { name: "Berlin" }));

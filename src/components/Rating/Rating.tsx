@@ -5,8 +5,27 @@ import { Star } from "lucide-react";
 import { cva } from "class-variance-authority";
 import { cn } from "../../utils/cn";
 
-const starSize = cva("", {
+/** A star: grey, or amber and filled while it is part of the rating shown (`data-filled`). */
+const starIcon = cva("text-line-strong data-filled:fill-warning-solid data-filled:text-warning-solid", {
   variants: { size: { small: "size-4", medium: "size-5", large: "size-6.5" } },
+  defaultVariants: { size: "medium" },
+});
+
+/**
+ * The box of a star that can be chosen: at least 24px square, the least target size (WCAG 2.5.8), with the star in
+ * its middle. A large star is bigger than that already and needs no box.
+ */
+const starTarget = cva(
+  "relative inline-flex cursor-pointer items-center justify-center rounded-sm has-focus-visible:ring-2 has-focus-visible:ring-focus",
+  {
+    variants: { size: { small: "size-6", medium: "size-6", large: "" } },
+    defaultVariants: { size: "medium" },
+  },
+);
+
+/** The row of stars that can be chosen: the 24px boxes of the smaller sizes touch; large stars keep 2px apart. */
+const starRow = cva("inline-flex items-center", {
+  variants: { size: { small: "", medium: "", large: "gap-0.5" } },
   defaultVariants: { size: "medium" },
 });
 
@@ -19,19 +38,29 @@ export interface RatingProps {
   max?: number | undefined;
   /** Show the rating without letting it change: the stars are an image, not controls. */
   readOnly?: boolean | undefined;
+  /** Dims the stars, which cannot be chosen or focused. */
   disabled?: boolean | undefined;
   /** Pressing the chosen star again sets the rating back to 0. */
   clearable?: boolean | undefined;
+  /**
+   * The stars' size: small 16px, medium 20px (the default), large 26px. Small and medium stars that can be chosen
+   * each sit in a 24px box, the least size of a target, so they stand further apart than read-only ones.
+   */
   size?: "small" | "medium" | "large" | undefined;
   /** Marks the group invalid for assistive technology. */
   invalid?: boolean | undefined;
+  /** Marks the group required for assistive technology; a field's label shows the asterisk. */
+  required?: boolean | undefined;
   /** What a rating of `value` out of `max` is called, e.g. `(n, max) => "3 of 5 stars"`. It names each star and the shown rating. */
   getValueLabel: (value: number, max: number) => string;
   /** The field's name in a submitted form. */
   name?: string | undefined;
   /** Accessible name of the group, e.g. "Rate this order". */
   "aria-label"?: string | undefined;
-  /** The id of the element that names the group, such as a field's label. */
+  /**
+   * The id of the element that names the group, such as a field's label. A read-only rating adds the rating shown
+   * to that name.
+   */
   "aria-labelledby"?: string | undefined;
   /** The ids of the field's message and hint, read after the name. */
   "aria-describedby"?: string | undefined;
@@ -39,6 +68,7 @@ export interface RatingProps {
   onBlur?: (() => void) | undefined;
   /** The first star's radio input, for a form library to focus the first invalid field. */
   inputRef?: Ref<HTMLInputElement> | undefined;
+  /** Classes for the row of stars, merged last. */
   className?: string | undefined;
 }
 
@@ -56,6 +86,7 @@ export const Rating = ({
   clearable = false,
   size = "medium",
   invalid = false,
+  required = false,
   getValueLabel,
   name,
   "aria-label": ariaLabel,
@@ -66,26 +97,33 @@ export const Rating = ({
   className,
 }: RatingProps) => {
   const groupName = useId();
+  const valueId = useId();
   const [hovered, setHovered] = useState(0);
   const shown = hovered || value;
   const stars = Array.from({ length: max }, (_, index) => index + 1);
   const isStatic = readOnly || onValueChange === undefined;
 
   const drawn = stars.map((star) => (
-    <Star
-      key={star}
-      aria-hidden="true"
-      className={cn(starSize({ size }), star <= shown ? "fill-warning-solid text-warning-solid" : "text-line-strong")}
-    />
+    <Star key={star} aria-hidden="true" data-filled={star <= shown || undefined} className={starIcon({ size })} />
   ));
 
   if (isStatic) {
+    const valueLabel = getValueLabel(value, max);
     return (
       <span
         role="img"
-        aria-label={`${ariaLabel ? `${ariaLabel}: ` : ""}${getValueLabel(value, max)}`}
+        // Named by the field's label and then the rating, as the colour picker's button is.
+        {...(ariaLabelledBy
+          ? { "aria-labelledby": `${ariaLabelledBy} ${valueId}` }
+          : { "aria-label": `${ariaLabel ? `${ariaLabel}: ` : ""}${valueLabel}` })}
+        {...(ariaDescribedBy ? { "aria-describedby": ariaDescribedBy } : {})}
         className={cn("inline-flex items-center gap-0.5", className)}
       >
+        {ariaLabelledBy ? (
+          <span id={valueId} hidden>
+            {valueLabel}
+          </span>
+        ) : null}
         {drawn}
       </span>
     );
@@ -98,7 +136,8 @@ export const Rating = ({
       {...(ariaLabelledBy ? { "aria-labelledby": ariaLabelledBy } : {})}
       {...(ariaDescribedBy ? { "aria-describedby": ariaDescribedBy } : {})}
       aria-invalid={invalid || undefined}
-      className={cn("inline-flex items-center gap-0.5", className)}
+      aria-required={required || undefined}
+      className={cn(starRow({ size }), className)}
       onMouseLeave={() => {
         setHovered(0);
       }}
@@ -110,10 +149,7 @@ export const Rating = ({
       {stars.map((star) => (
         <label
           key={star}
-          className={cn(
-            "relative inline-flex cursor-pointer rounded-sm has-focus-visible:ring-2 has-focus-visible:ring-focus",
-            disabled && "cursor-not-allowed opacity-48",
-          )}
+          className={cn(starTarget({ size }), disabled && "cursor-not-allowed opacity-48")}
           onMouseEnter={() => {
             if (!disabled) setHovered(star);
           }}
@@ -131,8 +167,12 @@ export const Rating = ({
               onValueChange(star);
             }}
             onClick={() => {
-              // A radio cannot be unchecked by clicking it, so a click on the chosen star is its own case.
-              if (clearable && value === star) onValueChange(0);
+              // A radio cannot be unchecked by clicking it, so a click on the chosen star is its own case. The
+              // preview under the pointer goes too, or the cleared stars would stay filled until the pointer leaves.
+              if (clearable && value === star) {
+                setHovered(0);
+                onValueChange(0);
+              }
             }}
           />
           {drawn[star - 1]}

@@ -207,6 +207,13 @@ export const createTools = (catalog: Catalog) => {
         "",
       );
     }
+    if (item.clientParent && item.clientParent.length > 0) {
+      const names = item.clientParent.map((name) => `\`${name}\``).join(", ");
+      lines.push(
+        `Render it from a Client Component: its required ${names} cannot be passed from a Server Component (functions and react-hook-form's \`control\` are not serializable).`,
+        "",
+      );
+    }
     if (item.kind === "component" && item.props) {
       lines.push("## Props", "", "| Prop | Type | Required | Default | Description |", "| --- | --- | --- | --- | --- |");
       for (const prop of item.props) {

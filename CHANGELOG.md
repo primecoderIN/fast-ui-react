@@ -12,7 +12,8 @@ that covers what the other major React libraries offer. None of it is released y
 
 ### Added
 
-- **The guides in Storybook.** Every guide in `docs/` is a page under **Guides** in the Storybook sidebar, rendered from
+- **The guides in Storybook.** Every guide in `docs/` is a page in Storybook (under **Guides**; testing and design
+  principles are the **Testing** and **Introduction** pages they are generated from), rendered from
   the same Markdown (links between guides work; links to other files open them on GitHub).
 - **Form fields without react-hook-form.** `TextField`, `TextAreaField`, `SelectField`, `CheckboxField`,
   `SwitchField`, `RadioGroupField` and `PhoneField` in the main entry; the `Form*` twins stay in
@@ -26,7 +27,8 @@ that covers what the other major React libraries offer. None of it is released y
   `TreeSelect`, `Kbd`, `CodeSnippet`, `DescriptionList`, `Timeline`.
 - **Charts**, a new entry `@primecoder/fast-ui/charts` on `recharts` (an optional peer dependency): `LineChart`,
   `AreaChart`, `BarChart`, `DonutChart`, `GaugeChart` and `Sparkline`. New tokens `chart-1` to `chart-5`,
-  `chart-grid` and `chart-axis`. Every chart gives its data as a table for screen readers.
+  `chart-grid` and `chart-axis`. The line, area, bar and donut charts give their data as a
+  table for screen readers; the gauge is a `meter` and the sparkline an image with a name.
 - **Advanced components:** `CommandPalette`, `ResizablePanels`, `TransferList`, `Cascader`, `MentionsInput`, `Tour`,
   `FloatingActionButton`, `QRCode` (on `uqr`), and `RichTextEditor` in a new entry `@primecoder/fast-ui/editor`
   (TipTap packages as optional peer dependencies), with `FormRichTextField` in `@primecoder/fast-ui/editor-forms`.
@@ -47,6 +49,38 @@ that covers what the other major React libraries offer. None of it is released y
 
 ### Fixed
 
+- **Review pass (accessibility, correctness, security, theming, right to left).** About 120 fixes across the
+  components, found by reading every component against its documentation and by running every story on a server and
+  hydrating it in a browser. Highlights, with what an app may notice:
+  - **Breaking.** `DataTableExpansion` requires `onExpandedChange` and `toggleLabel` and renders a disclosure button in
+    each row; `AppShell`'s `labels.closeNavigation` is required and the narrow-screen drawer has a close button.
+  - **Security.** A theme value with an unclosed quote or bracket, or `image()`, is dropped (it could swallow the
+    declarations after it); the rich text editor's own `<style>` carries the provider's CSP nonce; the editor keeps only
+    what its toolbar makes, and a link keeps only its address.
+  - **Correctness.** `Calendar` no longer throws on an unreadable date and no longer mismatches on hydration;
+    `FileUpload`'s `name` submits its files in a native form; `MultiSelect` keeps the order chosen; the rich text
+    editor's link field no longer submits the surrounding form; `MentionsInput` closes its list on blur;
+    `ResizablePanels` ends a drag on cancel; `PhoneField` keeps its country when cleared and reads a pasted `+44…`
+    number; `TagsInput` ignores Enter during IME composition; read-only `OtpInput` ignores Backspace; `SideNav` groups
+    open when the page moves into them; `Tour` no longer scrolls again on every render.
+  - **Accessibility.** Focus is kept after removing a tag or file, after choosing a month, and on a Carousel or
+    Pagination end button (which are now `aria-disabled`: tests using `toBeDisabled()` on them check
+    `aria-disabled`); `aria-current` on the current step (even with an error), today, and a collapsed nav group; live
+    status for confirmations and file errors; Rating stars and Carousel dots are at least 24 px; icon buttons have 4.9:1
+    contrast; the gauge's `aria-valuenow` stays in range; a Slider's description and invalid state reach the range
+    input; a `ContextMenu` area is a named tab stop; the Tour moves focus to each step's title.
+  - **Theming.** Selected rows, row hover and the info card follow the brand; light `getChartPalette().series[0]` is
+    `#00977A`; charts re-measure when the font changes; the provider restores `dir` and `data-theme` on unmount; the
+    style ids are exported (`THEME_STYLE_ID`, `BRANDING_STYLE_ID`) so a server can render the theme before hydration.
+    Body text is now 14 px and follows the `text-body` token (it was 15 px).
+  - **Right to left.** The `ColorPicker` hue slider, the `Cascader` divider, the toast swipe direction, the number
+    field and the chart tooltip and gauge text follow the page direction correctly; weeks start on the locale's first day.
+  - **New.** `valueText` on `ProgressBar`; `emptyFocusRef` on `TagGroup`; `required` on `Rating`; `resultsLabel` on
+    `Combobox`, `Autocomplete` and `TreeSelect` (`labels.results` on `MultiSelect`); `rules` on every react-hook-form
+    field; the `text-figure` token; type-ahead in `TreeView`; Ctrl/Cmd+K in the editor; line and area series after the
+    first are dashed; `readInternationalPhone`; props types for every component are exported.
+  - **Checks.** Every story is also rendered on a server and hydrated in a browser (`npm run test:ssr`); a unit test
+    checks every optional property is declared `| undefined`; a CI workflow runs all of it.
 - The date and time picker's day buttons are named with their weekday and number ("Saturday 24 October 2026")
   instead of only the number, which failed WCAG's label-in-name check.
 - The README's advice on setting a font no longer claims that Hebrew keeps Arial when `font-family` is set.

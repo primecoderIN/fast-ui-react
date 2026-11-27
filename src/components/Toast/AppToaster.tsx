@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Toast } from "@base-ui/react/toast";
+import { useDirection } from "@base-ui/react/direction-provider";
 import { Bell, Check, Shield, X } from "lucide-react";
 import { cn } from "../../utils/cn";
 import type { ToastIntent, ToastLabels } from "./toast-manager";
@@ -42,15 +43,25 @@ const ROOT = [
   "data-limited:opacity-0",
 ].join(" ");
 
+/** A toast is swiped away down or towards the edge it sits at: the right, or the left in right to left. */
+const SWIPE_LTR: ("down" | "right")[] = ["down", "right"];
+const SWIPE_RTL: ("down" | "left")[] = ["down", "left"];
+
 const ToastList = ({ labels }: { labels: ToastLabels }) => {
   const { toasts } = Toast.useToastManager();
+  const direction = useDirection();
 
   return toasts.map((toast) => {
     const intent = isIntent(toast.type) ? toast.type : "info";
     const tone = TONES[intent];
 
     return (
-      <Toast.Root key={toast.id} toast={toast} className={cn(ROOT, tone.border)}>
+      <Toast.Root
+        key={toast.id}
+        toast={toast}
+        swipeDirection={direction === "rtl" ? SWIPE_RTL : SWIPE_LTR}
+        className={cn(ROOT, tone.border)}
+      >
         <span
           className={cn(
             "inline-flex size-8.5 shrink-0 items-center justify-center rounded-[9px] [&_svg]:size-4.25 [&_svg]:stroke-2",
@@ -65,12 +76,14 @@ const ToastList = ({ labels }: { labels: ToastLabels }) => {
         </div>
         <Toast.Close
           aria-label={labels.dismiss}
-          className="absolute inset-e-2.25 top-2.5 inline-flex size-6.25 items-center justify-center rounded-[7px] border-0 bg-transparent p-0 text-fg-disabled transition-colors duration-150 ease-standard hover:bg-subtle hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus [&_svg]:size-3.25"
+          className="absolute inset-e-2.25 top-2.5 inline-flex size-6.25 items-center justify-center rounded-[7px] border-0 bg-transparent p-0 text-fg-tertiary transition-colors duration-150 ease-standard hover:bg-subtle hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus [&_svg]:size-3.25"
         >
           <X aria-hidden="true" />
         </Toast.Close>
-        {/* Drains over the toast's life; it stops while the pointer or focus is on the stack, as the timer does. */}
+        {/* Drains over the toast's life; it stops while the pointer or focus is on the stack, as the timer does. A toast
+            raised again with the same id restarts its timer and bumps `updateKey`, so the bar starts again too. */}
         <i
+          key={toast.updateKey}
           aria-hidden="true"
           className={cn(
             "absolute inset-x-0 bottom-0 h-0.75 origin-left animate-toast-life rtl:origin-right group-data-expanded/toast:[animation-play-state:paused]",

@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn } from "storybook/test";
 import { SearchInput } from "@/design-system";
+import { keyboardFocus } from "../keyboard";
 
 const meta = {
   title: "Patterns/SearchInput",
@@ -50,6 +51,25 @@ export const WithText: Story = {
 
 export const Disabled: Story = {
   args: { value: "invoice", disabled: true },
+};
+
+/** Tab moves to the input and, once there is text, on to the clear button; Enter or Space on it empties the input and puts focus back in it. */
+export const Keyboard: Story = { ...keyboardFocus("input") };
+
+/** The clear button works from the keyboard: Tab reaches it, Enter empties the input, and focus returns to the input. */
+export const KeyboardInteractions: Story = {
+  tags: ["!autodocs"],
+  args: { value: "invoice" },
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByRole("searchbox", { name: "Search projects" });
+    input.focus();
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "Clear search" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(input).toHaveValue("");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("");
+    await expect(input).toHaveFocus();
+  },
 };
 
 /**

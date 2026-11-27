@@ -88,3 +88,14 @@ export const Interactions: Story = {
     await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
   },
 };
+
+/** `resultsLabel` says how many suggestions the typed text matches, in a polite status a screen reader announces. */
+export const ResultCountInteractions: Story = {
+  tags: ["!autodocs"],
+  args: { resultsLabel: (count: number) => `${String(count)} cities` },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("combobox", { name: "City" }), "li");
+    await findOpenPopup("listbox");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("3 cities"));
+  },
+};

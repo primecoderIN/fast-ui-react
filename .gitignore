@@ -4,3 +4,5 @@ storybook-static/
 *.tgz
 mcp/dist/
 mcp/catalog.json
+tests/ssr/.output/
+.vitest/

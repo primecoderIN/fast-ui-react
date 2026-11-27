@@ -9,7 +9,9 @@ import { CheckboxBox } from "../../components/Checkbox/CheckboxBox";
 export interface TransferListItem {
   /** Identifies the item: `value` holds the `id`s of the items in the second list. */
   id: string;
+  /** The item's name, in the user's language. */
   label: string;
+  /** The item stays in the list it is in: it cannot be ticked or moved. */
   disabled?: boolean | undefined;
 }
 
@@ -32,11 +34,13 @@ export interface TransferListLabels {
 }
 
 export interface TransferListProps {
+  /** Every item, in either list. Each item is in the second list when its `id` is in `value`, else in the first. */
   items: readonly TransferListItem[];
   /** The `id`s of the items in the second list, in the order they were added. */
   value: readonly string[];
   /** Called with the `id`s of the items in the second list. */
   onValueChange: (value: string[]) => void;
+  /** The headings, the buttons' names and the count. */
   labels: TransferListLabels;
   /** Accessible name of the whole control, e.g. "Permissions". */
   "aria-label"?: string | undefined;
@@ -44,9 +48,11 @@ export interface TransferListProps {
   "aria-labelledby"?: string | undefined;
   /** The ids of the field's message and hint, read after the name. */
   "aria-describedby"?: string | undefined;
+  /** Turns off every box and button. */
   disabled?: boolean | undefined;
   /** The height of each list in pixels; a longer list scrolls. Default 240. */
   listHeight?: number | undefined;
+  /** Extra classes for the control. Merged last. */
   className?: string | undefined;
 }
 
@@ -88,7 +94,7 @@ export const TransferList = ({
     setTicked(ticked.filter((id) => !moving.some((item) => item.id === id)));
   };
 
-  const list = (heading: string, rows: readonly TransferListItem[]) => (
+  const list = (side: "available" | "chosen", heading: string, rows: readonly TransferListItem[]) => (
     <fieldset className="m-0 flex min-w-0 flex-1 flex-col rounded-md border border-line bg-surface p-0">
       <legend className="sr-only">{heading}</legend>
       <div aria-hidden="true" className="flex items-baseline justify-between gap-2 border-b border-line px-3 py-2">
@@ -96,22 +102,27 @@ export const TransferList = ({
         <span className="text-caption text-fg-secondary">{labels.count(tickedIn(rows).length, rows.length)}</span>
       </div>
       <ul className="m-0 flex list-none flex-col overflow-y-auto p-0" style={{ height: listHeight }}>
-        {rows.map((item) => (
-          <li key={item.id}>
-            <label className={cn("flex cursor-pointer items-center gap-2.5 px-3 py-2 text-body-sm text-fg hover:bg-subtle", (item.disabled || disabled) && "cursor-not-allowed opacity-48")}>
-              <CheckboxBox
-                checked={ticked.includes(item.id)}
-                disabled={(item.disabled ?? false) || disabled}
-                // Named by its own row, not by the field the list sits in.
-                aria-labelledby={`${idPrefix}-${item.id}`}
-                onCheckedChange={(on) => {
-                  toggle(item.id, on);
-                }}
-              />
-              <span id={`${idPrefix}-${item.id}`}>{item.label}</span>
-            </label>
-          </li>
-        ))}
+        {rows.map((item, index) => {
+          // Built from the list's own id, its side and the row's place: an app's id may hold a space, which would
+          // split it into two ids in `aria-labelledby`.
+          const labelId = `${idPrefix}-${side}-${String(index)}`;
+          return (
+            <li key={item.id}>
+              <label className={cn("flex cursor-pointer items-center gap-2.5 px-3 py-2 text-body-sm text-fg hover:bg-subtle", (item.disabled || disabled) && "cursor-not-allowed opacity-48")}>
+                <CheckboxBox
+                  checked={ticked.includes(item.id)}
+                  disabled={(item.disabled ?? false) || disabled}
+                  // Named by its own row, not by the field the list sits in.
+                  aria-labelledby={labelId}
+                  onCheckedChange={(on) => {
+                    toggle(item.id, on);
+                  }}
+                />
+                <span id={labelId}>{item.label}</span>
+              </label>
+            </li>
+          );
+        })}
       </ul>
     </fieldset>
   );
@@ -124,14 +135,14 @@ export const TransferList = ({
       {...(ariaDescribedBy ? { "aria-describedby": ariaDescribedBy } : {})}
       className={cn("flex items-stretch gap-3", className)}
     >
-      {list(labels.available, available)}
+      {list("available", labels.available, available)}
       <div className="flex shrink-0 flex-col justify-center gap-1.5">
         <Button variant="secondary" size="small" aria-label={labels.moveAllToChosen} disabled={disabled || movable(available).length === 0} icon={<ChevronsRight className="rtl:rotate-180" />} onClick={() => { add(movable(available)); }} />
         <Button variant="secondary" size="small" aria-label={labels.moveToChosen} disabled={disabled || tickedIn(available).length === 0} icon={<ChevronRight className="rtl:rotate-180" />} onClick={() => { add(tickedIn(available)); }} />
         <Button variant="secondary" size="small" aria-label={labels.moveToAvailable} disabled={disabled || tickedIn(chosen).length === 0} icon={<ChevronRight className="rotate-180 rtl:rotate-0" />} onClick={() => { remove(tickedIn(chosen)); }} />
         <Button variant="secondary" size="small" aria-label={labels.moveAllToAvailable} disabled={disabled || movable(chosen).length === 0} icon={<ChevronsRight className="rotate-180 rtl:rotate-0" />} onClick={() => { remove(movable(chosen)); }} />
       </div>
-      {list(labels.chosen, chosen)}
+      {list("chosen", labels.chosen, chosen)}
     </div>
   );
 };

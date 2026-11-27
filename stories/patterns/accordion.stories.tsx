@@ -75,3 +75,47 @@ export const Interactions: Story = {
     await expect(shipping).toHaveFocus();
   },
 };
+
+/**
+ * An accordion in a section of another: the arrow keys move among the inner headings only, and do not also move
+ * the outer accordion's focus. From the last inner heading Down stays put rather than jumping to the outer ones.
+ */
+export const NestedInteractions: Story = {
+  tags: ["!autodocs"],
+  args: {
+    defaultValue: ["shipping"],
+    items: [
+      {
+        value: "shipping",
+        title: "Shipping",
+        content: (
+          <Accordion
+            headingLevel={4}
+            defaultValue={[]}
+            items={[
+              { value: "standard", title: "Standard delivery", content: "Three to five working days." },
+              { value: "express", title: "Express delivery", content: "The next working day." },
+            ]}
+          />
+        ),
+      },
+      { value: "returns", title: "Returns", content: "Return anything within 30 days for a full refund." },
+    ],
+  },
+  play: async ({ canvas, userEvent }) => {
+    const standard = await canvas.findByRole("button", { name: "Standard delivery" });
+    const express = canvas.getByRole("button", { name: "Express delivery" });
+    standard.focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(express).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(express).toHaveFocus();
+    await userEvent.keyboard("{Home}");
+    await expect(standard).toHaveFocus();
+
+    const shipping = canvas.getByRole("button", { name: "Shipping" });
+    shipping.focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect(canvas.getByRole("button", { name: "Returns" })).toHaveFocus();
+  },
+};

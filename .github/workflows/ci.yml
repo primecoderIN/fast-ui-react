@@ -1,0 +1,51 @@
+# Every push to master and every pull request: the same checks a contributor runs locally (CONTRIBUTING.md), plus
+# the build and the package as npm would publish it. Read-only: the workflow cannot push or publish.
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # The story, server-render and hydration tests drive Chromium.
+      - run: npx playwright install --with-deps chromium
+
+      - name: Typecheck (library, stories, tests, MCP server)
+        run: npm run typecheck
+
+      # Also fails on stale generated files (docs, llms.txt, token names) and broken documentation links.
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: Build
+        run: npm run build
+
+      - name: Stories, light, dark and right to left, with the accessibility check
+        run: npx vitest --run --project=storybook --project=storybook-dark --project=storybook-rtl
+
+      - name: Server render and hydration of every story
+        run: npm run test:ssr
+
+      - name: What npm would publish
+        run: npm pack --dry-run --ignore-scripts

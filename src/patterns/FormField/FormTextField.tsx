@@ -18,17 +18,17 @@ export interface FormTextFieldProps<TValues extends FieldValues>
    * Shown in green, with a check, once the field has been left with a value
    * that passes validation. For confirmations such as "Name is available".
    */
-  successMessage?: string;
+  successMessage?: string | undefined;
   /**
    * react-hook-form validation rules, for forms that do not use a schema
    * resolver (e.g. `{ required: "namespace:key" }`).
    */
-  rules?: ControllerProps<TValues, FieldPath<TValues>>["rules"];
+  rules?: ControllerProps<TValues, FieldPath<TValues>>["rules"] | undefined;
   /**
    * Validation messages are i18n keys. This turns the stored message into
    * display text; without it the message is shown as is.
    */
-  formatError?: (message: string) => string;
+  formatError?: ((message: string) => string) | undefined;
 }
 
 /** A TextField bound to react-hook-form, with consistent error display. */

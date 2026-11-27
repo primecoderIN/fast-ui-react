@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn } from "storybook/test";
 import { OtpInput } from "@/design-system";
+import { keyboardFocus } from "../keyboard";
 
 const meta = {
   title: "Components/OtpInput",
@@ -51,6 +52,13 @@ export const States: Story = {
 export const FourDigits: Story = {
   args: { length: 4 },
 };
+
+/**
+ * Tab moves to the first box, and on to the next box and out of the input. Typing a digit moves on, Backspace in
+ * an empty box clears the one before and moves to it, and the left and right arrow keys move between boxes, left to
+ * right in every language.
+ */
+export const Keyboard: Story = { ...keyboardFocus("input") };
 
 /** Typing fills the boxes in turn, Backspace steps back, a paste fills them all, and anything but a digit is ignored. */
 export const Interactions: Story = {
@@ -122,5 +130,25 @@ export const ReadOnlyIgnoresPaste: Story = {
     await userEvent.paste("111111");
     await expect(args.onValueChange).not.toHaveBeenCalled();
     await expect(canvas.getByRole("textbox", { name: "Digit 1 of 6" })).toHaveValue("4");
+  },
+};
+
+/** A read only code cannot be typed over or deleted: Backspace, in a box with a digit or in the empty box after them, changes nothing. The arrow keys still move. */
+export const ReadOnlyKeyboard: Story = {
+  tags: ["!autodocs"],
+  args: { value: "4821", readOnly: true },
+  play: async ({ canvas, userEvent, args }) => {
+    const fifth = canvas.getByRole("textbox", { name: "Digit 5 of 6" });
+    await userEvent.click(fifth);
+    await userEvent.keyboard("{Backspace}");
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+    await expect(fifth).toHaveFocus();
+
+    await userEvent.keyboard("{ArrowLeft}");
+    const fourth = canvas.getByRole("textbox", { name: "Digit 4 of 6" });
+    await expect(fourth).toHaveFocus();
+    await userEvent.keyboard("{Backspace}7");
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+    await expect(fourth).toHaveValue("1");
   },
 };

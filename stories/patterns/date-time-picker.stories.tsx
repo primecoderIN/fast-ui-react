@@ -208,6 +208,44 @@ export const Interactions: Story = {
   },
 };
 
+/**
+ * Enter on the field opens the calendar with the focus on the chosen day. The arrow keys move between days, Home
+ * and End to the ends of the week, and the month's name (Shift+Tab twice from the days) opens the list of months
+ * with the focus on the month on show; choosing a month goes back to its days with the focus on its first. Escape
+ * closes the calendar and gives the focus back to the field.
+ */
+export const Keyboard: Story = {
+  tags: ["!autodocs"],
+  play: async ({ canvas, userEvent }) => {
+    const field = canvas.getByRole("button", { name: "Start date: 10/03/2026" });
+    field.focus();
+    await userEvent.keyboard("{Enter}");
+    const panel = await findOpenPopup("dialog", { name: "Choose date" });
+    await waitFor(() => expect(day("2026-03-10")).toHaveFocus());
+
+    // 10 March 2026 is a Tuesday: its week runs from Sunday the 8th to Saturday the 14th.
+    await userEvent.keyboard("{End}");
+    await waitFor(() => expect(day("2026-03-14")).toHaveFocus());
+    await userEvent.keyboard("{Home}");
+    await waitFor(() => expect(day("2026-03-08")).toHaveFocus());
+
+    await userEvent.tab({ shift: true });
+    await userEvent.tab({ shift: true });
+    await expect(within(panel).getByRole("button", { name: /March 2026\. Choose month and year/ })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(within(panel).getByRole("button", { name: "March" })).toHaveFocus());
+    await userEvent.tab();
+    await expect(within(panel).getByRole("button", { name: "April" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(within(panel).getByRole("grid", { name: "April 2026" })).toBeVisible();
+    await waitFor(() => expect(day("2026-04-01")).toHaveFocus());
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await expect(field).toHaveFocus();
+  },
+};
+
 /** A day outside `min` and `max` is marked unavailable and a click on it changes nothing; Done closes. */
 export const BoundsInteractions: Story = {
   ...WithBounds,

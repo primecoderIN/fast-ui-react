@@ -24,6 +24,15 @@ export const Playground: Story = {
     // The colours are the chart tokens, so they follow the theme.
     const stroke = canvasElement.querySelector(".recharts-line-curve")?.getAttribute("stroke");
     await expect(stroke).toBe("var(--fast-chart-1)");
+    // The lines differ by more than colour: the second is dashed, and its legend swatch is the same dashed line.
+    const swatches = canvasElement.querySelectorAll("ul line");
+    await expect(swatches[0]).not.toHaveAttribute("stroke-dasharray");
+    await expect(swatches[1]).toHaveAttribute("stroke-dasharray", "8 4");
+    await waitFor(() => expect(canvasElement.querySelectorAll(".recharts-line-curve")[1]?.getAttribute("stroke-dasharray")).toMatch(/^8(px)?[ ,]+4/));
+    // The ticks are the caption size, from its token.
+    const tick = canvasElement.querySelector(".recharts-cartesian-axis-tick-value");
+    await expect(tick).toHaveAttribute("font-size", "var(--fast-text-caption)");
+    await expect(tick ? getComputedStyle(tick).fontSize : "").toBe(getComputedStyle(document.documentElement).getPropertyValue("--fast-text-caption").trim());
   },
 };
 
@@ -57,6 +66,31 @@ export const CustomColour: Story = {
 
 export const Short: Story = { args: { height: 140, hideGrid: true } };
 
+/** With no data the chart draws its axes only, and its data table has its header and no rows. */
+export const Empty: Story = {
+  args: { data: [] },
+  play: async ({ canvas }) => {
+    await expect(within(canvas.getByRole("table", { name: "Orders and returns per month" })).getAllByRole("row")).toHaveLength(1);
+  },
+};
+
+/**
+ * When the font changes (a theme with another font family, the switch to right to left, a web font that loads),
+ * the chart draws again, so the value axis is measured in the new font.
+ */
+export const FontChangeInteractions: Story = {
+  tags: ["!autodocs"],
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelectorAll(".recharts-line")).toHaveLength(2));
+    const before = canvasElement.querySelector(".recharts-surface");
+    const frame = canvasElement.querySelector<HTMLElement>("[role=group]");
+    if (!frame) throw new Error("No chart");
+    frame.style.fontFamily = '"Courier New", monospace';
+    await waitFor(() => expect(canvasElement.querySelector(".recharts-surface")).not.toBe(before));
+    await waitFor(() => expect(canvasElement.querySelectorAll(".recharts-line")).toHaveLength(2));
+  },
+};
+
 /** The tooltip shows the values of the x value under the pointer. */
 export const Interactions: Story = {
   tags: ["!autodocs"],
@@ -68,5 +102,7 @@ export const Interactions: Story = {
     const box = plot.getBoundingClientRect();
     fireEvent.mouseMove(plot, { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 });
     await waitFor(() => expect(canvasElement.querySelector(".recharts-tooltip-wrapper")?.textContent).toMatch(/Orders.*Returns/));
+    // The plot is always left to right; the tooltip takes the page's direction back for its words.
+    await expect(canvasElement.querySelector(".recharts-tooltip-wrapper > div")).toHaveAttribute("dir", document.documentElement.dir === "rtl" ? "rtl" : "ltr");
   },
 };

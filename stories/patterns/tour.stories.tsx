@@ -74,6 +74,35 @@ export const Playground: Story = {
   },
 };
 
+/**
+ * The focus starts on Next, so Enter goes on. On each later step the focus moves to the step's title, so a screen
+ * reader reads it, and Tab goes on to the buttons. Escape ends the tour, and the focus goes back where it was.
+ */
+export const Keyboard: Story = {
+  tags: ["!autodocs"],
+  args: { open: false },
+  play: async ({ canvas, userEvent, args }) => {
+    const start = canvas.getByRole("button", { name: "Start the tour" });
+    start.focus();
+    await userEvent.keyboard("{Enter}");
+    await findOpenPopup("dialog", { name: "Create an order" });
+    await waitFor(() => expect(screen.getByRole("button", { name: "Next" })).toHaveFocus());
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Find anything" })).toHaveFocus());
+    await expect(args.onStepChange).toHaveBeenLastCalledWith(1);
+    // Back goes away on the first step: the focus is on the title, not lost.
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(screen.getByRole("button", { name: "Back" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Create an order" })).toHaveFocus());
+    await userEvent.keyboard("{Escape}");
+    await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(start).toHaveFocus());
+  },
+};
+
 /** The buttons go on and back; a target may be a selector or a function; the last step's button ends the tour. */
 export const Interactions: Story = {
   tags: ["!autodocs"],

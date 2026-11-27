@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { Controller, type Control, type FieldPath, type FieldValues } from "react-hook-form";
+import { Controller, type Control, type ControllerProps, type FieldPath, type FieldValues } from "react-hook-form";
 import { toErrorText } from "../FormField/error-message";
 import { FieldFrame } from "../FormField/FieldFrame";
 import type { FieldOrientation, FieldSize } from "../FormField/field-types";
@@ -26,21 +26,23 @@ export interface FormDateTimeFieldProps<TValues extends FieldValues>
   control: Control<TValues>;
   name: FieldPath<TValues>;
   label: string;
-  hint?: string;
-  required?: boolean;
-  disabled?: boolean;
+  hint?: string | undefined;
+  required?: boolean | undefined;
+  disabled?: boolean | undefined;
   /** "small" is the compact density. */
-  size?: FieldSize;
+  size?: FieldSize | undefined;
   /** Label above the control (default) or in a column beside it. */
-  orientation?: FieldOrientation;
+  orientation?: FieldOrientation | undefined;
   /** Keep the label for assistive technology only, e.g. a time in a table row. */
-  hideLabel?: boolean;
+  hideLabel?: boolean | undefined;
   /**
    * Offer Clear. By default a field that is not `required` can be cleared and one that is cannot.
    */
-  clearable?: boolean;
+  clearable?: boolean | undefined;
+  /** react-hook-form validation rules, for forms that do not use a schema resolver. */
+  rules?: ControllerProps<TValues, FieldPath<TValues>>["rules"] | undefined;
   /** Turns a stored schema message (such as a translation key) into display text. */
-  formatError?: (message: string) => string;
+  formatError?: ((message: string) => string) | undefined;
 }
 
 /**
@@ -60,6 +62,7 @@ export const FormDateTimeField = <TValues extends FieldValues>({
   orientation,
   hideLabel = false,
   clearable,
+  rules,
   formatError,
   ...pickerProps
 }: FormDateTimeFieldProps<TValues>) => {
@@ -72,6 +75,7 @@ export const FormDateTimeField = <TValues extends FieldValues>({
     <Controller
       control={control}
       name={name}
+      {...(rules ? { rules } : {})}
       render={({ field, fieldState }) => {
         const errorMessage = toErrorText(fieldState.error?.message, formatError);
         const describedBy = [errorMessage === undefined ? null : errorId, hint ? hintId : null]

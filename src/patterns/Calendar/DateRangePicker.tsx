@@ -40,7 +40,7 @@ export interface DateRangePickerProps {
   placeholder?: string | undefined;
   /** The texts of the field and its calendar. English if omitted. */
   labels?: DateRangePickerLabels | undefined;
-  /** date-fns' locale for the names of months and days. English if omitted. */
+  /** date-fns' locale for the names of months and days and the first day of the week. English, with weeks from Sunday, if omitted. */
   locale?: Locale | undefined;
   disabled?: boolean | undefined;
   /**
@@ -50,7 +50,7 @@ export interface DateRangePickerProps {
   invalid?: boolean | undefined;
   size?: FieldSize | undefined;
   /** Replaces the calendar glyph at the end of the field. */
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   id?: string | undefined;
   /** What names the field when there is no visible label. */
   "aria-label"?: string | undefined;
@@ -92,8 +92,11 @@ export const DateRangePicker = ({
   const valueId = useId();
   const isOpen = open && !disabled;
 
+  // A day that cannot be read is written as none, as the calendar treats it.
   const write = (day: string) => formatPickerValue(day, "date", { withSeconds: false, dayMonth: false, locale });
-  const text = value.start === "" ? "" : `${write(value.start)} – ${value.end === "" ? "…" : write(value.end)}`;
+  const start = write(value.start);
+  const end = write(value.end);
+  const text = start === "" ? "" : `${start} – ${end === "" ? "…" : end}`;
   const shown = text === "" ? (placeholder ?? labels.select) : text;
   // The range is the button's text, so a label alone would hide it from a screen reader: name it with both.
   const nameProps = ariaLabelledBy

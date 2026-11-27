@@ -12,11 +12,11 @@ export interface FloatingActionButtonProps {
   /** The accessible name, e.g. "New order". An extended button (with `children`) is named by its text instead. */
   "aria-label"?: string | undefined;
   /** A label beside the glyph, making an extended button. */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
   /** What the button does. Leave it out when `actions` is given: the button then opens a menu. */
   onClick?: (() => void) | undefined;
   /** Menu items (MenuItem and the rest of Menu's parts) the button opens above it, for several actions. */
-  actions?: ReactNode;
+  actions?: ReactNode | undefined;
   /** The corner: the end edge (default; the right, in left to right) or the start edge. */
   position?: "bottom-end" | "bottom-start" | undefined;
   className?: string | undefined;

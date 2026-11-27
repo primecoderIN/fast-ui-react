@@ -28,6 +28,7 @@ export interface QRCodeProps {
   background?: string | undefined;
   /** The blank border around the code, in modules. Scanners need four (the default). */
   quietZone?: number | undefined;
+  /** Extra classes for the code's SVG. Merged last. */
   className?: string | undefined;
 }
 

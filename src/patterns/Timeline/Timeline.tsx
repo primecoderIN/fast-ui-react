@@ -9,7 +9,7 @@ export interface TimelineEvent {
   /** What happened: "Order shipped". */
   title: string;
   /** More about it. */
-  description?: ReactNode;
+  description?: ReactNode | undefined;
   /** When, as the person reads it: "Today, 14:05". */
   time?: string | undefined;
   /** The same moment for machines, a date or date and time: "2026-10-24T14:05". Written on the `<time>` element. */
@@ -17,7 +17,7 @@ export interface TimelineEvent {
   /** Colours the event's dot: success for what went well, error for a failure. Neutral if omitted. */
   tone?: ToneName | undefined;
   /** A glyph in the dot, sized by the dot. Without one the dot is a plain mark. */
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
 }
 
 export interface TimelineProps {

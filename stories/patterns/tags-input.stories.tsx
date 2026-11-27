@@ -117,3 +117,19 @@ export const ValidationInteractions: Story = {
     await expect(canvas.getByText('value: ["jane@example.com"]')).toBeVisible();
   },
 };
+
+/** The Enter that confirms an input method's characters (Japanese, Chinese, Korean) does not end the tag; the next Enter does. */
+export const CompositionInteractions: Story = {
+  tags: ["!autodocs"],
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByRole("textbox", { name: "Keywords" });
+    await userEvent.type(input, "東京");
+    // The Enter an input method sends while it composes. A test browser has no input method, so the story sends it.
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true, cancelable: true }));
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+    await expect(input).toHaveValue("東京");
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(["東京"]);
+    await expect(input).toHaveValue("");
+  },
+};

@@ -58,16 +58,60 @@ export const Invalid: Story = {
   },
 };
 
-/** `successMessage` shows in green, with a check, as the input's description; the app decides when it applies. */
+/**
+ * `successMessage` shows in green, with a check, as the input's description; the app decides when it applies. It
+ * sits in a polite live region that is there before it is, so a screen reader announces it when it appears.
+ */
 export const WithSuccess: Story = {
   args: { label: "Username", value: "jane.doe", successMessage: "This username is available" },
   play: async ({ canvas }) => {
+    await expect(canvas.getByRole("textbox", { name: "Username" })).toHaveAccessibleDescription("This username is available");
+    await expect(canvas.getByRole("status")).toHaveTextContent("This username is available");
+  },
+};
+
+/** The live region for a confirmation is there, empty, while there is none, so the confirmation is announced when it comes. */
+export const SuccessRegionInteractions: Story = {
+  tags: ["!autodocs"],
+  args: { label: "Username" },
+  render: function Render({ value: initial = "", onValueChange, ...args }: Args) {
+    const [value, setValue] = useState(initial);
+    return (
+      <TextField
+        {...args}
+        value={value}
+        onValueChange={(next) => {
+          setValue(next);
+          onValueChange(next);
+        }}
+        {...(value.length >= 3 ? { successMessage: "This username is available" } : {})}
+      />
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const region = canvas.getByRole("status");
+    await expect(region).toBeEmptyDOMElement();
+    await userEvent.type(canvas.getByRole("textbox", { name: "Username" }), "jane");
+    await expect(canvas.getByRole("status")).toBe(region);
+    await expect(region).toHaveTextContent("This username is available");
     await expect(canvas.getByRole("textbox", { name: "Username" })).toHaveAccessibleDescription("This username is available");
   },
 };
 
 export const Disabled: Story = {
   args: { disabled: true, value: "Website redesign" },
+};
+
+/** `readOnly`: the text is shown on the soft grey box and can be focused and copied, but not changed. */
+export const ReadOnly: Story = {
+  args: { readOnly: true, value: "Website redesign" },
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByRole("textbox", { name: "Project name" });
+    await expect(input).toHaveAttribute("readonly");
+    await userEvent.type(input, " v2");
+    await expect(input).toHaveValue("Website redesign");
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+  },
 };
 
 /** The box shows the focus ring around the whole field. The label, hint and message are tied to the input. */

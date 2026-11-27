@@ -12,9 +12,9 @@ interface PopoverProps {
   /** Accessible name of the panel. */
   "aria-label": string;
   /** Which edge of the trigger the panel lines up with. */
-  align?: "start" | "center" | "end";
+  align?: "start" | "center" | "end" | undefined;
   /** Extra classes for the panel, e.g. its width. */
-  className?: string;
+  className?: string | undefined;
 }
 
 /**

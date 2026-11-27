@@ -31,12 +31,12 @@ const stateIconVariants = cva("inline-flex shrink-0 items-center justify-center 
   defaultVariants: { size: "medium", tone: "neutral" },
 });
 
-interface StateIconProps {
+export interface StateIconProps {
   /** An icon sized by font-size, e.g. a lucide icon. Decorative: hidden from assistive technology. */
   icon: ReactNode;
-  tone?: ToneName;
-  size?: "small" | "medium";
-  className?: string;
+  tone?: ToneName | undefined;
+  size?: "small" | "medium" | undefined;
+  className?: string | undefined;
 }
 
 /** An icon on a round tinted disc: the mark of an empty, success, error or confirmation state. */

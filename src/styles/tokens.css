@@ -60,8 +60,8 @@
   /* ---------- Surfaces and borders ---------- */
   --fast-bg: #ffffff;
   --fast-surface: #ffffff;
-  /* Row hover: a breath of teal. */
-  --fast-surface-hover: #f8fdfd;
+  /* Row hover: a breath of the primary on the surface, so it follows a branding (#f7fdfd with the teal). */
+  --fast-surface-hover: color-mix(in srgb, var(--fast-primary) 3%, var(--fast-surface));
   /* --soft: the page, read-only fields, quiet panels inside a card. */
   --fast-bg-subtle: #f3f6f8;
   /* Table headers and progress tracks. */
@@ -75,7 +75,8 @@
   --fast-line: #d9e0e5;
   --fast-line-strong: #cfd8df;
   --fast-line-subtle: #e5e9ec;
-  --fast-selected: #e9fbfa;
+  /* A selected row: the light primary, so it follows a branding. */
+  --fast-selected: var(--fast-primary-light);
   --fast-overlay: rgba(17, 24, 39, 0.62);
   /* The light veil behind a drawer. */
   --fast-scrim: rgba(17, 24, 39, 0.12);
@@ -86,6 +87,8 @@
   --fast-destructive-hover: #b91c1c;
   --fast-destructive-active: #991b1b;
   --fast-destructive-disabled: #fca5a5;
+  /* Text and icons on a destructive or error-solid fill. */
+  --fast-on-destructive: #ffffff;
 
   /* ---------- Focus ---------- */
   /* The keyboard ring; 3.7:1 on white. */
@@ -117,7 +120,9 @@
   --fast-tone-error-border: #fecaca;
   --fast-tone-error-text: #b91c1c;
 
-  /* Info is the teal: the "Update" notification, the Active status. */
+  /* Like the other tones, info stays fixed when a branding changes the primary, so a red or green brand never
+     makes information look like an error or a success. What is drawn in the brand's colour uses `primary-*`. */
+  /* Info is the default teal: the "Update" notification, the Active status. */
   --fast-tone-info-solid: #00c5c1;
   --fast-tone-info-tint: #e9fbfa;
   --fast-tone-info-wash: #f6ffff;
@@ -237,8 +242,10 @@
   --fast-text-h4-font-weight: 600;
   --fast-text-body-lg: 16px;
   --fast-text-body-lg-line-height: 150%;
+  /* The page's own text too (global.css). Its line height is a ratio, not a percentage, so an element inside with
+     another font size and no line height of its own scales it instead of inheriting a fixed 21px. */
   --fast-text-body: 14px;
-  --fast-text-body-line-height: 150%;
+  --fast-text-body-line-height: 1.5;
   --fast-text-body-sm: 13px;
   --fast-text-body-sm-line-height: 150%;
   --fast-text-caption: 12px;
@@ -266,6 +273,10 @@
   --fast-text-section: 18px;
   --fast-text-section-line-height: 1.5;
   --fast-text-section-font-weight: 700;
+  /* A summary figure (Stat): large type, so the `primary-large` shade holds 3:1. */
+  --fast-text-figure: 24px;
+  --fast-text-figure-line-height: 1.5;
+  --fast-text-figure-font-weight: 700;
 }
 
 /* Inter has no Hebrew glyphs; Hebrew uses Arial. */
@@ -307,7 +318,8 @@
 
   --fast-bg: #1a1d24;
   --fast-surface: #1a1d24;
-  --fast-surface-hover: #1f2a2e;
+  /* A little more of the primary than in the light theme, so the hover shows on the dark surface. */
+  --fast-surface-hover: color-mix(in srgb, var(--fast-primary) 7%, var(--fast-surface));
   --fast-bg-subtle: #262b35;
   --fast-bg-muted: #2a303b;
   --fast-bg-faint: #1e222a;
@@ -316,7 +328,8 @@
   --fast-line: #2f3542;
   --fast-line-strong: #424959;
   --fast-line-subtle: #2a303b;
-  --fast-selected: #0d2f33;
+  /* A selected row: the pale primary (#0d2f33 with the teal), so it follows a branding. */
+  --fast-selected: var(--fast-primary-pale);
   --fast-overlay: rgba(0, 0, 0, 0.6);
   --fast-scrim: rgba(0, 0, 0, 0.35);
 

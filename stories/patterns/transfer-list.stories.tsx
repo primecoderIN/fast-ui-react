@@ -60,6 +60,42 @@ export const Empty: Story = { args: { value: [] } };
 
 export const Disabled: Story = { args: { disabled: true } };
 
+/** Each box and button is a Tab stop: Space ticks an item, and Enter on an arrow moves what is ticked. */
+export const Keyboard: Story = {
+  tags: ["!autodocs"],
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    await expect(canvas.getByRole("checkbox", { name: "Write" })).toHaveFocus();
+    await userEvent.keyboard(" ");
+    await expect(canvas.getByRole("checkbox", { name: "Write" })).toBeChecked();
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(canvas.getByRole("checkbox", { name: "Invite people" })).toHaveFocus();
+    // Billing is disabled, so the next stop is the first arrow.
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "Add all" })).toHaveFocus();
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "Add selected" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.getByText('value: ["read","write"]')).toBeVisible();
+  },
+};
+
+/** An app's ids may hold spaces: each box is still named by its own row. */
+export const SpacedIds: Story = {
+  args: {
+    items: [
+      { id: "can read", label: "Read files" },
+      { id: "can write", label: "Write files" },
+    ],
+    value: ["can write"],
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("checkbox", { name: "Read files" })).toBeInTheDocument();
+    await expect(canvas.getByRole("checkbox", { name: "Write files" })).toBeInTheDocument();
+  },
+};
+
 /** Tick items and press the arrow; the double arrows move every item that can move, and a disabled item stays. */
 export const Interactions: Story = {
   tags: ["!autodocs"],

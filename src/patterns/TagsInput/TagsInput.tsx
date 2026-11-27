@@ -153,6 +153,9 @@ export const TagsInput = ({
           } else setDraft(text);
         }}
         onKeyDown={(event) => {
+          // While an input method composes (Japanese, Chinese, Korean), Enter and Backspace are the input method's:
+          // Enter confirms the characters, it does not end the tag.
+          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
           if (event.key === "Enter" && draft.trim() !== "") {
             // Enter ends a tag, not the form.
             event.preventDefault();

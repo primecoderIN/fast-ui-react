@@ -25,7 +25,7 @@ const cardVariants = cva(
     variants: {
       variant: {
         standard: "border-line bg-surface text-fg",
-        info: "border-primary-light bg-primary-pale text-info-text",
+        info: "border-primary-light bg-primary-pale text-primary-text",
         action: "border-transparent bg-primary text-on-primary hover:shadow-action",
       },
       padding: {
@@ -44,8 +44,8 @@ const cardVariants = cva(
 );
 
 export interface CardProps extends ComponentPropsWithoutRef<"div"> {
-  variant?: CardVariant;
-  padding?: CardPadding;
+  variant?: CardVariant | undefined;
+  padding?: CardPadding | undefined;
 }
 
 /**

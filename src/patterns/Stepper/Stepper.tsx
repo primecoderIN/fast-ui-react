@@ -41,7 +41,7 @@ const INDICATOR: Record<Status, string> = {
   complete: "bg-primary text-on-primary",
   current: "border-2 border-primary bg-surface text-primary-text",
   upcoming: "border border-line-strong bg-surface text-fg-secondary",
-  error: "bg-error-solid text-white",
+  error: "bg-error-solid text-on-destructive",
 };
 
 /**
@@ -66,7 +66,9 @@ export const Stepper = ({
       className={cn("m-0 flex list-none p-0", isVertical ? "flex-col" : "w-full items-start gap-2", className)}
     >
       {steps.map((step, index) => {
-        const status: Status = step.error ? "error" : index < current ? "complete" : index === current ? "current" : "upcoming";
+        // The current step stays `aria-current` when it also has an error: the error decides only how it is drawn.
+        const isCurrent = index === current;
+        const status: Status = step.error ? "error" : index < current ? "complete" : isCurrent ? "current" : "upcoming";
         const isLast = index === steps.length - 1;
         const isDone = index < current;
         const statusText = status === "complete" ? labels.completed : status === "error" ? labels.error : undefined;
@@ -97,7 +99,7 @@ export const Stepper = ({
         return (
           <li
             key={step.id}
-            {...(status === "current" ? { "aria-current": "step" as const } : {})}
+            {...(isCurrent ? { "aria-current": "step" as const } : {})}
             className={cn(
               "relative flex min-w-0 gap-3",
               isVertical ? "items-start pb-6 last:pb-0" : cn("items-start", isLast ? "flex-none" : "flex-1"),

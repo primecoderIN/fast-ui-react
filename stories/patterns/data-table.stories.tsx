@@ -123,8 +123,8 @@ export const Selection: Story = {
 };
 
 /**
- * `onRowActivate` makes a row a Tab stop that a click, Enter or Space activates; here it opens the row's
- * panel (`expansion`), which the caller keeps.
+ * `expansion` gives each row a disclosure button at the start of its first cell, named by `toggleLabel` and
+ * saying whether it is open; a click elsewhere in the row opens or closes it too. The caller keeps the open rows.
  */
 export const Expandable: Story = {
   render: function Render(args) {
@@ -133,15 +133,16 @@ export const Expandable: Story = {
       <Card padding="none">
         <DataTable
           {...args}
-          onRowActivate={(project) => {
-            setOpenIds((current) => {
-              const next = new Set(current);
-              if (next.has(project.id)) next.delete(project.id);
-              else next.add(project.id);
-              return next;
-            });
-          }}
           expansion={{
+            onExpandedChange: (project, expanded) => {
+              setOpenIds((current) => {
+                const next = new Set(current);
+                if (expanded) next.add(project.id);
+                else next.delete(project.id);
+                return next;
+              });
+            },
+            toggleLabel: (project) => `Details of ${project.name}`,
             isExpanded: (project) => openIds.has(project.id),
             render: (project) => (
               <p className="m-0 text-body-sm text-fg-secondary">
@@ -228,22 +229,51 @@ export const SelectionInteractions: Story = {
   },
 };
 
-/** Enter on a row opens its panel under it and Enter again closes it; the row stays focused. */
+/**
+ * The disclosure button opens the row's panel and says so (`aria-expanded`, `aria-controls`); Enter again closes
+ * it, and the button keeps the focus. A click elsewhere in the row opens it too.
+ */
 export const ExpansionInteractions: Story = {
   ...Expandable,
   tags: ["!autodocs"],
   play: async ({ canvas, userEvent }) => {
+    const panelText = "Mobile app: 32 tasks, owned by John Smith.";
+    const button = canvas.getByRole("button", { name: "Details of Mobile app" });
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+    await expect(button).not.toHaveAttribute("aria-controls");
+    button.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.getByText(panelText)).toBeVisible();
+    await expect(button).toHaveAttribute("aria-expanded", "true");
+    const panelId = button.getAttribute("aria-controls") ?? "";
+    await expect(document.getElementById(panelId)).toHaveTextContent(panelText);
+    await expect(button).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.queryByText(panelText)).not.toBeInTheDocument();
+
+    // The row itself is a pointer convenience, not a Tab stop.
     const row = canvas.getByRole("row", { name: /Mobile app/ });
+    await expect(row).not.toHaveAttribute("tabindex");
+    await userEvent.click(within(row).getByText("John Smith"));
+    await expect(canvas.getByText(panelText)).toBeVisible();
+    await expect(button).toHaveAttribute("aria-expanded", "true");
+  },
+};
+
+/** Tab reaches each sortable header's button in turn; Enter or Space sorts by it. */
+export const Keyboard: Story = {
+  tags: ["!autodocs"],
+  play: async ({ canvas, userEvent, args }) => {
+    const name = canvas.getByRole("button", { name: "Name" });
     await userEvent.tab();
-    await userEvent.tab();
-    await userEvent.tab();
-    await userEvent.tab();
-    await expect(row).toHaveFocus();
+    await expect(name).toHaveFocus();
     await userEvent.keyboard("{Enter}");
-    await expect(canvas.getByText("Mobile app: 32 tasks, owned by John Smith.")).toBeVisible();
-    await expect(row).toHaveFocus();
-    await userEvent.keyboard("{Enter}");
-    await expect(canvas.queryByText("Mobile app: 32 tasks, owned by John Smith.")).not.toBeInTheDocument();
+    await expect(args.onSortChange).toHaveBeenLastCalledWith("name");
+    await expect(canvas.getByRole("columnheader", { name: "Name" })).toHaveAttribute("aria-sort", "ascending");
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "Owner" })).toHaveFocus();
+    await userEvent.keyboard(" ");
+    await expect(canvas.getByRole("columnheader", { name: "Owner" })).toHaveAttribute("aria-sort", "ascending");
   },
 };
 

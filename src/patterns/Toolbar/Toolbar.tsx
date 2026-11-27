@@ -34,9 +34,9 @@ export const Toolbar = ({ children, "aria-label": ariaLabel, orientation = "hori
 
 export interface ToolbarButtonProps {
   /** The label. Leave it out for a glyph alone, and give `aria-label`. */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
   /** A glyph before the label. */
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   onClick?: (() => void) | undefined;
   /** For a button that stays on (bold): whether it is on. It sets `aria-pressed`. Leave it out for an action. */
   pressed?: boolean | undefined;

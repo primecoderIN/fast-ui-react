@@ -8,8 +8,9 @@ import type { ToneName } from "../../types/tone";
 export type IconTileTone = ToneName | "brand" | "accent" | "sky";
 
 /**
- * Figma's icon tiles: a 32px tile with a 9px radius (a module row), 38px with
- * 10px (a section heading) and 42px with 12px (a dialog header). Brand is the
+ * Figma's icon tiles: a 32px tile (a module row), 38px (a section heading) and
+ * 42px (a dialog header), with the `md`, `tile` and `lg` radii (8, 10 and 12px by
+ * default; Figma's small tile has 9px, between two tokens). Brand is the
  * light teal with the deeper teal glyph; a tone is its tint with its solid
  * colour. The icon is decorative, so it needs no text contrast; the yellow
  * tones use `accent-strong` because the accent itself disappears on its tint.
@@ -17,7 +18,7 @@ export type IconTileTone = ToneName | "brand" | "accent" | "sky";
 const iconTileVariants = cva("inline-flex shrink-0 items-center justify-center", {
   variants: {
     size: {
-      small: "size-8 rounded-[9px] text-[16px]",
+      small: "size-8 rounded-md text-[16px]",
       medium: "size-9.5 rounded-tile text-[18px]",
       large: "size-10.5 rounded-lg text-[20px]",
     },
@@ -37,12 +38,12 @@ const iconTileVariants = cva("inline-flex shrink-0 items-center justify-center",
   defaultVariants: { size: "medium", tone: "brand" },
 });
 
-interface IconTileProps {
+export interface IconTileProps {
   /** An icon sized by font-size. Decorative: hidden from assistive technology. */
   icon: ReactNode;
-  tone?: IconTileTone;
-  size?: "small" | "medium" | "large";
-  className?: string;
+  tone?: IconTileTone | undefined;
+  size?: "small" | "medium" | "large" | undefined;
+  className?: string | undefined;
 }
 
 /** An icon on a rounded tinted square, to head a card, a section or a row. */

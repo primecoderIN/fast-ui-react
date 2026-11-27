@@ -56,12 +56,18 @@ export const Playground: Story = {};
 
 export const WithHint: Story = { args: { hint: "PDF or images.", required: true } };
 
-/** The message is the drop area's description and an alert; the label and the border turn red. */
+/**
+ * The message is an alert, and with the hint it describes the drop area and the Browse button, which is what takes
+ * the focus; the label and the border turn red.
+ */
 export const Invalid: Story = {
   args: { required: true, hint: "PDF or images.", error: "Attach at least one file" },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("alert")).toHaveTextContent("Attach at least one file");
     await expect(canvas.getByRole("group", { name: /Attachments/ })).toHaveAccessibleDescription(/Attach at least one file/);
+    const browse = canvas.getByRole("button", { name: "Browse files" });
+    await expect(browse).toHaveAccessibleDescription(/Attach at least one file/);
+    await expect(browse).toHaveAccessibleDescription(/PDF or images\./);
   },
 };
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLayoutEffect, useRef } from "react";
 import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { cn } from "../../utils/cn";
 
@@ -21,16 +22,19 @@ export interface SliderProps<TValue extends SliderValue = number> {
   onValueChange: (value: TValue extends number ? number : number[]) => void;
   /** Called once a drag or key press ends: the moment to save, where `onValueChange` would be too often. */
   onValueCommitted?: ((value: TValue extends number ? number : number[]) => void) | undefined;
+  /** The least value, at the start of the track (Home goes there). Default 0. */
   min?: number | undefined;
+  /** The greatest value, at the end of the track (End goes there). Default 100. */
   max?: number | undefined;
   /** What one arrow key press changes. Default 1. */
   step?: number | undefined;
-  /** What Page Up and Page Down (or Shift and an arrow) change. Default 10 times `step`. */
+  /** What Page Up and Page Down (or Shift and an arrow) change. Default 10. */
   largeStep?: number | undefined;
   /** The least distance between two thumbs of a range, in steps. */
   minStepsBetweenValues?: number | undefined;
+  /** Greys the slider out; its thumbs cannot be moved or focused. */
   disabled?: boolean | undefined;
-  /** Marks the slider invalid for assistive technology. */
+  /** Marks each thumb's range input invalid (`aria-invalid`) for assistive technology. */
   invalid?: boolean | undefined;
   /** Writes a value as text for a screen reader, e.g. `(text) => `${text} km``. The number as formatted if omitted. */
   getValueText?: ((formattedValue: string, value: number, index: number) => string) | undefined;
@@ -38,7 +42,7 @@ export interface SliderProps<TValue extends SliderValue = number> {
   "aria-label"?: string | undefined;
   /** The id of the element that names the slider, such as a field's label. */
   "aria-labelledby"?: string | undefined;
-  /** The ids of the field's message and hint, read after the name. */
+  /** The ids of the field's message and hint, read after the name. Given to each thumb's range input. */
   "aria-describedby"?: string | undefined;
   /** Names the thumbs of a range in order, e.g. ["Minimum price", "Maximum price"]. */
   thumbLabels?: readonly string[] | undefined;
@@ -46,7 +50,12 @@ export interface SliderProps<TValue extends SliderValue = number> {
   name?: string | undefined;
   /** The slider was left. */
   onBlur?: (() => void) | undefined;
+  /**
+   * The id of the first thumb's element: the `<div>` drawn on the track, not the range input inside it, whose id
+   * Base UI sets. So a `<label htmlFor>` cannot name the slider; name it with `aria-labelledby` or `aria-label`.
+   */
   id?: string | undefined;
+  /** Classes for the slider's outer element (the full-width group around the track), merged last. */
   className?: string | undefined;
 }
 
@@ -77,6 +86,23 @@ export const Slider = <TValue extends SliderValue = number>({
   className,
 }: SliderProps<TValue>) => {
   const thumbs = typeof value === "number" ? 1 : value.length;
+  const inputs = useRef<(HTMLInputElement | null)[]>([]);
+  const markedInvalid = useRef(new WeakSet<HTMLInputElement>());
+
+  // Base UI gives the range inputs `aria-invalid` only from a Field around the slider, and passes no other attribute
+  // to them, so a slider on its own marks them here. An attribute a Field set is left to the Field.
+  useLayoutEffect(() => {
+    for (const input of inputs.current.slice(0, thumbs)) {
+      if (!input) continue;
+      if (invalid && !input.hasAttribute("aria-invalid")) {
+        input.setAttribute("aria-invalid", "true");
+        markedInvalid.current.add(input);
+      } else if (!invalid && markedInvalid.current.has(input)) {
+        input.removeAttribute("aria-invalid");
+        markedInvalid.current.delete(input);
+      }
+    }
+  });
 
   return (
     <BaseSlider.Root
@@ -99,8 +125,6 @@ export const Slider = <TValue extends SliderValue = number>({
       disabled={disabled}
       {...(name ? { name } : {})}
       {...(ariaLabelledBy ? { "aria-labelledby": ariaLabelledBy } : {})}
-      {...(ariaDescribedBy ? { "aria-describedby": ariaDescribedBy } : {})}
-      aria-invalid={invalid || undefined}
       className={cn("w-full", className)}
     >
       <BaseSlider.Control className="flex w-full touch-none items-center py-2 select-none data-disabled:cursor-not-allowed">
@@ -110,7 +134,11 @@ export const Slider = <TValue extends SliderValue = number>({
             <BaseSlider.Thumb
               key={index}
               index={index}
+              inputRef={(input: HTMLInputElement | null) => {
+                inputs.current[index] = input;
+              }}
               {...(index === 0 && id ? { id } : {})}
+              {...(ariaDescribedBy ? { "aria-describedby": ariaDescribedBy } : {})}
               {...(thumbLabels?.[index] ? { "aria-label": thumbLabels[index] } : {})}
               {...(thumbs === 1 && ariaLabel && !thumbLabels?.[0] ? { "aria-label": ariaLabel } : {})}
               {...(getValueText ? { getAriaValueText: getValueText } : {})}

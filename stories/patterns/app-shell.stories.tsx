@@ -1,10 +1,11 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, waitFor } from "storybook/test";
+import { expect, screen, waitFor, within } from "storybook/test";
 import { Home, Package, PanelLeft, Settings } from "lucide-react";
 import { AppShell, Button, Container, SideNav, Stack, Typography } from "@/design-system";
+import { findOpenPopup } from "../popup";
 
-const labels = { navigation: "Main navigation", openNavigation: "Open menu", skipToContent: "Skip to content" };
+const labels = { navigation: "Main navigation", openNavigation: "Open menu", closeNavigation: "Close menu", skipToContent: "Skip to content" };
 
 // The app keeps the drawer's state and the bar's width; the story does the same.
 const meta = {
@@ -93,6 +94,33 @@ export const SkipLink: Story = {
     await expect(skip).toHaveFocus();
     await expect(skip).toBeVisible();
     await expect(skip).toHaveAttribute("href", `#${canvas.getByRole("main").id}`);
+  },
+};
+
+/**
+ * On a narrow screen (a 320px phone here) the navigation is a drawer. The header's menu button opens it, and the
+ * drawer's own close button (`labels.closeNavigation`) closes it, for a touch screen reader that has no Escape key;
+ * the focus goes back to the menu button. Escape closes it too.
+ */
+export const NarrowDrawer: Story = {
+  tags: ["!autodocs"],
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvas, userEvent }) => {
+    const menu = canvas.getByRole("button", { name: "Open menu" });
+    await expect(menu).toBeVisible();
+    await expect(menu).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(menu);
+    const drawer = await findOpenPopup("dialog", { name: "Main navigation" });
+    await expect(within(drawer).getByRole("navigation", { name: "Main" })).toBeVisible();
+    await userEvent.click(within(drawer).getByRole("button", { name: "Close menu" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(menu).toHaveFocus());
+
+    menu.focus();
+    await userEvent.keyboard("{Enter}");
+    await findOpenPopup("dialog", { name: "Main navigation" });
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   },
 };
 

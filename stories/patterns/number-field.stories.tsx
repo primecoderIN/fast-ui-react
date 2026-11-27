@@ -65,6 +65,30 @@ export const Invalid: Story = {
 
 export const Disabled: Story = { args: { disabled: true } };
 
+/** `readOnly`: the number is shown and can be focused and copied, but neither typing, the arrow keys nor the buttons change it. */
+export const ReadOnly: Story = {
+  args: { readOnly: true },
+  play: async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByRole("textbox", { name: "Quantity" });
+    await expect(input).toHaveAttribute("readonly");
+    input.focus();
+    await userEvent.keyboard("{ArrowUp}");
+    await userEvent.click(canvas.getByRole("button", { name: "Increase quantity" }));
+    await expect(input).toHaveValue("2");
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+  },
+};
+
+/** A negative number keeps its minus sign in front in a right-to-left language too: the number reads left to right. */
+export const Negative: Story = {
+  args: { value: -5, "aria-label": "Temperature change", labels: { increment: "Warmer", decrement: "Colder" } },
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("textbox", { name: "Temperature change" });
+    await expect(input).toHaveValue("-5");
+    await expect(input).toHaveAttribute("dir", "ltr");
+  },
+};
+
 /** Tab moves to the input; the up and down arrow keys step it, Shift with them takes a large step, Home and End go to `min` and `max`. */
 export const Keyboard: Story = { ...keyboardFocus("input") };
 

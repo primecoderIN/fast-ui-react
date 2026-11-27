@@ -100,3 +100,42 @@ export const PointerAndEscapeInteractions: Story = {
     await expect(canvas.queryByRole("listbox")).not.toBeInTheDocument();
   },
 };
+
+/** Leaving the text area closes the list; coming back to the mention shows it again. */
+export const BlurInteractions: Story = {
+  tags: ["!autodocs"],
+  play: async ({ canvas, userEvent }) => {
+    const box = canvas.getByRole("textbox", { name: "Comment" });
+    await userEvent.type(box, "Ask @ja");
+    await expect(canvas.getByRole("listbox", { name: "Comment" })).toBeVisible();
+    // A click elsewhere on the page (Tab would choose the suggestion).
+    await userEvent.click(canvas.getByText(/^value:/));
+    await expect(box).not.toHaveFocus();
+    await expect(canvas.queryByRole("listbox")).not.toBeInTheDocument();
+    await expect(box).not.toHaveAttribute("aria-activedescendant");
+    // Back in the text area, with the caret at the end of the mention.
+    await userEvent.click(box);
+    await userEvent.keyboard("{End}");
+    await expect(canvas.getByRole("listbox")).toBeVisible();
+    // A click on an option still chooses it: the press does not take the focus from the text area.
+    await userEvent.click(canvas.getByRole("option", { name: /Jack Ryan/ }));
+    await expect(canvas.getByText('value: "Ask @Jack Ryan "')).toBeVisible();
+    await expect(box).toHaveFocus();
+  },
+};
+
+/** A list closed with Escape stays closed for that mention only: the next "@" opens it again. */
+export const EscapeThenNewMentionInteractions: Story = {
+  tags: ["!autodocs"],
+  play: async ({ canvas, userEvent }) => {
+    const box = canvas.getByRole("textbox", { name: "Comment" });
+    await userEvent.type(box, "@j");
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.queryByRole("listbox")).not.toBeInTheDocument();
+    await userEvent.keyboard("a");
+    await expect(canvas.queryByRole("listbox")).not.toBeInTheDocument();
+    // The mention is deleted and typed again where it was: a new one, so the list opens.
+    await userEvent.keyboard("{Backspace}{Backspace}{Backspace}@j");
+    await expect(canvas.getByRole("listbox")).toBeVisible();
+  },
+};

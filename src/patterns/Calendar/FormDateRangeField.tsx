@@ -24,19 +24,19 @@ export interface FormDateRangeFieldProps<TValues extends FieldValues>
   control: Control<TValues>;
   name: FieldPath<TValues>;
   label: string;
-  hint?: string;
-  required?: boolean;
+  hint?: string | undefined;
+  required?: boolean | undefined;
   /** Label above the control (default) or in a column beside it. */
-  orientation?: FieldOrientation;
+  orientation?: FieldOrientation | undefined;
   /** Keep the label for assistive technology only. */
-  hideLabel?: boolean;
+  hideLabel?: boolean | undefined;
   /**
    * react-hook-form validation rules, for forms that do not use a schema resolver. The value is an object that is
    * never empty, so `required` does not apply: use `validate`, e.g. `(range) => range.end !== "" || "Pick both days"`.
    */
-  rules?: ControllerProps<TValues, FieldPath<TValues>>["rules"];
+  rules?: ControllerProps<TValues, FieldPath<TValues>>["rules"] | undefined;
   /** Turns a stored schema message (an i18n key) into display text. */
-  formatError?: (message: string) => string;
+  formatError?: ((message: string) => string) | undefined;
 }
 
 const EMPTY: DateRangeValue = { start: "", end: "" };

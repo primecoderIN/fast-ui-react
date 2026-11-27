@@ -3,6 +3,7 @@
 import {
   Controller,
   type Control,
+  type ControllerProps,
   type FieldPath,
   type FieldValues,
 } from "react-hook-form";
@@ -12,8 +13,14 @@ export interface FormSwitchFieldProps<TValues extends FieldValues>
   extends Omit<SwitchFieldProps, "name" | "checked" | "onCheckedChange" | "onBlur" | "invalid" | "inputRef"> {
   control: Control<TValues>;
   name: FieldPath<TValues>;
+  /**
+   * react-hook-form validation rules, for forms that do not use a schema resolver (e.g. `{ validate: ... }`). A
+   * switch shows no message: a rule that fails marks the switch invalid for assistive technology only, so say why
+   * near it.
+   */
+  rules?: ControllerProps<TValues, FieldPath<TValues>>["rules"] | undefined;
   /** Called after the value changes, e.g. to clear the fields the switch controls. */
-  onCheckedChange?: (checked: boolean) => void;
+  onCheckedChange?: ((checked: boolean) => void) | undefined;
 }
 
 /**
@@ -23,6 +30,7 @@ export interface FormSwitchFieldProps<TValues extends FieldValues>
 export const FormSwitchField = <TValues extends FieldValues>({
   control,
   name,
+  rules,
   onCheckedChange,
   hideLabel = false,
   disabled = false,
@@ -31,6 +39,7 @@ export const FormSwitchField = <TValues extends FieldValues>({
   <Controller
     control={control}
     name={name}
+    {...(rules ? { rules } : {})}
     render={({ field, fieldState }) => (
       <SwitchField
         {...switchProps}

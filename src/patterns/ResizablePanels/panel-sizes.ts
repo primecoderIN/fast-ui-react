@@ -41,3 +41,23 @@ export const dividerRange = (sizes: readonly number[], index: number, minimums: 
   const pair = (sizes[index] ?? 0) + (sizes[index + 1] ?? 0);
   return { min: minimums[index] ?? 0, max: pair - (minimums[index + 1] ?? 0) };
 };
+
+/**
+ * The sizes after the panels changed (one added, one removed): a panel that was there keeps its size, a new one
+ * takes its `defaultSize`, or a share when it has none, and the result is scaled to add up to 100 again.
+ */
+export const reconcileSizes = (
+  previous: { ids: readonly string[]; sizes: readonly number[] },
+  panels: readonly { id: string; defaultSize?: number | undefined }[],
+): number[] =>
+  normalizeSizes(
+    panels.length,
+    panels.map((panel) => {
+      const at = previous.ids.indexOf(panel.id);
+      return at === -1 ? panel.defaultSize : previous.sizes[at];
+    }),
+  );
+
+/** Whether the panels are still the ones, in the same order, that `ids` lists. */
+export const sameIds = (ids: readonly string[], panels: readonly { id: string }[]): boolean =>
+  ids.length === panels.length && panels.every((panel, index) => panel.id === ids[index]);

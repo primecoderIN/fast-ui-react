@@ -1,13 +1,18 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useDirection } from "@base-ui/react/direction-provider";
 import { cn } from "../../utils/cn";
 import { clampGaugeValue, gaugeBandColor, gaugeFraction, type GaugeBand } from "./gauge-math";
 
 export type { GaugeBand } from "./gauge-math";
 
 export interface GaugeChartProps {
-  /** The value to show. A value outside the range is drawn at the nearer end, and still announced as it is. */
+  /**
+   * The value to show. A value outside the range is drawn at the nearer end, and the meter's value
+   * (`aria-valuenow`) is held in the range too (a value that is not a number counts as the minimum), while its text
+   * (`aria-valuetext`) still says the value as it is.
+   */
   value: number;
   /** The least the gauge can show. Default 0. */
   min?: number | undefined;
@@ -28,11 +33,12 @@ export interface GaugeChartProps {
   /** The arc's colour when there are no bands: a CSS colour or variable. The first chart token if omitted. */
   color?: string | undefined;
   /** Under the value, in the middle: what it is, e.g. "CPU load". Hidden from a screen reader, which has `aria-label`. */
-  label?: ReactNode;
+  label?: ReactNode | undefined;
   /** Show the minimum and the maximum under the ends of the arc. */
   showRange?: boolean | undefined;
   /** The width in pixels; the height is a little over half. Default 200. */
   size?: number | undefined;
+  /** Extra classes for the gauge. Merged last. */
   className?: string | undefined;
 }
 
@@ -58,9 +64,12 @@ export const GaugeChart = ({
   size = 200,
   className,
 }: GaugeChartProps) => {
+  // The arc fills from the left whatever the page's direction, but the words under it are in the page's.
+  const direction = useDirection();
   const write = (n: number) => (formatValue ? formatValue(n) : String(n));
   const fraction = gaugeFraction(value, min, max);
-  const stroke = (bands ? gaugeBandColor(clampGaugeValue(value, min, max), bands) : undefined) ?? color ?? "var(--fast-chart-1)";
+  const held = clampGaugeValue(value, min, max);
+  const stroke = (bands ? gaugeBandColor(held, bands) : undefined) ?? color ?? "var(--fast-chart-1)";
 
   return (
     <div
@@ -68,7 +77,8 @@ export const GaugeChart = ({
       aria-label={ariaLabel}
       aria-valuemin={min}
       aria-valuemax={max}
-      aria-valuenow={value}
+      // A meter's value must lie in its range; the text says the value as it is (130% of a 100% quota).
+      aria-valuenow={held}
       aria-valuetext={write(value)}
       dir="ltr"
       className={cn("relative inline-flex flex-col items-center", className)}
@@ -90,14 +100,16 @@ export const GaugeChart = ({
           className="transition-[stroke-dasharray,stroke] duration-400 ease-standard motion-reduce:transition-none"
         />
       </svg>
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 flex flex-col items-center">
+      <div aria-hidden="true" dir={direction} className="absolute inset-x-0 bottom-0 flex flex-col items-center">
         <span className="text-h3 leading-[1.1] font-semibold tabular-nums text-fg">{write(value)}</span>
         {label ? <span className="text-caption text-fg-secondary">{label}</span> : null}
       </div>
       {showRange ? (
+        // The minimum stays under the left end and the maximum under the right, as the arc runs; each is written in
+        // the page's direction.
         <div aria-hidden="true" className="mt-1 flex w-full justify-between px-0.5 text-caption text-fg-secondary tabular-nums">
-          <span>{write(min)}</span>
-          <span>{write(max)}</span>
+          <span dir={direction}>{write(min)}</span>
+          <span dir={direction}>{write(max)}</span>
         </div>
       ) : null}
     </div>

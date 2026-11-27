@@ -39,20 +39,20 @@ export interface DialogProps {
   onOpenChange: (open: boolean) => void;
   title: string;
   /** The small teal line above the title, e.g. the section the dialog belongs to. */
-  eyebrow?: string;
+  eyebrow?: string | undefined;
   /** An icon in a teal tile before the title. */
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   /** One small grey line under the title, e.g. an id. */
-  description?: string;
+  description?: string | undefined;
   children: ReactNode;
   /** Footer buttons, end-aligned in the order given: Cancel first, then the primary action. */
-  actions?: ReactNode;
+  actions?: ReactNode | undefined;
   /** Accessible name for the close (X) button. The button is omitted when not provided. */
-  closeLabel?: string;
+  closeLabel?: string | undefined;
   /** "alert" blocks outside-click and Escape dismissal, for decisions that must be answered. */
-  modalType?: "modal" | "alert";
+  modalType?: "modal" | "alert" | undefined;
   /** Widest the dialog grows: 480px, 800px (default) or 940px. */
-  size?: "narrow" | "default" | "wide";
+  size?: "narrow" | "default" | "wide" | undefined;
 }
 
 /**

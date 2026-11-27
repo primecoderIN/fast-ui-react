@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, waitFor } from "storybook/test";
 import { BarChart3, Home, Package, Settings, Users } from "lucide-react";
-import { SideNav, type SideNavSection } from "@/design-system";
+import { Button, SideNav, type SideNavSection } from "@/design-system";
 import { keyboardFocus } from "../keyboard";
 
 const SECTIONS: readonly SideNavSection[] = [
@@ -90,6 +90,15 @@ export const Collapsed: Story = {
   },
 };
 
+/** In the collapsed bar, a group that holds the current page is `aria-current="true"`: its list is not shown. */
+export const CollapsedGroupCurrent: Story = {
+  args: { collapsed: true, current: "monthly" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Reports" })).toHaveAttribute("aria-current", "true");
+    await expect(canvas.getByRole("link", { name: "Orders" })).not.toHaveAttribute("aria-current");
+  },
+};
+
 /** Tab moves through the items (a group's list is one button); Enter follows a link or opens a group. */
 export const Keyboard: Story = { ...keyboardFocus("a") };
 
@@ -108,6 +117,53 @@ export const Interactions: Story = {
     await expect(reports).toHaveAttribute("aria-expanded", "true");
     await userEvent.click(await canvas.findByRole("link", { name: "Yearly" }));
     await expect(canvas.getByRole("link", { name: "Yearly" })).toHaveAttribute("aria-current", "page");
+  },
+};
+
+/**
+ * When `current` moves into a closed group (the app's route changed, not a click in the bar), the group opens so
+ * the current link shows. The person can still close it, and the next move into it opens it again.
+ */
+export const RouteChangeInteractions: Story = {
+  tags: ["!autodocs"],
+  render: function Render({ current: initial, ...args }) {
+    const [current, setCurrent] = useState(initial);
+    return (
+      <div className="flex gap-6">
+        <div className="h-120 w-(--fast-size-sidenav) border-e border-line bg-surface">
+          <SideNav {...args} current={current} />
+        </div>
+        <div className="flex flex-col items-start gap-2">
+          <Button
+            onClick={() => {
+              setCurrent("monthly");
+            }}
+          >
+            Open the monthly report
+          </Button>
+          <Button
+            onClick={() => {
+              setCurrent("yearly");
+            }}
+          >
+            Open the yearly report
+          </Button>
+        </div>
+      </div>
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const reports = canvas.getByRole("button", { name: "Reports" });
+    await expect(reports).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(canvas.getByRole("button", { name: "Open the monthly report" }));
+    await expect(reports).toHaveAttribute("aria-expanded", "true");
+    await expect(await canvas.findByRole("link", { name: "Monthly" })).toHaveAttribute("aria-current", "page");
+
+    await userEvent.click(reports);
+    await expect(reports).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(canvas.getByRole("button", { name: "Open the yearly report" }));
+    await expect(reports).toHaveAttribute("aria-expanded", "true");
+    await expect(await canvas.findByRole("link", { name: "Yearly" })).toHaveAttribute("aria-current", "page");
   },
 };
 

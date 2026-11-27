@@ -35,7 +35,7 @@ import { TimeSliders } from "./TimeSliders";
 
 /** A day of the calendar (Figma draws none): a teal border and wash on hover, solid teal when chosen, faded when it cannot be picked. */
 const DAY_BUTTON = cn(
-  "flex h-6 w-full cursor-pointer items-center justify-center rounded-[3px] border border-transparent text-body-sm font-normal text-fg outline-none transition-colors",
+  "flex h-6 w-full cursor-pointer items-center justify-center rounded-check border border-transparent text-body-sm font-normal text-fg outline-none transition-colors",
   "hover:border-primary hover:bg-primary-light focus-visible:ring-2 focus-visible:ring-focus",
   "aria-disabled:cursor-not-allowed aria-disabled:opacity-25 aria-disabled:hover:border-transparent aria-disabled:hover:bg-transparent",
   "data-today:font-semibold data-today:text-primary-text",
@@ -60,11 +60,11 @@ interface DateTimePanelProps {
 }
 
 /**
- * The panel a picker opens: a month with arrows, the days from Sunday, the hour, minute and
- * second sliders, and Today or Now, Clear and Done. The keyboard moves through the days, and
- * the month's name opens a month and year list so a date years away is not months of
- * clicking. Every change is sent as it is made; Done only closes. It is mounted when the
- * picker opens, so what it starts from is the value then.
+ * The panel a picker opens: a month with arrows, the days from the locale's first day of the
+ * week, the hour, minute and second sliders, and Today or Now, Clear and Done. The keyboard
+ * moves through the days, and the month's name opens a month and year list so a date years
+ * away is not months of clicking. Every change is sent as it is made; Done only closes. It is
+ * mounted when the picker opens, so what it starts from is the value then.
  */
 export const DateTimePanel = ({
   value,
@@ -94,13 +94,17 @@ export const DateTimePanel = ({
   const [view, setView] = useState<"days" | "months">("days");
 
   const gridRef = useRef<HTMLTableElement>(null);
-  const shouldFocusDay = useRef(false);
+  const monthListRef = useRef<HTMLDivElement>(null);
+  // Where the focus goes once the next render is on screen. After a key moves the focused day, the day's button (it
+  // may be a new month's). A change of view removes the button that had the focus, which would leave it on the
+  // page's body: into the month list, the month on show takes it; back out, the day the keyboard continues from.
+  const focusNext = useRef<"day" | "month" | null>(null);
 
-  // After a key moves the focused day, the day's button is where focus goes (it may be a new month's).
   useEffect(() => {
-    if (!shouldFocusDay.current) return;
-    shouldFocusDay.current = false;
-    gridRef.current?.querySelector<HTMLElement>("[data-focus-target]")?.focus();
+    const target = focusNext.current;
+    if (target === null) return;
+    focusNext.current = null;
+    (target === "day" ? gridRef.current : monthListRef.current)?.querySelector<HTMLElement>("[data-focus-target]")?.focus();
   });
 
   const send = (next: PickerParts) => {
@@ -131,7 +135,7 @@ export const DateTimePanel = ({
   };
 
   const moveFocus = (day: string) => {
-    shouldFocusDay.current = true;
+    focusNext.current = "day";
     setFocusDay(day);
     setViewMonth(monthOf(day));
   };
@@ -148,8 +152,8 @@ export const DateTimePanel = ({
       ArrowLeft: shiftDay(day, -forward),
       ArrowDown: shiftDay(day, 7),
       ArrowUp: shiftDay(day, -7),
-      Home: weekEdge(day, "start"),
-      End: weekEdge(day, "end"),
+      Home: weekEdge(day, "start", locale),
+      End: weekEdge(day, "end", locale),
       PageDown: shiftDayByMonths(day, jump),
       PageUp: shiftDayByMonths(day, -jump),
     };
@@ -189,6 +193,7 @@ export const DateTimePanel = ({
               aria-label={`${monthTitle(viewMonth, locale)}. ${labels.chooseMonth}`}
               className="cursor-pointer rounded-sm px-2 py-1 text-body-lg font-semibold text-fg outline-none hover:bg-subtle focus-visible:ring-2 focus-visible:ring-focus"
               onClick={() => {
+                focusNext.current = "month";
                 setView("months");
               }}
             >
@@ -227,16 +232,12 @@ export const DateTimePanel = ({
               </tr>
             </thead>
             <tbody>
-              {monthWeeks(viewMonth).map((week) => (
+              {monthWeeks(viewMonth, locale).map((week) => (
                 <tr key={week[0]?.day}>
                   {week.map((cell) => {
-                    if (!cell.inMonth) {
-                      return (
-                        <td key={cell.day} className="p-0 text-center text-body-sm opacity-25">
-                          {cell.date}
-                        </td>
-                      );
-                    }
+                    // A day of the month before or after is left blank: it cannot be picked here, and faded text
+                    // would be too faint to read.
+                    if (!cell.inMonth) return <td key={cell.day} aria-hidden="true" className="p-0" />;
                     const isSelected = parts?.day === cell.day;
                     const isFocusTarget = cell.day === focusTarget;
                     return (
@@ -249,7 +250,7 @@ export const DateTimePanel = ({
                           data-day={cell.day}
                           className={DAY_BUTTON}
                           {...(isSelected ? { "data-selected": "" } : {})}
-                          {...(cell.day === today ? { "data-today": "" } : {})}
+                          {...(cell.day === today ? { "data-today": "", "aria-current": "date" as const } : {})}
                           {...(isFocusTarget ? { "data-focus-target": "", "data-initial-focus": "" } : {})}
                           onClick={() => {
                             pickDay(cell.day);
@@ -285,6 +286,7 @@ export const DateTimePanel = ({
               aria-label={`${yearOf(viewMonth)}. ${labels.backToCalendar}`}
               className="cursor-pointer rounded-sm px-2 py-1 text-body-lg font-semibold text-fg outline-none hover:bg-subtle focus-visible:ring-2 focus-visible:ring-focus"
               onClick={() => {
+                focusNext.current = "day";
                 setView("days");
               }}
             >
@@ -301,7 +303,7 @@ export const DateTimePanel = ({
               }}
             />
           </div>
-          <div className="grid grid-cols-3 gap-1 px-3 pb-3 pt-1">
+          <div ref={monthListRef} className="grid grid-cols-3 gap-1 px-3 pb-3 pt-1">
             {monthNames(locale).map((name, index) => {
               const month = shiftMonth(`${yearOf(viewMonth)}-01`, index);
               return (
@@ -311,9 +313,10 @@ export const DateTimePanel = ({
                   aria-label={name.long}
                   className={cn(DAY_BUTTON, "h-9")}
                   {...(parts?.day && monthOf(parts.day) === month ? { "data-selected": "" } : {})}
-                  {...(monthOf(today) === month ? { "data-today": "" } : {})}
-                  {...(month === viewMonth ? { "data-initial-focus": "" } : {})}
+                  {...(monthOf(today) === month ? { "data-today": "", "aria-current": "date" as const } : {})}
+                  {...(month === viewMonth ? { "data-focus-target": "" } : {})}
                   onClick={() => {
+                    focusNext.current = "day";
                     setViewMonth(month);
                     setFocusDay(`${month}-01`);
                     setView("days");

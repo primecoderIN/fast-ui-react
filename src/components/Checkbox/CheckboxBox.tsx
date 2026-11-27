@@ -32,26 +32,32 @@ const checkboxBox = cva(
   },
 );
 
-interface CheckboxBoxProps {
+export interface CheckboxBoxProps {
+  /** Whether the box is ticked. */
   checked: boolean;
   /** The mixed state, e.g. a table header when only some rows are selected. */
-  indeterminate?: boolean;
+  indeterminate?: boolean | undefined;
+  /** Called with the new state when the person ticks or clears the box (a click or Space). */
   onCheckedChange: (checked: boolean) => void;
   /** "large" is a 20px box (the default is 17px). */
-  size?: "medium" | "large";
-  disabled?: boolean;
+  size?: "medium" | "large" | undefined;
+  /** Greys the box out; it cannot be ticked or focused. */
+  disabled?: boolean | undefined;
   /** For a box with no visible label beside it. */
-  "aria-label"?: string;
+  "aria-label"?: string | undefined;
   /**
    * The id of the element that names the box. Inside a form field Base UI names every control after the field's
    * label; this gives a box its own name (a row of a list, one of several boxes in one field).
    */
-  "aria-labelledby"?: string;
-  name?: string;
-  inputRef?: Ref<HTMLInputElement>;
-  onBlur?: FocusEventHandler<HTMLElement>;
+  "aria-labelledby"?: string | undefined;
+  /** The field's name in a submitted form: the box's hidden input submits "on" while ticked. */
+  name?: string | undefined;
+  /** The box's hidden `<input type="checkbox">`, e.g. for a form library to focus the first invalid field. */
+  inputRef?: Ref<HTMLInputElement> | undefined;
+  /** The box lost focus. */
+  onBlur?: FocusEventHandler<HTMLElement> | undefined;
   /** Keeps a click on the box from also reaching the row or card around it. */
-  stopClickPropagation?: boolean;
+  stopClickPropagation?: boolean | undefined;
 }
 
 /**

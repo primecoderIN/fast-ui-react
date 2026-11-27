@@ -13,25 +13,29 @@ const CLIPBOARD_TEXT = "text/plain";
 
 const DEFAULT_LENGTH = 6;
 
-interface OtpInputProps {
+export interface OtpInputProps {
   /** The digits typed so far, as text: "" up to a full code. Never holds a gap, so "12" is the first two boxes. */
   value: string;
+  /** Called with the new digits as the person types, deletes, pastes or cuts. */
   onValueChange: (value: string) => void;
   /** How many boxes; the code's length. */
-  length?: number;
+  length?: number | undefined;
   /** Names the whole code for assistive technology, such as "Verification code". */
   label: string;
   /** Names one box (`position` counts from 1), such as "Digit 3 of 6". */
   getDigitLabel: (position: number, total: number) => string;
   /** Marks every box as holding a rejected code. Say why in text next to the input and point `aria-describedby` at it. */
-  invalid?: boolean;
-  disabled?: boolean;
-  /** The code cannot be edited, but is still shown and read (a check is under way). */
-  readOnly?: boolean;
+  invalid?: boolean | undefined;
+  /** Dims the boxes and takes them out of the tab order. */
+  disabled?: boolean | undefined;
+  /** The code cannot be edited (typing, Backspace, paste and cut do nothing), but is still shown and read (a check is under way). */
+  readOnly?: boolean | undefined;
   /** Puts the cursor in the first box when the input appears. */
-  autoFocus?: boolean;
-  "aria-describedby"?: string;
-  className?: string;
+  autoFocus?: boolean | undefined;
+  /** The ids of the text that describes the code, such as why it was rejected; given to every box. */
+  "aria-describedby"?: string | undefined;
+  /** Classes for the row of boxes, merged last. */
+  className?: string | undefined;
 }
 
 /**
@@ -95,7 +99,9 @@ export const OtpInput = ({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>, index: number): void => {
-    if (event.key === KEY.backspace && index >= value.length && index > 0) {
+    // A key that an input method is composing with is the input method's.
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+    if (event.key === KEY.backspace && !readOnly && index >= value.length && index > 0) {
       event.preventDefault();
       removeDigit(index - 1);
     } else if (event.key === KEY.arrowLeft && index > 0) {
@@ -158,7 +164,7 @@ export const OtpInput = ({
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
           className={cn(
-            "size-12 min-w-0 rounded-lg border border-line-strong bg-surface p-0 text-center text-[22px] leading-6 font-semibold text-fg",
+            "size-12 min-w-0 rounded-lg border border-line-strong bg-surface p-0 text-center text-h3 font-semibold text-fg",
             "transition-[border-color,box-shadow] duration-150 ease-standard",
             "hover:not-focus:not-aria-invalid:not-disabled:border-fg-disabled",
             "focus:border-primary-active focus:ring-1 focus:ring-primary-active focus:outline-none",

@@ -9,8 +9,8 @@ export interface TabItem {
   value: string;
   label: string;
   /** Shown before the label. */
-  icon?: ReactElement;
-  disabled?: boolean;
+  icon?: ReactElement | undefined;
+  disabled?: boolean | undefined;
 }
 
 /**
@@ -44,16 +44,16 @@ interface TabsProps {
   onValueChange: (value: string) => void;
   /** Accessible name of the tab list. */
   "aria-label": string;
-  size?: "small" | "medium" | "large";
+  size?: "small" | "medium" | "large" | undefined;
   /** Classes for the tab row, e.g. a margin. */
-  className?: string;
+  className?: string | undefined;
   /**
    * The selected tab's content, which the caller picks from `value`. It is the tab panel: the selected tab
    * controls it and names it, so a screen reader tells which tab the content belongs to.
    */
   children: ReactNode;
   /** Classes for the panel. */
-  panelClassName?: string;
+  panelClassName?: string | undefined;
 }
 
 /** A row of tabs with an underline on the selected one, above the selected tab's panel. */

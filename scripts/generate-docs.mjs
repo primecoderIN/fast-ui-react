@@ -1,8 +1,9 @@
 // Writes the documentation that is generated rather than written: docs/components.md (every component, its import
-// and its props), llms.txt (an index for AI assistants) and llms-full.txt (everything in one file). The source is
-// mcp/catalog.json (see generate-mcp-catalog.mjs, which `npm run docs` runs first) and the guides in docs/.
+// and its props), docs/testing.md and docs/design-principles.md (from stories/testing.mdx and stories/introduction.mdx),
+// llms.txt (an index for AI assistants) and llms-full.txt (everything in one file). The sources are mcp/catalog.json
+// (see generate-mcp-catalog.mjs, which `npm run docs` runs first), the guides in docs/ and those two Storybook pages.
 //
-//   node scripts/generate-docs.mjs          write the three files
+//   node scripts/generate-docs.mjs          write the five files
 //   node scripts/generate-docs.mjs --check  fail, writing nothing, if a file differs from what would be written
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -13,6 +14,11 @@ const read = (file) => readFileSync(path.join(ROOT, file), "utf8").replace(/\r\n
 
 const catalog = JSON.parse(read("mcp/catalog.json"));
 const PACKAGE = catalog.package;
+// Files that do not ship in the package are linked on GitHub, so the links work from node_modules too.
+const REPOSITORY = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")).repository.url
+  .replace(/^git+/, "")
+  .replace(/.git$/, "");
+const onGitHub = (file) => `${REPOSITORY}/blob/master/${file}`;
 
 /** The guides in docs/, in reading order, each with what `llms.txt` says about it. */
 const GUIDES = [
@@ -196,10 +202,10 @@ ${GUIDES.map(([topic, description]) => `- [${guideTitle.get(topic)}](docs/${topi
 
 ## Optional
 
-- [MCP server](mcp/README.md): lets an assistant look up components, props, tokens and tested examples on demand.
+- [MCP server](${onGitHub("mcp/README.md")}): lets an assistant look up components, props, tokens and tested examples on demand.
 - [Changelog](CHANGELOG.md): what changed in each version.
-- [Roadmap](ROADMAP.md): what is planned next.
-- [Contributing](CONTRIBUTING.md): developing the package itself.
+- [Roadmap](${onGitHub("ROADMAP.md")}): what is planned next.
+- [Contributing](${onGitHub("CONTRIBUTING.md")}): developing the package itself.
 `;
 
 // ---------------------------------------------------------------- llms-full.txt

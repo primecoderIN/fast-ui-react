@@ -249,7 +249,7 @@ const Columns = ({ options, value, labels, onChoose }: ColumnsProps) => {
   };
 
   return (
-    <div ref={root} className="flex divide-x divide-line rtl:divide-x-reverse" onKeyDown={onKeyDown}>
+    <div ref={root} className="flex divide-x divide-line" onKeyDown={onKeyDown}>
       {columns.map((column, level) => (
         <ul
           key={level}

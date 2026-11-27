@@ -16,9 +16,10 @@
     background-color: var(--fast-bg);
     color: var(--fast-fg);
     font-family: var(--fast-font-family);
-    font-size: 15px;
+    /* The body style of the type scale, so a theme's `text-body` reaches text that sets no size of its own. */
+    font-size: var(--fast-text-body);
     font-weight: 400;
-    line-height: 1.5;
+    line-height: var(--fast-text-body-line-height);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }

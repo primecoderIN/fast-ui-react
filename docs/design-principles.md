@@ -45,6 +45,6 @@ names; the icons are **lucide**.
 
 ## Responsive behaviour
 
-Layouts change at Tailwind's `sm` breakpoint (640px). Below it, a `StatGroup` stacks its stats, and dialogs and drawers
+Layouts change at Tailwind's `sm` breakpoint (640px), and the app shell's navigation at `md` (768px). Below `sm`, a `StatGroup` stacks its stats, and dialogs and drawers
 take the width of the screen less a small margin. Right to left mirrors every layout through logical
 utilities (`ps-*`, `ms-*`, `inset-s-*`, `text-start`); `rtl:` is only for a glyph or a slide that must flip.

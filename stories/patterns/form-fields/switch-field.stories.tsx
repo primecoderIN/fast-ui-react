@@ -49,6 +49,14 @@ export const Disabled: Story = {
   args: { disabled: true },
 };
 
+/** `invalid` marks the switch invalid for assistive technology; a switch shows no message, so say why beside it. */
+export const Invalid: Story = {
+  args: { label: "Accept marketing emails", invalid: true, checked: false },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("switch", { name: "Accept marketing emails" })).toHaveAttribute("aria-invalid", "true");
+  },
+};
+
 /** Tab moves to the switch and Space or Enter toggles it; a click on the label toggles it too. */
 export const Keyboard: Story = {
   ...keyboardFocus('[role="switch"]'),

@@ -97,6 +97,47 @@ export const Keyboard: Story = {
     await expect(canvas.getByRole("treeitem", { name: /secret.txt/ })).toHaveFocus();
     await userEvent.keyboard("{Home}{ArrowDown}{ArrowDown}{Enter}");
     await expect(canvas.getByText('selected: "readme"')).toBeVisible();
+
+    // Type-ahead: a letter goes to the next item whose label starts with it, round to the top and past a disabled one.
+    await userEvent.keyboard("d");
+    await expect(canvas.getByRole("treeitem", { name: /^docs/ })).toHaveFocus();
+    await pauseTypeAhead();
+    await userEvent.keyboard("s");
+    await expect(canvas.getByRole("treeitem", { name: /^src/ })).toHaveFocus();
+    await pauseTypeAhead();
+    // Letters typed in quick succession search together.
+    await userEvent.keyboard("re");
+    await expect(canvas.getByRole("treeitem", { name: /README.md/ })).toHaveFocus();
+  },
+};
+
+/** Type-ahead forgets what was typed after half a second: the story waits that long between searches. */
+const pauseTypeAhead = () =>
+  new Promise((resolve) => {
+    setTimeout(resolve, 600);
+  });
+
+/** A disabled branch can be reached, but neither a click nor a key opens it. */
+export const DisabledBranchInteractions: Story = {
+  tags: ["!autodocs"],
+  args: {
+    items: [
+      { id: "archive", label: "archive", icon: <Folder />, disabled: true, children: [{ id: "old", label: "old.md", icon: <File /> }] },
+      { id: "notes", label: "notes.md", icon: <File /> },
+    ],
+  },
+  play: async ({ canvas, userEvent }) => {
+    const archive = canvas.getByRole("treeitem", { name: /^archive/ });
+    await userEvent.click(archive);
+    await expect(archive).toHaveAttribute("aria-expanded", "false");
+    archive.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(archive).toHaveAttribute("aria-expanded", "false");
+    await userEvent.keyboard(" ");
+    await expect(archive).toHaveAttribute("aria-expanded", "false");
+    await userEvent.keyboard(readingKeys().next);
+    await expect(archive).toHaveAttribute("aria-expanded", "false");
+    await expect(canvas.getByText("selected: null")).toBeVisible();
   },
 };
 

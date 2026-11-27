@@ -7,27 +7,38 @@ import { StateIcon } from "../../components/StateIcon/StateIcon";
 import type { ToneName } from "../../types/tone";
 import { cn } from "../../utils/cn";
 
-interface EmptyStateProps {
+export interface EmptyStateProps {
+  /** What the view has none of, e.g. "No projects yet". */
   title: string;
-  description?: string;
-  icon?: ReactNode;
-  tone?: ToneName;
+  /** A line under the title: why, or what to do next. */
+  description?: string | undefined;
+  /** The glyph on the disc or tile. Default a magnifying glass. */
+  icon?: ReactNode | undefined;
+  /** The disc's colour, for `variant="page"`. Default neutral. */
+  tone?: ToneName | undefined;
   /** An optional call to action, e.g. a "Clear filters" button. */
-  action?: ReactNode;
-  /** "assertive" announces the state at once, for a failure; the default waits for a pause. */
-  announce?: "polite" | "assertive";
+  action?: ReactNode | undefined;
+  /**
+   * The live region it is. "polite" (default) is a status region (`role="status"`): a change to its text while it
+   * is shown is announced at the next pause, but one that appears with its text is often not announced at all.
+   * "assertive", for a failure, is an alert (`role="alert"`), which is announced when it appears.
+   */
+  announce?: "polite" | "assertive" | undefined;
   /**
    * "page" fills a page or a card: an icon on a large disc. "inline" sits in a
    * table's place (Figma's empty row): a small teal tile, a 13px title, one line.
    */
-  variant?: "page" | "inline";
-  className?: string;
+  variant?: "page" | "inline" | undefined;
+  /** Classes for the outer element, e.g. a height. */
+  className?: string | undefined;
 }
 
 /**
  * What a view shows when it has nothing to show: a title, an optional line, an icon and a call to action. It is a
- * live region, polite by default and assertive with `announce` for a failure. `variant="inline"` is the compact form
- * for a table's empty row.
+ * status region by default and an alert with `announce="assertive"` for a failure. A status region that appears
+ * with its text is often not announced, so where an empty result must be heard as it happens (a search that
+ * found nothing), also say so in a region that is already on the page, such as a results count.
+ * `variant="inline"` is the compact form for a table's empty row.
  */
 export const EmptyState = ({
   title,

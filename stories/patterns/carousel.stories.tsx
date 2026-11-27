@@ -34,7 +34,8 @@ export const Playground: Story = {
     await expect(canvas.getByRole("region", { name: "Featured" })).toBeVisible();
     await expect(canvas.getAllByRole("group")).toHaveLength(4);
     await expect(canvas.getByRole("group", { name: "2 of 4" })).toBeInTheDocument();
-    await expect(canvas.getByRole("button", { name: "Previous slide" })).toBeDisabled();
+    // At an end the button is `aria-disabled`, not `disabled`, so a focus on it is not lost.
+    await expect(canvas.getByRole("button", { name: "Previous slide" })).toHaveAttribute("aria-disabled", "true");
     await expect(canvas.getByRole("button", { name: "Go to slide 1" })).toHaveAttribute("aria-current", "true");
   },
 };
@@ -60,8 +61,27 @@ export const Interactions: Story = {
     await waitFor(() => expect(canvas.getByRole("button", { name: "Go to slide 2" })).toHaveAttribute("aria-current", "true"), { timeout: 4000 });
     await waitFor(() => expect(args.onIndexChange).toHaveBeenLastCalledWith(1));
     await userEvent.click(canvas.getByRole("button", { name: "Go to slide 4" }));
-    await waitFor(() => expect(canvas.getByRole("button", { name: "Next slide" })).toBeDisabled(), { timeout: 4000 });
+    await waitFor(() => expect(canvas.getByRole("button", { name: "Next slide" })).toHaveAttribute("aria-disabled", "true"), { timeout: 4000 });
     await userEvent.click(canvas.getByRole("button", { name: "Previous slide" }));
     await waitFor(() => expect(canvas.getByRole("button", { name: "Go to slide 3" })).toHaveAttribute("aria-current", "true"), { timeout: 4000 });
+  },
+};
+
+/**
+ * Enter on Next goes on until the last slide, where Next turns `aria-disabled` and keeps the focus instead of
+ * dropping it to the page; Enter there does nothing.
+ */
+export const EndInteractions: Story = {
+  tags: ["!autodocs"],
+  args: { slidesPerView: 3 },
+  play: async ({ canvas, userEvent, args }) => {
+    const next = canvas.getByRole("button", { name: "Next slide" });
+    next.focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(next).toHaveAttribute("aria-disabled", "true"), { timeout: 4000 });
+    await expect(next).toHaveFocus();
+    await waitFor(() => expect(args.onIndexChange).toHaveBeenLastCalledWith(1));
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.getByRole("button", { name: "Go to slide 2" })).toHaveAttribute("aria-current", "true");
   },
 };

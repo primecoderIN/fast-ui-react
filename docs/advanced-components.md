@@ -30,6 +30,9 @@ import { FormRichTextField } from "@primecoder/fast-ui/editor-forms"; // with re
 
 The two are separate entries so that using the editor alone does not need `react-hook-form`, and using the forms
 without the editor does not need TipTap. The value is HTML, with paragraphs, two heading levels, bulleted and
-numbered lists, bold, italic and links. **Clean it before showing text that another person wrote**: the editor writes
-only those elements, but pasted HTML is the visitor's. Every text (the toolbar's names, the link field's buttons)
-comes through `labels`.
+numbered lists, bold, italic, links and line breaks (Shift+Enter): only what the toolbar makes. Other elements,
+pasted or typed through a shortcut, are dropped, and a link keeps only its address (no `class`, `target`, `rel`
+or `title`). Ctrl or Cmd+K opens the link field; an address that is not allowed (`javascript:`) keeps it open,
+marked invalid. **Clean the HTML on your server before showing text that another person wrote**: the editor's
+schema limits what it writes, but a client can send anything. The editor's own `<style>` carries the provider's
+nonce. Every text (the toolbar's names, the link field's buttons) comes through `labels`.

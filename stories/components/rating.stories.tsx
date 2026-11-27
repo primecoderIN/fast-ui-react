@@ -46,6 +46,32 @@ export const ReadOnly: Story = {
   },
 };
 
+/** A read-only rating labelled by an element on the page (`aria-labelledby`) is named by it and then by the rating, and described by `aria-describedby`. */
+export const ReadOnlyLabelled: Story = {
+  render: () => (
+    <div className="flex flex-col gap-1">
+      <span id="rating-average-label" className="text-body-sm font-medium text-fg">
+        Average rating
+      </span>
+      <Rating
+        aria-labelledby="rating-average-label"
+        aria-describedby="rating-average-hint"
+        value={4}
+        readOnly
+        getValueLabel={getValueLabel}
+      />
+      <span id="rating-average-hint" className="text-caption text-fg-secondary">
+        From 120 reviews
+      </span>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const image = canvas.getByRole("img", { name: "Average rating 4 of 5 stars" });
+    await expect(image).toHaveAccessibleDescription("From 120 reviews");
+  },
+};
+
+/** Read only, the stars sit 2px apart. */
 export const Sizes: Story = {
   render: () => (
     <div className="flex flex-col gap-3">
@@ -54,6 +80,26 @@ export const Sizes: Story = {
       ))}
     </div>
   ),
+};
+
+/** Stars that can be chosen are targets of at least 24px: small and medium stars sit in 24px boxes, so they stand further apart. */
+export const ChoosableSizes: Story = {
+  render: () => (
+    <div className="flex flex-col gap-3">
+      {(["small", "medium", "large"] as const).map((size) => (
+        <Rating key={size} aria-label={size} size={size} value={3} onValueChange={fn()} getValueLabel={getValueLabel} />
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const targets = [...canvasElement.querySelectorAll("label")];
+    await expect(targets).toHaveLength(15);
+    for (const target of targets) {
+      const box = target.getBoundingClientRect();
+      await expect(box.width).toBeGreaterThanOrEqual(24);
+      await expect(box.height).toBeGreaterThanOrEqual(24);
+    }
+  },
 };
 
 /** `max` sets how many stars there are. */
@@ -80,12 +126,13 @@ export const Interactions: Story = {
   },
 };
 
-/** With `clearable`, a click on the chosen star sets the rating back to 0. */
+/** With `clearable`, a click on the chosen star sets the rating back to 0, and the stars empty at once, under the pointer too. */
 export const ClearableInteractions: Story = {
   tags: ["!autodocs"],
   args: { clearable: true },
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("radio", { name: "3 of 5 stars" }));
     await expect(canvas.getByText("value: 0")).toBeVisible();
+    await expect(canvasElement.querySelectorAll("svg[data-filled]")).toHaveLength(0);
   },
 };

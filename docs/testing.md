@@ -220,3 +220,23 @@ Assert a state through the attribute that assistive technology reads:
 - **Right to left** changes the layout, not the roles.
 - **Test ids**: the components render none, and most do not pass one through. When role, label and text cannot
   single out an element, ask for a test id on it.
+
+## Unit tests with Testing Library
+
+The same queries work in Testing Library: `screen.getByRole("button", { name: "Save changes" })`. Render the
+component inside `DesignSystemProvider`, as the app does, so it gets the direction, the tooltip delay and the
+toaster:
+
+```tsx
+render(
+  <DesignSystemProvider themeMode="light" direction="ltr">
+    <SaveBar />
+  </DesignSystemProvider>,
+);
+```
+
+- **Use `themeMode="light"` or `"dark"`.** `"system"` reads `window.matchMedia`, which jsdom does not have; stub it
+  if a test needs the system setting.
+- **jsdom is not a browser.** The package's own tests run every story in Chromium (Vitest browser mode), not in
+  jsdom. Components that measure or position (charts, scroll areas, popups, resizable panels) need `ResizeObserver`
+  and layout, which jsdom lacks; test those in a browser runner (Vitest browser mode or Playwright component tests).

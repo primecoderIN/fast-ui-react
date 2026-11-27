@@ -185,14 +185,21 @@ export interface CalendarCell {
   inMonth: boolean;
 }
 
-const WEEK_STARTS_ON_SUNDAY = { weekStartsOn: 0 } as const;
+/**
+ * The day a week starts on: the locale's (Monday for `de` or `enGB`), or Sunday for a locale that names none and
+ * when no locale is given.
+ */
+const weekOf = (locale: Locale | undefined) => ({ weekStartsOn: locale?.options?.weekStartsOn ?? 0 });
 
-/** The weeks of a month ("yyyy-MM"), Sunday first, with only as many weeks as the month needs (4 to 6). */
-export const monthWeeks = (month: string): CalendarCell[][] => {
+/**
+ * The weeks of a month ("yyyy-MM"), from the locale's first day of the week (Sunday without one), with only as
+ * many weeks as the month needs (4 to 6).
+ */
+export const monthWeeks = (month: string, locale?: Locale): CalendarCell[][] => {
   const first = startOfMonth(toDate(`${month}-01`));
   const days = eachDayOfInterval({
-    start: startOfWeek(first, WEEK_STARTS_ON_SUNDAY),
-    end: endOfWeek(endOfMonth(first), WEEK_STARTS_ON_SUNDAY),
+    start: startOfWeek(first, weekOf(locale)),
+    end: endOfWeek(endOfMonth(first), weekOf(locale)),
   });
   const weeks: CalendarCell[][] = [];
   for (let start = 0; start < days.length; start += 7) {
@@ -220,15 +227,15 @@ export const shiftDay = (day: string, by: number): string => format(addDays(toDa
 /** The same day of the month a number of months away, or the last day of a shorter month (31 Jan + 1 is 28 Feb). */
 export const shiftDayByMonths = (day: string, by: number): string => format(addMonths(toDate(day), by), DAY_FORMAT);
 
-/** The first or last day (Sunday or Saturday) of the day's week. */
-export const weekEdge = (day: string, edge: "start" | "end"): string =>
-  format((edge === "start" ? startOfWeek : endOfWeek)(toDate(day), WEEK_STARTS_ON_SUNDAY), DAY_FORMAT);
+/** The first or last day of the day's week, as `monthWeeks` lays the weeks out (Sunday and Saturday without a locale). */
+export const weekEdge = (day: string, edge: "start" | "end", locale?: Locale): string =>
+  format((edge === "start" ? startOfWeek : endOfWeek)(toDate(day), weekOf(locale)), DAY_FORMAT);
 
-/** The names of the week's days from Sunday: "S" and "Sunday" in English. */
+/** The names of the week's days from the locale's first day of the week: "S" and "Sunday" first in English. */
 export const weekdayNames = (locale: Locale): { narrow: string; long: string }[] =>
   eachDayOfInterval({
-    start: startOfWeek(toDate(CLOCK_DAY), WEEK_STARTS_ON_SUNDAY),
-    end: endOfWeek(toDate(CLOCK_DAY), WEEK_STARTS_ON_SUNDAY),
+    start: startOfWeek(toDate(CLOCK_DAY), weekOf(locale)),
+    end: endOfWeek(toDate(CLOCK_DAY), weekOf(locale)),
   }).map((day) => ({ narrow: format(day, "EEEEE", { locale }), long: format(day, "EEEE", { locale }) }));
 
 /** The names of the twelve months from January: "Jan" and "January" in English. */

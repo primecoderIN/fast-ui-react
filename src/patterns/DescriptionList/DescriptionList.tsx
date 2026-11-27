@@ -25,9 +25,10 @@ export interface DescriptionListProps {
  */
 export const DescriptionList = ({ items, layout = "stacked", dividers = false, className }: DescriptionListProps) => (
   <dl className={cn("m-0 flex flex-col", className)}>
-    {items.map((item) => (
+    {items.map((item, index) => (
       <div
-        key={item.term}
+        // Two pairs can share a term (two "Note" lines), so the position keeps the keys apart.
+        key={`${item.term}-${String(index)}`}
         className={cn(
           "grid gap-x-6 gap-y-0.5 py-2.5",
           layout === "horizontal" ? "grid-cols-[minmax(0,1fr)_minmax(0,2fr)] items-baseline" : "grid-cols-1",

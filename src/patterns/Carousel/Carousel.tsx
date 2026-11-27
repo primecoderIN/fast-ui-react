@@ -120,25 +120,33 @@ export const Carousel = ({ children, labels, "aria-label": ariaLabel, slidesPerV
             variant="subtle"
             size="small"
             aria-label={labels.previous}
-            disabled={index <= 0}
+            // At an end the button looks disabled but keeps the focus, which would otherwise drop to the page.
+            disabledFocusable={index <= 0}
             icon={<ChevronLeft className="rtl:rotate-180" />}
             onClick={() => {
               goTo(index - 1);
             }}
           />
           {hideIndicators ? null : (
-            <div className="flex items-center gap-1.5">
+            // Each dot is a 24px button (the least target size of WCAG 2.5.8) with the 8px dot drawn in its middle:
+            // the dots look as before, a little further apart.
+            <div className="flex items-center">
               {Array.from({ length: last + 1 }, (_, at) => (
                 <button
                   key={at}
                   type="button"
                   aria-label={labels.goToSlide(at + 1)}
                   aria-current={at === index ? "true" : undefined}
-                  className="size-2 cursor-pointer rounded-full border-0 bg-line-strong p-0 outline-none transition-colors aria-current:bg-primary focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+                  className="group/dot inline-flex size-6 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   onClick={() => {
                     goTo(at);
                   }}
-                />
+                >
+                  <span
+                    aria-hidden="true"
+                    className="size-2 rounded-full bg-line-strong transition-colors group-aria-current/dot:bg-primary"
+                  />
+                </button>
               ))}
             </div>
           )}
@@ -146,7 +154,7 @@ export const Carousel = ({ children, labels, "aria-label": ariaLabel, slidesPerV
             variant="subtle"
             size="small"
             aria-label={labels.next}
-            disabled={index >= last}
+            disabledFocusable={index >= last}
             icon={<ChevronRight className="rtl:rotate-180" />}
             onClick={() => {
               goTo(index + 1);

@@ -23,6 +23,11 @@ export interface ExportDoc {
   kind: ExportKind;
   /** A module marked "use client" (a React Client Component in Next.js). */
   client?: boolean;
+  /**
+   * A component's required props that a Server Component cannot pass (functions, react-hook-form's `control`): when
+   * present, the component must be rendered from a Client Component.
+   */
+  clientParent?: string[];
   props?: PropDoc[];
   relatedTypes?: string[];
   signatures?: string[];

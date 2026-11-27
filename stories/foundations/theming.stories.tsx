@@ -1,6 +1,7 @@
+import { createRoot } from "react-dom/client";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
-import { Button, Tag, createTheme, type TokenValues } from "@/design-system";
+import { Button, DesignSystemProvider, Tag, createTheme, type TokenValues } from "@/design-system";
 
 /** Something that draws in the primary colour, on the `surface` token, in the theme's font. */
 const Sample = () => (
@@ -195,5 +196,35 @@ export const NoNonce: Story = {
   play: async () => {
     const themeStyle = document.getElementById("fast-theme") as HTMLStyleElement | null;
     await expect(themeStyle?.nonce).toBe("");
+  },
+};
+
+/**
+ * When a provider unmounts, <html> gets back the `dir` and `data-theme` it had before: here the story's own
+ * provider's, after a second app (its own React root, so not nested) has set dark and right to left.
+ */
+export const RestoresThePageOnUnmount: Story = {
+  tags: ["!autodocs"],
+  globals: { theme: "light", direction: "ltr" },
+  play: async ({ canvasElement }) => {
+    const html = document.documentElement;
+    await waitFor(() => expect(html.dataset["theme"]).toBe("light"));
+    await expect(html.dir).toBe("ltr");
+
+    const container = document.createElement("div");
+    canvasElement.append(container);
+    const secondApp = createRoot(container);
+    secondApp.render(
+      <DesignSystemProvider themeMode="dark" direction="rtl">
+        <span>A second app</span>
+      </DesignSystemProvider>,
+    );
+    await waitFor(() => expect(html.dataset["theme"]).toBe("dark"));
+    await expect(html.dir).toBe("rtl");
+
+    secondApp.unmount();
+    container.remove();
+    await waitFor(() => expect(html.dataset["theme"]).toBe("light"));
+    await expect(html.dir).toBe("ltr");
   },
 };

@@ -28,7 +28,7 @@ export const Link = ({ tone = "brand", underline = "hover", className, render, .
     props: {
       ...props,
       className: cn(
-        "cursor-pointer rounded-xs font-medium outline-none",
+        "cursor-pointer rounded-sm font-medium outline-none",
         tone === "brand" ? "text-primary-text hover:text-primary-text-hover active:text-primary-text-pressed" : "text-inherit",
         underline === "always" ? "underline underline-offset-2" : "hover:underline focus-visible:underline hover:underline-offset-2",
         "focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-page",

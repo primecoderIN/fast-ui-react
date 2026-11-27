@@ -1,4 +1,4 @@
-import { cssRule, isSafeCssValue, setStyleElement } from "./style-element";
+import { BRANDING_STYLE_ID, cssRule, isSafeCssValue, setStyleElement, THEME_STYLE_ID } from "./style-element";
 
 /**
  * Runtime tenant branding. The primary colour is a CSS variable, so a tenant
@@ -12,15 +12,26 @@ import { cssRule, isSafeCssValue, setStyleElement } from "./style-element";
  * stay readable on the dark surfaces, and the tints sink into the background.
  * `onPrimary` is the text colour used on the primary fill and defaults to the
  * foundation's dark text: a deep primary needs a light one.
+ *
+ * Besides the primary shades, the tokens mixed from them follow too: a selected
+ * row (`selected`), a row's hover (`surface-hover`), the first chart colour and
+ * the primary glows. The tones (success, warning, error, info ...) stay fixed.
  */
 export interface TenantBranding {
+  /** The brand colour: fills, rings, the active state. Any CSS colour. */
   primary: string;
-  primaryHover?: string;
-  primaryActive?: string;
-  primaryLight?: string;
-  primaryPale?: string;
-  primaryText?: string;
-  onPrimary?: string;
+  /** A primary fill under the pointer. Derived when left out. */
+  primaryHover?: string | undefined;
+  /** A pressed primary fill, a checked box, the focus ring in the light theme. Derived when left out. */
+  primaryActive?: string | undefined;
+  /** The light tint: tiles, chips, the active navigation item, a selected row (light theme). Derived when left out. */
+  primaryLight?: string | undefined;
+  /** The palest tint: an info card, an expanded table row; a selected row in the dark theme. Derived when left out. */
+  primaryPale?: string | undefined;
+  /** The primary as text and links, readable on the surface. Derived when left out. */
+  primaryText?: string | undefined;
+  /** Text and icons on the primary fill. The foundation's dark text when left out. */
+  onPrimary?: string | undefined;
 }
 
 const mix = (percent: number, into: string): string =>
@@ -56,19 +67,24 @@ const darkShades = (branding: TenantBranding): Record<string, string> => ({
   ...(branding.onPrimary ? { "--fast-on-primary": branding.onPrimary } : {}),
 });
 
-/** The id of the <style> element that holds the branding. */
-export const BRANDING_STYLE_ID = "fast-tenant-branding";
+/**
+ * Whether there is a `CSS.supports` to ask. A server has no `CSS` (read through `globalThis`, as a bare `CSS` would
+ * throw there), and a page can have a partial one (a polyfill of `CSS.escape` alone), so the check is for the
+ * function itself.
+ */
+const canCheckColour = (): boolean =>
+  typeof (globalThis.CSS as Partial<typeof CSS> | null | undefined)?.supports === "function";
 
 /** A colour as the tenant gave it: a string that cannot leave its declaration and, in a browser, is a colour. */
 const isSafeColour = (value: unknown): boolean =>
-  typeof value === "string" && isSafeCssValue(value) && (typeof CSS === "undefined" || CSS.supports("color", value));
+  typeof value === "string" && isSafeCssValue(value) && (!canCheckColour() || CSS.supports("color", value));
 
 /**
  * Whether the branding is usable: `primary` is a colour, and every other field is a colour or left out. The
  * values are written into a stylesheet and often arrive as data (a tenant's JSON), so anything else (an
  * array, a number, null, a value that could close the rule) leaves the branding out altogether. The
  * structural check holds anywhere; `CSS.supports` adds the colour check where there is a browser to ask, so
- * the check also runs on a server, which has no `CSS`.
+ * the check also runs on a server, which has no `CSS`, or beside a partial `CSS` polyfill.
  */
 const isValidBranding = (branding: TenantBranding): boolean =>
   typeof branding === "object" &&
@@ -94,11 +110,13 @@ export const brandingToCss = (branding: TenantBranding): string | null =>
  * `null`. The shades are two rules in one <style> element, one per theme. A branding with a
  * colour that is not valid CSS is ignored. `nonce` is the page's Content-Security-Policy nonce,
  * put on the <style> element so a policy that allows inline styles only by nonce lets it apply.
+ * The element goes before the theme's (`applyTheme`), so where both set a token the theme's value
+ * applies, in the dark theme too.
  */
 export const applyTenantBranding = (
   branding: TenantBranding | null,
   doc: Document = document,
   nonce?: string,
 ): void => {
-  setStyleElement(doc, BRANDING_STYLE_ID, branding ? brandingToCss(branding) : null, nonce);
+  setStyleElement(doc, BRANDING_STYLE_ID, branding ? brandingToCss(branding) : null, nonce, THEME_STYLE_ID);
 };

@@ -41,23 +41,36 @@ export interface TourProps {
 
 /**
  * A guided walk through the page: one step at a time points at a part of it with a ring and a card, and the card's
- * buttons go back and on. The page is dimmed around the ring but not blocked, and Escape ends the tour. The app
- * decides when to show it (a first visit) and remembers that it has. A step whose target is not on the page is
- * not shown, so a tour should only open once its targets are there.
+ * buttons go back and on. The page is dimmed around the ring but not blocked, and Escape ends the tour. The focus
+ * starts on the card's Next button; on each later step it moves to the step's title, so a screen reader reads the
+ * new step. The app decides when to show it (a first visit) and remembers that it has. A step whose target is not
+ * on the page is not shown, so a tour should only open once its targets are there.
  */
 export const Tour = ({ steps, open, onOpenChange, step, onStepChange, labels }: TourProps) => {
   const current = steps[step];
+  const stepId = current?.id;
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [box, setBox] = useState<DOMRect | null>(null);
   const next = useRef<HTMLButtonElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  /** The step the card showed last, while it is open: a different one is news to announce. */
+  const shownStep = useRef<number | null>(null);
+  // The steps are often an array the parent builds again on each render: the target is read through a ref, so
+  // only a change of the step (its index or id) finds the target again and scrolls to it.
+  const target = useRef(current?.target);
 
   useEffect(() => {
-    if (!open || !current) {
+    target.current = current?.target;
+  });
+
+  useEffect(() => {
+    const goal = target.current;
+    if (!open || stepId === undefined || goal === undefined) {
       setAnchor(null);
       setBox(null);
       return;
     }
-    const element = typeof current.target === "string" ? document.querySelector<HTMLElement>(current.target) : current.target();
+    const element = typeof goal === "string" ? document.querySelector<HTMLElement>(goal) : goal();
     setAnchor(element);
     if (!element) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -76,7 +89,18 @@ export const Tour = ({ steps, open, onOpenChange, step, onStepChange, labels }: 
       window.removeEventListener("scroll", update, true);
       observer.disconnect();
     };
-  }, [open, current]);
+  }, [open, step, stepId]);
+
+  // Next and Back change the card's content under the focus, and Back is gone on the first step: the focus moves to
+  // the new step's title, which a screen reader then reads. The first step keeps the focus on Next.
+  useEffect(() => {
+    if (!open || !anchor) {
+      shownStep.current = null;
+      return;
+    }
+    if (shownStep.current !== null && shownStep.current !== step) title.current?.focus({ preventScroll: true });
+    shownStep.current = step;
+  }, [open, step, anchor]);
 
   if (!open || !current || !anchor) return null;
   const isFirst = step === 0;
@@ -109,7 +133,9 @@ export const Tour = ({ steps, open, onOpenChange, step, onStepChange, labels }: 
           <Popover.Positioner anchor={anchor} side="bottom" align="center" sideOffset={14} collisionPadding={12} className={popup.positioner}>
             <Popover.Popup initialFocus={next} className={cn(popup.popup, "flex w-80 max-w-(--available-width) flex-col gap-3 p-4")}>
               <div className="flex items-start justify-between gap-3">
-                <Popover.Title className="m-0 text-body font-semibold text-fg">{current.title}</Popover.Title>
+                <Popover.Title ref={title} tabIndex={-1} className="m-0 text-body font-semibold text-fg outline-none">
+                  {current.title}
+                </Popover.Title>
                 <Button variant="subtle" size="small" aria-label={labels.close} icon={<X />} className="-me-1.5 -mt-1" onClick={() => { onOpenChange(false); }} />
               </div>
               <div className="text-body-sm text-fg-body">{current.content}</div>

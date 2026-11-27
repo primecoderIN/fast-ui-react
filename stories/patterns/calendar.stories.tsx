@@ -1,6 +1,7 @@
 import { useState, type ComponentType } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn } from "storybook/test";
+import { enGB } from "date-fns/locale/en-GB";
 import { Calendar, type CalendarProps, type DateRangeValue } from "@/design-system";
 import { readingKeys } from "../keyboard";
 
@@ -46,6 +47,7 @@ const meta = {
     );
   },
   args: { defaultMonth: "2026-10", "aria-label": "Calendar", onValueChange: fn() },
+  argTypes: { labels: { control: false }, locale: { control: false } },
 } satisfies Meta<Args>;
 
 export default meta;
@@ -118,5 +120,82 @@ export const Navigation: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Next year" }));
     await userEvent.click(canvas.getByRole("button", { name: "March" }));
     await expect(canvas.getByRole("grid", { name: "March 2027" })).toBeVisible();
+  },
+};
+
+/**
+ * The month's name opens the list of months with the focus on the month on show; choosing a month goes back to its
+ * days with the focus on its first, where the arrow keys carry on and Enter picks. The year's button goes back to
+ * the days too, with the focus on the day the keyboard left.
+ */
+export const Interactions: Story = {
+  tags: ["!autodocs"],
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("button", { name: /October 2026\. Choose month and year/ }));
+    await expect(canvas.getByRole("button", { name: "October" })).toHaveFocus();
+    await userEvent.click(canvas.getByRole("button", { name: "March" }));
+    await expect(canvas.getByRole("grid", { name: "March 2026" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: dayOf(1, "March") })).toHaveFocus();
+
+    await userEvent.keyboard(readingKeys().next);
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("2026-03-02");
+
+    await userEvent.click(canvas.getByRole("button", { name: /March 2026\. Choose month and year/ }));
+    await expect(canvas.getByRole("button", { name: "March" })).toHaveFocus();
+    await userEvent.click(canvas.getByRole("button", { name: "2026. Back to the calendar" }));
+    await expect(canvas.getByRole("button", { name: dayOf(2, "March") })).toHaveFocus();
+  },
+};
+
+/**
+ * With a `locale` whose weeks start on Monday (`enGB` from "date-fns/locale/en-GB" here) the weeks do too, and Home
+ * and End go to the Monday and the Sunday of the week.
+ */
+export const WeekFromMonday: Story = {
+  args: { locale: enGB, value: "2026-10-24" },
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getAllByRole("columnheader")[0]).toHaveAttribute("abbr", "Monday");
+    canvas.getByRole("button", { name: dayOf(24) }).focus();
+    await userEvent.keyboard("{Home}");
+    await expect(canvas.getByRole("button", { name: dayOf(19) })).toHaveFocus();
+    await userEvent.keyboard("{End}");
+    await expect(canvas.getByRole("button", { name: dayOf(25) })).toHaveFocus();
+  },
+};
+
+/** Without a value or `defaultMonth` the calendar opens on this month, with today marked as the current date. */
+export const ThisMonth: Story = {
+  tags: ["!autodocs"],
+  render: (args) => <Calendar value="" onValueChange={args.onValueChange} aria-label="Calendar" />,
+  play: async ({ canvasElement }) => {
+    const today = canvasElement.querySelector("[data-today]");
+    await expect(today).not.toBeNull();
+    await expect(today).toHaveAttribute("aria-current", "date");
+    await expect(today).toHaveAttribute("tabindex", "0");
+  },
+};
+
+/**
+ * A day that cannot be read ("2026-13-01") or does not exist ("2026-02-31") is no day: nothing is picked, the
+ * calendar opens on `defaultMonth` (or this month), and the keyboard still has a day to start from.
+ */
+export const UnreadableValue: Story = {
+  args: { value: "2026-02-31" },
+  tags: ["!autodocs"],
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole("grid", { name: "October 2026" })).toBeVisible();
+    await expect(canvasElement.querySelectorAll('[data-day][tabindex="0"]')).toHaveLength(1);
+    await expect(canvasElement.querySelector("[data-selected]")).toBeNull();
+  },
+};
+
+export const UnreadableRange: Story = {
+  args: { mode: "range", value: { start: "2026-13-01", end: "" } },
+  tags: ["!autodocs"],
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole("grid", { name: "October 2026" })).toBeVisible();
+    await expect(canvasElement.querySelector("[data-selected]")).toBeNull();
+    await expect(canvasElement.querySelector("[data-in-range]")).toBeNull();
   },
 };

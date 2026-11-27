@@ -26,6 +26,8 @@ export const Playground: Story = {
     await expect(meter).toHaveAttribute("aria-valuemax", "100");
     await expect(meter).toHaveAttribute("aria-valuetext", "72%");
     await expect(canvas.getByText("72%")).toBeVisible();
+    // The arc runs left to right on every page, but the words under it are in the page's direction.
+    await expect(canvas.getByText("72%").parentElement).toHaveAttribute("dir", document.documentElement.dir === "rtl" ? "rtl" : "ltr");
     // The arc is the chart token, so it follows the theme and a tenant's branding.
     await expect(meter.querySelectorAll("path")[1]?.getAttribute("stroke")).toBe("var(--fast-chart-1)");
   },
@@ -67,12 +69,22 @@ export const Empty: Story = {
   },
 };
 
-/** A value past the maximum is drawn full but announced as it is. */
+/** A value past the maximum is drawn full; the meter's value stays in its range, and its text says the value as it is. */
 export const OverRange: Story = {
   args: { value: 130, bands: BANDS },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("meter")).toHaveAttribute("aria-valuenow", "130");
+    await expect(canvas.getByRole("meter")).toHaveAttribute("aria-valuenow", "100");
+    await expect(canvas.getByRole("meter")).toHaveAttribute("aria-valuetext", "130%");
     await expect(canvas.getByRole("meter").querySelectorAll("path")[1]?.getAttribute("stroke-dasharray")).toBe("100 100");
+  },
+};
+
+/** A value that is not a number counts as the minimum for the meter's value. */
+export const NotANumber: Story = {
+  args: { value: Number.NaN, formatValue: (value: number) => (Number.isNaN(value) ? "No reading" : `${String(value)}%`) },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("meter")).toHaveAttribute("aria-valuenow", "0");
+    await expect(canvas.getByRole("meter")).toHaveAttribute("aria-valuetext", "No reading");
   },
 };
 

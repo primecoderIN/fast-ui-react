@@ -1,12 +1,13 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fireEvent, fn } from "storybook/test";
+import { expect, fireEvent, fn, waitFor } from "storybook/test";
 import { FileUpload, type FileUploadStatus } from "@/design-system";
 import { keyboardFocus } from "../keyboard";
 
 // Files made once, so a story's `statuses` and its `value` hold the same objects.
 const NOTES = new File(["hello world"], "notes.txt", { type: "text/plain", lastModified: 1 });
 const PHOTO = new File([new Uint8Array(2048)], "photo.png", { type: "image/png", lastModified: 2 });
+const MORE_NOTES = new File(["more"], "notes2.txt", { type: "text/plain", lastModified: 5 });
 const STATUSES: ReadonlyMap<File, FileUploadStatus> = new Map([
   [PHOTO, { progress: 40 }],
   [NOTES, { error: "Upload failed. Try again." }],
@@ -17,6 +18,15 @@ const choose = (canvasElement: HTMLElement, files: File[]) => {
   const input = canvasElement.querySelector<HTMLInputElement>('input[type="file"]');
   if (!input) throw new Error("No file input");
   fireEvent.change(input, { target: { files } });
+};
+
+/** Drops files on the drop area as a pointer does. */
+const drop = (area: HTMLElement, files: File[]) => {
+  // Chromium builds a drag event only from a real DataTransfer.
+  const dataTransfer = new DataTransfer();
+  for (const file of files) dataTransfer.items.add(file);
+  // Dispatched by hand: Testing Library's fireEvent copies a drag's payload and would empty the files.
+  area.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer }));
 };
 
 // Controlled: the story keeps the files and prints their names under the upload.
@@ -72,12 +82,16 @@ export const WithFiles: Story = {
   },
 };
 
-/** The app reports progress and errors by file; a bar is named by its file. */
+/**
+ * The app reports progress and errors by file; a bar is named by its file. An error is an alert, so it is announced
+ * when the app sets it, and it describes the file's Remove button.
+ */
 export const WithStatuses: Story = {
   args: { value: [PHOTO, NOTES], multiple: true, statuses: STATUSES },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("progressbar", { name: "photo.png" })).toHaveAttribute("aria-valuenow", "40");
-    await expect(canvas.getByText("Upload failed. Try again.")).toBeVisible();
+    await expect(canvas.getByRole("alert")).toHaveTextContent("Upload failed. Try again.");
+    await expect(canvas.getByRole("button", { name: "Remove notes.txt" })).toHaveAccessibleDescription("Upload failed. Try again.");
   },
 };
 
@@ -106,14 +120,71 @@ export const DropInteractions: Story = {
   tags: ["!autodocs"],
   args: { multiple: true },
   play: async ({ canvas }) => {
-    // Chromium builds a drag event only from a real DataTransfer.
-    const dataTransfer = new DataTransfer();
-    dataTransfer.items.add(NOTES);
-    dataTransfer.items.add(PHOTO);
-    // Dispatched by hand: Testing Library's fireEvent copies a drag's payload and would empty the files.
-    canvas.getByRole("group", { name: "Attachments" }).dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer }));
+    drop(canvas.getByRole("group", { name: "Attachments" }), [NOTES, PHOTO]);
     // A hand-dispatched event is flushed by React a moment later, so the list is waited for.
     await expect(await canvas.findByText('value: ["notes.txt","photo.png"]')).toBeVisible();
+  },
+};
+
+/** Without `multiple`, of several files dropped at once the first is taken and the others are reported as `count`. */
+export const DropOneInteractions: Story = {
+  tags: ["!autodocs"],
+  play: async ({ canvas, args }) => {
+    drop(canvas.getByRole("group", { name: "Attachments" }), [NOTES, PHOTO]);
+    await expect(await canvas.findByText('value: ["notes.txt"]')).toBeVisible();
+    await expect(args.onReject).toHaveBeenCalledWith([{ file: PHOTO, reason: "count" }]);
+  },
+};
+
+/**
+ * Removing a file moves the focus to the next file's Remove button, else the previous one's, else the Browse
+ * button, so it is not lost with the button that was pressed.
+ */
+export const RemoveFocusInteractions: Story = {
+  tags: ["!autodocs"],
+  args: { value: [NOTES, PHOTO, MORE_NOTES], multiple: true },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Remove photo.png" }));
+    await expect(canvas.getByRole("button", { name: "Remove notes2.txt" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.getByRole("button", { name: "Remove notes.txt" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.getByText("value: []")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Browse files" })).toHaveFocus();
+  },
+};
+
+/**
+ * With `name`, a form the browser submits itself sends the files: the upload keeps them in its hidden file input,
+ * whether they were chosen or dropped.
+ */
+export const NativeFormInteractions: Story = {
+  tags: ["!autodocs"],
+  args: { multiple: true, name: "attachments" },
+  render: function Render({ value: initial, onValueChange, ...args }) {
+    const [value, setValue] = useState<readonly File[]>(initial);
+    return (
+      <form aria-label="Message">
+        <FileUpload
+          {...args}
+          value={value}
+          onValueChange={(next) => {
+            setValue(next);
+            onValueChange(next);
+          }}
+        />
+      </form>
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const form = canvas.getByRole("form", { name: "Message" });
+    if (!(form instanceof HTMLFormElement)) throw new Error("No form");
+    const sent = () => new FormData(form).getAll("attachments").map((entry) => (entry instanceof File ? entry.name : entry));
+
+    drop(canvas.getByRole("group", { name: "Attachments" }), [NOTES, PHOTO]);
+    await waitFor(() => expect(sent()).toEqual(["notes.txt", "photo.png"]));
+    await userEvent.click(canvas.getByRole("button", { name: "Remove notes.txt" }));
+    await waitFor(() => expect(sent()).toEqual(["photo.png"]));
   },
 };
 

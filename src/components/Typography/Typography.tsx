@@ -54,12 +54,12 @@ const typographyVariants = cva("", {
 
 export interface TypographyProps extends ComponentPropsWithoutRef<"span"> {
   /** A style of the type scale: display, h1 to h4, body large/regular/small, caption, button, label. */
-  variant?: TextStyleName;
+  variant?: TextStyleName | undefined;
   /** The element to render. Pick for document structure; the look comes from `variant`. */
-  as?: TypographyElement;
-  tone?: TypographyTone;
+  as?: TypographyElement | undefined;
+  tone?: TypographyTone | undefined;
   /** One line, cut off with an ellipsis. */
-  truncate?: boolean;
+  truncate?: boolean | undefined;
 }
 
 /** Text in one of the type scale's styles. Use it where a heading or paragraph must match the foundation. */

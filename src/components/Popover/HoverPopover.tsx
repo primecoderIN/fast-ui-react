@@ -12,10 +12,10 @@ interface HoverPopoverProps {
   /** Accessible name of the popover. */
   "aria-label": string;
   /** `inline-end` follows the text direction. */
-  side?: "top" | "bottom" | "left" | "right" | "inline-start" | "inline-end";
-  align?: "start" | "center" | "end";
+  side?: "top" | "bottom" | "left" | "right" | "inline-start" | "inline-end" | undefined;
+  align?: "start" | "center" | "end" | undefined;
   /** Set to false when the trigger is not a `<button>`, e.g. a `<span>`; Base UI then adds the button role itself. */
-  nativeButton?: boolean;
+  nativeButton?: boolean | undefined;
 }
 
 /**

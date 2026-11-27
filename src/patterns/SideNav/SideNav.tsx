@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type ReactElement, type ReactNode } from "react";
+import { useId, useState, type ReactElement, type ReactNode } from "react";
 import { Collapsible } from "@base-ui/react/collapsible";
 import { ChevronDown } from "lucide-react";
 import { cn } from "../../utils/cn";
@@ -13,14 +13,14 @@ export interface SideNavLeaf {
   id: string;
   label: string;
   /** A glyph before the label. In the collapsed bar it is all that shows, so give one to every top-level item. */
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   href?: string | undefined;
   /** The app's router link, `<RouterLink to="/orders" />`, to render in place of the plain `<a>`. */
   render?: ReactElement | undefined;
   /** For an item with neither `href` nor `render`: it is a button, and this is what it does. */
   onSelect?: (() => void) | undefined;
   /** At the end of the row, e.g. a count of new orders. Hidden in the collapsed bar. */
-  badge?: ReactNode;
+  badge?: ReactNode | undefined;
 }
 
 export interface SideNavItem extends SideNavLeaf {
@@ -63,6 +63,48 @@ const ROW = cn(
 
 const hasCurrent = (item: SideNavItem, current: string | undefined): boolean =>
   current !== undefined && (item.id === current || (item.children?.some((child) => child.id === current) ?? false));
+
+/**
+ * A group in the expanded bar: a button that opens and closes its list. It starts open when the current page is in
+ * it, and opens again whenever `current` moves to a page in it (a route change), so the current link is never
+ * hidden; in between, the person opens and closes it as they like.
+ */
+const SideNavGroup = ({ item, current, children }: { item: SideNavItem; current: string | undefined; children: ReactNode }) => {
+  const containsCurrent = hasCurrent(item, current);
+  const [open, setOpen] = useState(containsCurrent);
+  const [seenCurrent, setSeenCurrent] = useState(current);
+  // Adjusted while rendering, not in an effect, so the list is open in the same paint as the new current link.
+  if (current !== seenCurrent) {
+    setSeenCurrent(current);
+    if (containsCurrent) setOpen(true);
+  }
+
+  return (
+    <Collapsible.Root
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+      }}
+    >
+      <Collapsible.Trigger className={cn(ROW, "group/trigger")} {...(containsCurrent ? { "data-current": "" } : {})}>
+        {item.icon}
+        <span className="min-w-0 flex-1 truncate">{item.label}</span>
+        <ChevronDown
+          aria-hidden="true"
+          className="size-4 shrink-0 text-fg-secondary transition-transform duration-200 ease-standard group-data-panel-open/trigger:rotate-180 motion-reduce:transition-none"
+        />
+      </Collapsible.Trigger>
+      <Collapsible.Panel
+        className={cn(
+          "h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-standard motion-reduce:transition-none",
+          "data-ending-style:h-0 data-starting-style:h-0",
+        )}
+      >
+        {children}
+      </Collapsible.Panel>
+    </Collapsible.Root>
+  );
+};
 
 /**
  * The navigation down the side of an app: sections of items with glyphs, the page the person is on highlighted,
@@ -119,13 +161,14 @@ export const SideNav = ({
 
   const entry = (item: SideNavItem): ReactElement => {
     if (!item.children) return <li key={item.id}>{leaf(item, false)}</li>;
-    const open = hasCurrent(item, current);
     if (collapsed) {
+      const containsCurrent = hasCurrent(item, current);
       const row = (
         <button
           type="button"
           className={cn(ROW, "justify-center px-0")}
-          {...(open ? { "data-current": "" } : {})}
+          // The current page is in the group's list, which the collapsed bar does not show: the button says so.
+          {...(containsCurrent ? { "data-current": "", "aria-current": "true" as const } : {})}
           onClick={() => {
             onExpandRequest?.();
           }}
@@ -144,28 +187,13 @@ export const SideNav = ({
     }
     return (
       <li key={item.id}>
-        <Collapsible.Root defaultOpen={open}>
-          <Collapsible.Trigger className={cn(ROW, "group/trigger")} {...(open ? { "data-current": "" } : {})}>
-            {item.icon}
-            <span className="min-w-0 flex-1 truncate">{item.label}</span>
-            <ChevronDown
-              aria-hidden="true"
-              className="size-4 shrink-0 text-fg-secondary transition-transform duration-200 ease-standard group-data-panel-open/trigger:rotate-180 motion-reduce:transition-none"
-            />
-          </Collapsible.Trigger>
-          <Collapsible.Panel
-            className={cn(
-              "h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-standard motion-reduce:transition-none",
-              "data-ending-style:h-0 data-starting-style:h-0",
-            )}
-          >
-            <ul className="m-0 mt-0.5 ms-5.5 flex list-none flex-col gap-0.5 border-s border-line p-0 ps-2">
-              {item.children.map((child) => (
-                <li key={child.id}>{leaf(child, true)}</li>
-              ))}
-            </ul>
-          </Collapsible.Panel>
-        </Collapsible.Root>
+        <SideNavGroup item={item} current={current}>
+          <ul className="m-0 mt-0.5 ms-5.5 flex list-none flex-col gap-0.5 border-s border-line p-0 ps-2">
+            {item.children.map((child) => (
+              <li key={child.id}>{leaf(child, true)}</li>
+            ))}
+          </ul>
+        </SideNavGroup>
       </li>
     );
   };

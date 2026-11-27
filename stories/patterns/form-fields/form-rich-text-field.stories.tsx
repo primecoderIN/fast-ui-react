@@ -1,7 +1,8 @@
 import { useEffect, type ComponentType } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, waitFor } from "storybook/test";
+import { expect, fn, waitFor } from "storybook/test";
 import { useForm, useWatch } from "react-hook-form";
+import { Button } from "@/design-system";
 import { FormRichTextField, type FormRichTextFieldProps } from "@/design-system/editor-forms";
 import { keyboardFocus } from "../../keyboard";
 
@@ -76,6 +77,55 @@ export const Invalid: Story = {
 export const Disabled: Story = { args: { disabled: true } };
 
 export const Keyboard: Story = { ...keyboardFocus("button") };
+
+const onSubmit = fn().mockName("submit");
+
+/**
+ * In the app's form, the link field is not a form of its own: Enter in it sets the link and does not submit the
+ * app's form, and a relative address is accepted.
+ */
+export const InFormInteractions: Story = {
+  tags: ["!autodocs"],
+  render: function Render({ error: _error, ...args }: Args) {
+    const { control } = useForm<Values>({ defaultValues: { value: "<p>Read the docs</p>" } });
+    const value = useWatch({ control, name: "value" });
+    return (
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSubmit();
+        }}
+      >
+        <FormRichTextField {...args} control={control} name="value" />
+        <Button type="submit" className="self-start">
+          Save
+        </Button>
+        <code className="text-caption break-all text-fg-secondary">html: {JSON.stringify(value)}</code>
+      </form>
+    );
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    onSubmit.mockClear();
+    const box = await canvas.findByRole("textbox", { name: /Notes/ });
+    await waitFor(() => expect(box).toHaveAttribute("contenteditable", "true"));
+    await expect(canvasElement.querySelectorAll("form")).toHaveLength(1);
+    await userEvent.click(box);
+    await userEvent.keyboard("{Control>}a{/Control}");
+    await userEvent.click(canvas.getByRole("button", { name: "Link" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Link address" }), "/docs{Enter}");
+    await waitFor(() => expect(canvas.getByText('html: "<p><a rel=\\"noopener noreferrer nofollow\\" href=\\"/docs\\">Read the docs</a></p>"')).toBeVisible());
+    await expect(onSubmit).not.toHaveBeenCalled();
+
+    // The Apply button does not submit the app's form either.
+    await userEvent.click(canvas.getByRole("button", { name: "Link" }));
+    await userEvent.clear(canvas.getByRole("textbox", { name: "Link address" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Link address" }), "/guide");
+    await userEvent.click(canvas.getByRole("button", { name: "Apply" }));
+    await waitFor(() => expect(canvas.getByText(/href=\\"\/guide\\"/)).toBeVisible());
+    await expect(onSubmit).not.toHaveBeenCalled();
+  },
+};
 
 /** The stored value is the HTML. */
 export const Interactions: Story = {

@@ -41,6 +41,17 @@ export const ErrorCorrection: Story = {
 /** Colours are the app's, but keep dark on light. */
 export const Coloured: Story = { args: { foreground: "#0f3d3b", background: "#e9fbfa" } };
 
+/**
+ * A value longer than a code can hold (about 2,300 characters of text at the default level) draws nothing: the app
+ * shows the address as text instead, or a shorter link to it.
+ */
+export const TooLong: Story = {
+  args: { value: `https://example.com/?q=${"a".repeat(4000)}` },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("img")).not.toBeInTheDocument();
+  },
+};
+
 /** Nothing true can be drawn for an empty value. */
 export const Empty: Story = {
   args: { value: "" },

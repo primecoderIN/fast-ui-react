@@ -42,9 +42,9 @@ export interface ToggleButtonProps {
   /** Called with the new state when the person presses or releases the button. */
   onPressedChange: (pressed: boolean) => void;
   /** The label. Leave it out for a glyph alone, and give `aria-label`. */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
   /** A glyph before the label. */
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   size?: "small" | "medium" | "large" | undefined;
   disabled?: boolean | undefined;
   /** The accessible name, for a button with no text of its own. */

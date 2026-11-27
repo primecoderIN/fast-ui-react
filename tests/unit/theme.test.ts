@@ -1,10 +1,10 @@
 // The theming logic, without a browser: what `createTheme` writes, what it refuses, and that the token names
 // it accepts are exactly the ones `tokens.css` declares.
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import tokensCss from "../../src/styles/tokens.css?raw";
-import { createTheme, type TokenValues } from "../../src/theme/create-theme";
-import { isSafeCssValue } from "../../src/theme/style-element";
-import { brandingToCss } from "../../src/theme/tenant-branding";
+import { applyTheme, createTheme, type TokenValues } from "../../src/theme/create-theme";
+import { BRANDING_STYLE_ID, isSafeCssValue, THEME_STYLE_ID } from "../../src/theme/style-element";
+import { applyTenantBranding, brandingToCss } from "../../src/theme/tenant-branding";
 import { TOKEN_NAMES } from "../../src/theme/token-names";
 
 describe("TOKEN_NAMES", () => {
@@ -96,20 +96,141 @@ describe("brandingToCss", () => {
   it("refuses a colour that would close its rule", () => {
     expect(brandingToCss({ primary: "teal; } body { display: none" })).toBeNull();
   });
+
+  describe("beside a partial CSS object (a polyfill of CSS.escape alone)", () => {
+    const original = Object.getOwnPropertyDescriptor(globalThis, "CSS");
+    afterEach(() => {
+      if (original) Object.defineProperty(globalThis, "CSS", original);
+      else Reflect.deleteProperty(globalThis, "CSS");
+    });
+
+    it("runs the structural check only, without throwing", () => {
+      Object.defineProperty(globalThis, "CSS", { value: {}, configurable: true, writable: true });
+      expect(brandingToCss({ primary: "rebeccapurple" })).toContain("--fast-primary: rebeccapurple;");
+      expect(brandingToCss({ primary: "teal; } body { display: none" })).toBeNull();
+    });
+
+    it("asks CSS.supports where there is one", () => {
+      const supports = (property: string, value: string) => property === "color" && value === "rebeccapurple";
+      Object.defineProperty(globalThis, "CSS", { value: { supports }, configurable: true, writable: true });
+      expect(brandingToCss({ primary: "rebeccapurple" })).not.toBeNull();
+      expect(brandingToCss({ primary: "not-a-colour" })).toBeNull();
+    });
+  });
+});
+
+/** Just enough of a Document for `setStyleElement`: a <head> whose <style> children keep their order. */
+const fakeDocument = () => {
+  interface FakeStyle {
+    tagName: string;
+    id: string;
+    nonce: string;
+    textContent: string;
+    parentNode: unknown;
+    remove: () => void;
+  }
+  const children: FakeStyle[] = [];
+  const head = {
+    append: (style: FakeStyle) => {
+      style.parentNode = head;
+      children.push(style);
+    },
+    insertBefore: (style: FakeStyle, before: FakeStyle) => {
+      style.parentNode = head;
+      children.splice(children.indexOf(before), 0, style);
+    },
+  };
+  const doc = {
+    head,
+    getElementById: (id: string) => children.find((style) => style.id === id) ?? null,
+    createElement: (tag: string): FakeStyle => {
+      const style: FakeStyle = {
+        tagName: tag.toUpperCase(),
+        id: "",
+        nonce: "",
+        textContent: "",
+        parentNode: null,
+        remove: () => {
+          children.splice(children.indexOf(style), 1);
+        },
+      };
+      return style;
+    },
+  };
+  return { doc: doc as unknown as Document, ids: () => children.map((style) => style.id) };
+};
+
+describe("applyTenantBranding and applyTheme", () => {
+  it("put the branding before the theme, whichever comes first, so the theme wins a tie in either theme", () => {
+    const themeFirst = fakeDocument();
+    applyTheme(createTheme({ dark: { primary: "#111111" } }), themeFirst.doc);
+    applyTenantBranding({ primary: "#222222" }, themeFirst.doc);
+    expect(themeFirst.ids()).toEqual([BRANDING_STYLE_ID, THEME_STYLE_ID]);
+
+    const brandingFirst = fakeDocument();
+    applyTenantBranding({ primary: "#222222" }, brandingFirst.doc);
+    applyTheme(createTheme({ dark: { primary: "#111111" } }), brandingFirst.doc);
+    expect(brandingFirst.ids()).toEqual([BRANDING_STYLE_ID, THEME_STYLE_ID]);
+  });
+
+  it("use the ids an app gives the elements it writes on the server", () => {
+    expect(THEME_STYLE_ID).toBe("fast-theme");
+    expect(BRANDING_STYLE_ID).toBe("fast-tenant-branding");
+  });
 });
 
 describe("isSafeCssValue", () => {
-  it.each(["#fff", "rgb(0 0 0 / 50%)", '"Inter", sans-serif', "color-mix(in srgb, red 40%, white)", "calc(100% - 2px)", "76px"])(
-    "accepts %s",
-    (value) => {
-      expect(isSafeCssValue(value)).toBe(true);
-    },
-  );
+  it.each([
+    "#fff",
+    "rgb(0 0 0 / 50%)",
+    '"Inter", sans-serif',
+    "color-mix(in srgb, red 40%, white)",
+    "calc(100% - 2px)",
+    "76px",
+    "var(--x, rgb(0 0 0))",
+    "[a] 1fr [b] 2fr",
+    // A quote of the other kind, or a bracket, inside a string is text.
+    `"it's" serif`,
+    `'say "hi"'`,
+    '"a(b" "c]"',
+  ])("accepts %s", (value) => {
+    expect(isSafeCssValue(value)).toBe(true);
+  });
 
-  it.each(["", "   ", "red; color: blue", "red }", "{", "a /* b", "b */", "url(x.png)", "</style>", "a\\62 c", "@import 'x'", "red\nblue"])(
-    "refuses %j",
-    (value) => {
-      expect(isSafeCssValue(value)).toBe(false);
-    },
-  );
+  it.each([
+    "",
+    "   ",
+    "red; color: blue",
+    "red }",
+    "{",
+    "a /* b",
+    "b */",
+    "url(x.png)",
+    "image(x.png)",
+    "IMAGE(x.png)",
+    "image-set(x.png 1x)",
+    "src(x.png)",
+    "expression(alert(1))",
+    "</style>",
+    "a > b",
+    "a\\62 c",
+    "@import 'x'",
+    "red\nblue",
+    "red\rblue",
+    "red\fblue",
+    // An unclosed bracket or string runs the value on into the next declaration.
+    "rgb(0 0 0",
+    "var(--x",
+    "calc(1px + [",
+    "(]",
+    "a)",
+    ")(",
+    "x]",
+    '"Inter',
+    "'Inter",
+    // An unbalanced quote hidden by the other kind: two of each, but the last string never closes.
+    `x" y' z" '`,
+  ])("refuses %j", (value) => {
+    expect(isSafeCssValue(value)).toBe(false);
+  });
 });

@@ -57,3 +57,23 @@ export const Interactions: Story = {
     await waitFor(() => expect(canvas.getByRole("button", { name: "Copy code" })).toBeVisible());
   },
 };
+
+/**
+ * On an insecure (http) page the browser has no clipboard: the button copies nothing, claims nothing and throws
+ * nothing.
+ */
+export const WithoutClipboard: Story = {
+  tags: ["!autodocs"],
+  beforeEach: () => {
+    // The page's own `navigator.clipboard` is shadowed for this story, then uncovered again.
+    Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
+    return () => {
+      Reflect.deleteProperty(navigator, "clipboard");
+    };
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Copy code" }));
+    await expect(canvas.getByRole("button", { name: "Copy code" })).toBeVisible();
+    await expect(canvasElement.querySelector("[role='status']")).toHaveTextContent("");
+  },
+};

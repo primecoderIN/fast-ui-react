@@ -20,7 +20,8 @@ its own schedule: a token or prop that is renamed without a major version breaks
 2. **Check everything.** `npm run typecheck`, then `npm test` (the unit tests, then every story light, dark and
    right to left).
 3. **Check what will ship.** `npm run build`, then `npm pack --dry-run` lists the files: `dist/`, `docs/`,
-   `CHANGELOG.md`, `LICENSE`, `llms.txt` and `llms-full.txt`, and nothing else (`files` in `package.json`).
+   `CHANGELOG.md`, `LICENSE`, `llms.txt` and `llms-full.txt` (`files` in `package.json`), plus `package.json` and
+   `README.md`, which npm always includes.
 4. **Version.** `npm version patch`, `minor` or `major`. It commits and tags in a git repository. Keep
    `mcp/package.json` at the same version: the MCP server's catalogue is generated from this package.
 5. **Name and registry.** `name` in `package.json` is the package's name; a scoped name (`@scope/name`) is

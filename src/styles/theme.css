@@ -117,10 +117,12 @@
   --color-destructive-hover: var(--fast-destructive-hover);
   --color-destructive-active: var(--fast-destructive-active);
   --color-destructive-disabled: var(--fast-destructive-disabled);
+  --color-on-destructive: var(--fast-on-destructive);
 
   --color-focus: var(--fast-focus);
   /* White on the red fill, and on the Action Card's teal ... in every theme. */
   --color-white: #ffffff;
+  --color-black: #000000;
 
   /* Semantic tones: success, warning, error, info, neutral, pending, reserved */
   --color-success-solid: var(--fast-tone-success-solid);
@@ -233,4 +235,7 @@
   --text-section: var(--fast-text-section);
   --text-section--line-height: var(--fast-text-section-line-height);
   --text-section--font-weight: var(--fast-text-section-font-weight);
+  --text-figure: var(--fast-text-figure);
+  --text-figure--line-height: var(--fast-text-figure-line-height);
+  --text-figure--font-weight: var(--fast-text-figure-font-weight);
 }

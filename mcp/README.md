@@ -62,5 +62,5 @@ that starts the server and talks to it as an MCP client. Try it by hand with the
 npx @modelcontextprotocol/inspector node mcp/dist/server.js
 ```
 
-Publish it with `npm publish --workspace mcp` (its `prepack` regenerates the catalog and builds), with the same
+Publish it with `npm publish --workspace mcp` (its `prepack` regenerates the catalogue and builds), with the same
 version as the library.

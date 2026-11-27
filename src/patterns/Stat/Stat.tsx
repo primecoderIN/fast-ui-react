@@ -23,13 +23,13 @@ export interface StatProps {
   /** The figure, formatted by the caller. */
   value: ReactNode;
   /** A line of context under the figure, e.g. "this month". */
-  description?: string;
+  description?: string | undefined;
   /** A glyph in a tile beside the label. A strip shows none. */
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   /** The icon tile's colour. */
-  tone?: IconTileTone;
-  trend?: StatTrend;
-  className?: string;
+  tone?: IconTileTone | undefined;
+  trend?: StatTrend | undefined;
+  className?: string | undefined;
 }
 
 /** `cards`: a row of separate cards. `strip`: one card split into cells, each figure in the brand colour. */
@@ -38,10 +38,10 @@ export type StatGroupVariant = "cards" | "strip";
 export interface StatGroupProps {
   /** Accessible name of the list, e.g. "Order summary". */
   "aria-label": string;
-  variant?: StatGroupVariant;
+  variant?: StatGroupVariant | undefined;
   /** The `Stat`s. */
   children: ReactNode;
-  className?: string;
+  className?: string | undefined;
 }
 
 const TREND_TONE: Record<StatTrend["sentiment"], string> = {
@@ -53,7 +53,7 @@ const TREND_TONE: Record<StatTrend["sentiment"], string> = {
 /** The group a Stat is in, so it renders as a list item of that kind; `null` on its own. */
 const GroupVariant = createContext<StatGroupVariant | null>(null);
 
-const Trend = ({ trend, className }: { trend: StatTrend; className?: string }) => {
+const Trend = ({ trend, className }: { trend: StatTrend; className?: string | undefined }) => {
   const Icon = trend.direction === "down" ? ArrowDown : ArrowUp;
   return (
     <div className={cn("flex items-center gap-1 text-tiny", TREND_TONE[trend.sentiment], className)}>
@@ -71,7 +71,7 @@ const StatCard = ({ label, value, description, icon, tone = "brand", trend, clas
       <span className="text-tiny font-semibold text-fg-secondary">{label}</span>
       {icon ? <IconTile icon={icon} tone={tone} size="small" /> : null}
     </div>
-    <div className="text-[24px] leading-none font-black text-fg tabular-nums">{value}</div>
+    <div className="text-figure leading-none font-black text-fg tabular-nums">{value}</div>
     {description ? <div className="-mt-1.5 text-caption font-normal text-fg-tertiary">{description}</div> : null}
     {trend ? <Trend trend={trend} className="-mt-1.5" /> : null}
   </Card>
@@ -86,7 +86,7 @@ const StatCell = ({ label, value, description, trend, className }: StatProps) =>
     )}
   >
     {/* Large bold type, so the lighter brand colour holds 3:1. */}
-    <span className="text-[24px] leading-[1.5] font-bold text-primary-large tabular-nums">{value}</span>
+    <span className="text-figure text-primary-large tabular-nums">{value}</span>
     <span className="flex min-w-0 flex-col">
       <span className="mb-1 text-body-sm font-semibold text-fg">{label}</span>
       {description ? <span className="text-caption font-normal text-fg-tertiary">{description}</span> : null}

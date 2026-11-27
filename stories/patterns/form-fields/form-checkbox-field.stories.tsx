@@ -1,7 +1,8 @@
 import { useEffect, type ComponentType } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn } from "storybook/test";
+import { expect, fn, waitFor } from "storybook/test";
 import { useForm } from "react-hook-form";
+import { Button } from "@/design-system";
 import { FormCheckboxField, type FormCheckboxFieldProps } from "@/design-system/forms";
 import { expectFieldError } from "../../field";
 import { keyboardFocus } from "../../keyboard";
@@ -49,6 +50,39 @@ export const Invalid: Story = {
   play: async ({ canvas, canvasElement }) => {
     const box = canvas.getByRole("checkbox", { name: "I accept the terms of service" });
     await expectFieldError(canvasElement, box, "Accept the terms to continue");
+  },
+};
+
+/**
+ * `rules` validates without a schema. Here `{ required: "Accept the terms to continue" }`: submitting with the box
+ * clear shows the message, and ticking the box clears it.
+ */
+export const RequiredRule: Story = {
+  args: { label: "I accept the terms of service", rules: { required: "Accept the terms to continue" } },
+  render: function Render(args: Args) {
+    const { control, handleSubmit } = useForm<Values>({ defaultValues: { value: false } });
+    return (
+      <form
+        noValidate
+        className="flex flex-col items-start gap-3"
+        onSubmit={(event) => {
+          void handleSubmit(() => undefined)(event);
+        }}
+      >
+        <FormCheckboxField {...args} control={control} name="value" />
+        <Button type="submit" variant="primary">
+          Continue
+        </Button>
+      </form>
+    );
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const box = canvas.getByRole("checkbox", { name: "I accept the terms of service" });
+    await userEvent.click(canvas.getByRole("button", { name: "Continue" }));
+    await expectFieldError(canvasElement, box, "Accept the terms to continue");
+    await userEvent.click(box);
+    await waitFor(() => expect(canvas.queryByRole("alert")).not.toBeInTheDocument());
+    await expect(box).not.toHaveAttribute("aria-invalid");
   },
 };
 

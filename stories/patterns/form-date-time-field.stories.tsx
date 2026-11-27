@@ -129,6 +129,34 @@ export const Interactions: Story = {
 };
 
 /**
+ * Enter on the field opens the calendar with the focus on the chosen day. The arrow keys, Home and End move
+ * between days, Enter picks one, and Escape closes the calendar with the focus back on the field.
+ */
+export const Keyboard: Story = {
+  tags: ["!autodocs"],
+  play: async ({ canvas, userEvent }) => {
+    const field = canvas.getByRole("button", { name: "Start date 10/03/2026" });
+    field.focus();
+    await userEvent.keyboard("{Enter}");
+    await findOpenPopup("dialog", { name: "Choose date" });
+    await waitFor(() => expect(day("2026-03-10")).toHaveFocus());
+
+    await userEvent.keyboard("{ArrowDown}");
+    await waitFor(() => expect(day("2026-03-17")).toHaveFocus());
+    // Tuesday the 17th: its week starts on Sunday the 15th.
+    await userEvent.keyboard("{Home}");
+    await waitFor(() => expect(day("2026-03-15")).toHaveFocus());
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.getByText('value: "2026-03-15"')).toBeVisible();
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await expect(field).toHaveFocus();
+    await expect(field).toHaveAccessibleName("Start date 15/03/2026");
+  },
+};
+
+/**
  * The hint describes the field. A day outside `min` and `max` is marked unavailable and a click on it changes
  * nothing; Done closes.
  */

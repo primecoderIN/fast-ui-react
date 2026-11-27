@@ -57,11 +57,12 @@ const buttonVariants = cva(
           "not-data-disabled:hover:bg-subtle not-data-disabled:hover:text-fg not-data-disabled:active:bg-pressed",
         ],
         destructive: [
-          "bg-destructive text-white",
+          "bg-destructive text-on-destructive",
           "not-data-disabled:hover:bg-destructive-hover not-data-disabled:active:bg-destructive-active",
         ],
         icon: [
-          "text-fg-disabled",
+          // The tertiary grey keeps the glyph quiet at rest while it stays above 3:1 on the surface and canvas.
+          "text-fg-tertiary",
           "not-data-disabled:hover:bg-primary-light not-data-disabled:hover:text-primary-text not-data-disabled:active:bg-primary-light",
         ],
       },
@@ -94,12 +95,12 @@ export interface ButtonProps
   extends Omit<ComponentPropsWithoutRef<"button">, "color">,
     Pick<VariantProps<typeof buttonVariants>, "variant" | "size"> {
   /** An icon sized by the button's size. Decorative: give an icon-only button an `aria-label`. */
-  icon?: ReactNode;
-  iconPosition?: "before" | "after";
+  icon?: ReactNode | undefined;
+  iconPosition?: "before" | "after" | undefined;
   /** Looks disabled and ignores clicks, but stays in the tab order. */
-  disabledFocusable?: boolean;
+  disabledFocusable?: boolean | undefined;
   /** Shows a spinner and blocks clicks while keeping the button focusable. */
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 /**

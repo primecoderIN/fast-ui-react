@@ -33,9 +33,9 @@ interface MenuProps {
   trigger: ReactElement;
   children: ReactNode;
   /** Which edge of the trigger the menu lines up with. */
-  align?: "start" | "center" | "end";
+  align?: "start" | "center" | "end" | undefined;
   /** "large" is the roomier menu: 40px rows and 16px text. */
-  size?: "default" | "large";
+  size?: "default" | "large" | undefined;
 }
 
 /** A menu that opens from a button: items, radio choices, separators. */
@@ -58,11 +58,11 @@ export const Menu = ({ trigger, children, align = "end", size = "default" }: Men
 interface MenuItemProps {
   children: ReactNode;
   /** An icon sized by font-size, before the label. It takes the row's colour. */
-  icon?: ReactNode;
-  onClick?: () => void;
-  disabled?: boolean;
+  icon?: ReactNode | undefined;
+  onClick?: (() => void) | undefined;
+  disabled?: boolean | undefined;
   /** "danger" for an action that deletes or removes. */
-  tone?: "default" | "danger";
+  tone?: "default" | "danger" | undefined;
 }
 
 /** One command of a `Menu`: a label with an optional icon. `tone="danger"` marks one that deletes or removes. */
@@ -163,7 +163,7 @@ interface MenuLinkItemProps {
   href?: string | undefined;
   children: ReactNode;
   /** An icon sized by font-size, before the label. */
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   /** The app's router link, `<RouterLink to="/settings" />`, to render in place of the plain `<a>`. */
   render?: ReactElement | undefined;
 }
@@ -198,7 +198,7 @@ interface MenuSubmenuProps {
   /** The item that opens the submenu. */
   label: string;
   /** An icon sized by font-size, before the label. */
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   disabled?: boolean | undefined;
   /** The submenu's items. */
   children: ReactNode;

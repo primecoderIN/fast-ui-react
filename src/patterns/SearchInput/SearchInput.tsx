@@ -8,17 +8,23 @@ import { cn } from "../../utils/cn";
 import { fieldControl, fieldInput } from "../FormField/field-styles";
 import type { FieldSize } from "../FormField/field-types";
 
-interface SearchInputProps {
+export interface SearchInputProps {
+  /** The search text. */
   value: string;
+  /** Called with the whole text as each key is pressed, and with "" when the clear button empties it. Debounce it yourself. */
   onValueChange: (value: string) => void;
-  placeholder?: string;
+  /** Shown while the input is empty, e.g. "Search projects". It does not name the input: give `aria-label`. */
+  placeholder?: string | undefined;
   /** Accessible name of the input. */
   "aria-label": string;
   /** Accessible name of the clear button that appears once there is text. */
   clearLabel: string;
-  size?: FieldSize;
-  disabled?: boolean;
-  className?: string;
+  /** The box's height: "small" 32px, "medium" 42px (the default), "large" 46px, as the other fields. */
+  size?: FieldSize | undefined;
+  /** Greys the box out; the input cannot be focused and the clear button is not shown. */
+  disabled?: boolean | undefined;
+  /** Classes for the box around the input, merged last. */
+  className?: string | undefined;
 }
 
 /**

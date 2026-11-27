@@ -63,6 +63,20 @@ export const Disabled: Story = { args: { disabled: true } };
 
 export const Keyboard: Story = { ...keyboardFocus("textarea") };
 
+/**
+ * Left open, so the accessibility check reads the list of suggestions: it is named by the field's label, like the
+ * text area.
+ */
+export const OpenList: Story = {
+  tags: ["!autodocs"],
+  play: async ({ canvas, userEvent }) => {
+    const box = canvas.getByRole("textbox", { name: "Comment" });
+    await userEvent.type(box, "Hi @j");
+    await expect(canvas.getByRole("listbox", { name: "Comment" })).toBeVisible();
+    await expect(box).toHaveFocus();
+  },
+};
+
 /** The stored value is the text, with each mention written into it. */
 export const Interactions: Story = {
   tags: ["!autodocs"],

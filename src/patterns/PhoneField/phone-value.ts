@@ -21,3 +21,18 @@ export const splitPhone = (value: string, dialCodes: readonly string[]): { dialC
     .reduce((longest, code) => (code.length > longest.length ? code : longest), "");
   return { dialCode, digits: compact.slice(dialCode.length).replace(/\D/g, "") };
 };
+
+/**
+ * Reads text pasted into a phone number's digits. Text that starts with a plus sign and one of `dialCodes`
+ * ("+44 7700 900123") is a whole international number: its calling code and its digits. Anything else (digits
+ * alone, or a code that is not offered) gives null, and is the number's digits for the code already chosen.
+ */
+export const readInternationalPhone = (
+  text: string,
+  dialCodes: readonly string[],
+): { dialCode: string; digits: string } | null => {
+  const trimmed = text.trim();
+  if (!trimmed.startsWith("+")) return null;
+  const parts = splitPhone(trimmed, dialCodes);
+  return parts.dialCode === "" ? null : parts;
+};

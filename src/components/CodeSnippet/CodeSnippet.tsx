@@ -52,8 +52,11 @@ export const CodeSnippet = ({ code, labels, variant = "block", language, copiedD
   }
 
   const copy = () => {
-    // Where the clipboard is not allowed (an insecure page, a refusal) nothing is copied and nothing is claimed.
-    navigator.clipboard.writeText(code).then(
+    // Where the clipboard is not allowed (an insecure page, a refusal) nothing is copied and nothing is claimed. An
+    // insecure (http) page has no `navigator.clipboard` at all, despite its type.
+    const clipboard = navigator.clipboard as Clipboard | undefined;
+    if (!clipboard) return;
+    clipboard.writeText(code).then(
       () => {
         setCopied(true);
         clearTimeout(timer.current);

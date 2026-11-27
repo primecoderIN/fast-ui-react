@@ -8,15 +8,18 @@ import { cn } from "../../utils/cn";
 export interface TreeViewItem {
   /** Identifies the item in `selected` and `expanded`. Unique in the whole tree. */
   id: string;
+  /** The item's name, in the user's language. Typing its first letters goes to it. */
   label: string;
   /** A glyph before the label. */
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   /** Makes the item a branch that opens to show these. */
   children?: readonly TreeViewItem[] | undefined;
+  /** The item can be reached with the keys but not chosen; a disabled branch does not open or close. */
   disabled?: boolean | undefined;
 }
 
 export interface TreeViewProps {
+  /** The items at the top level, each with its own `children`. */
   items: readonly TreeViewItem[];
   /** The `id` of the chosen item, or null for none. */
   selected?: string | null | undefined;
@@ -30,6 +33,7 @@ export interface TreeViewProps {
   onExpandedChange?: ((expanded: string[]) => void) | undefined;
   /** Accessible name of the tree, e.g. "Files". */
   "aria-label": string;
+  /** Extra classes for the tree. Merged last. */
   className?: string | undefined;
 }
 
@@ -42,6 +46,9 @@ interface Row {
   parent: string | null;
 }
 
+/** How long type-ahead waits for the next character before it starts a new search. */
+const TYPE_AHEAD_MS = 500;
+
 const ROW_CLASS = cn(
   "flex min-h-8 cursor-pointer items-center gap-1.5 rounded-sm pe-2 text-body-sm text-fg-body outline-none",
   "hover:bg-subtle focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset",
@@ -52,8 +59,9 @@ const ROW_CLASS = cn(
  * A tree of items that open and close: folders and files, a hierarchy of categories. A tree is one stop in the Tab
  * order; the arrow keys do the rest: Up and Down move through what is showing, the key toward the end edge opens a
  * branch (and, on an open one, goes to its first child), the key toward the start edge closes it (and, on a
- * closed one, goes to its parent), Home and End go to the first and last, Enter or Space chooses. A click chooses
- * an item and opens or closes a branch. For picking one value from a list, see TreeSelect.
+ * closed one, goes to its parent), Home and End go to the first and last, Enter or Space chooses, and typing the
+ * start of a label goes to the next item that has it. A click chooses an item and opens or closes a branch; a
+ * disabled item can be reached but not chosen, opened or closed. For picking one value from a list, see TreeSelect.
  */
 export const TreeView = ({
   items,
@@ -110,6 +118,34 @@ export const TreeView = ({
     onSelectedChange?.(row.item.id);
   };
 
+  // Type-ahead: the characters typed in quick succession, and the timer that forgets them.
+  const typed = useRef<{ text: string; timer: ReturnType<typeof setTimeout> | undefined }>({ text: "", timer: undefined });
+  useEffect(
+    () => () => {
+      clearTimeout(typed.current.timer);
+    },
+    [],
+  );
+
+  /**
+   * Moves to the next visible item that can be chosen and whose label starts with what has been typed: one
+   * character looks from the item after the focused one, more look from the focused one on, so typing on keeps the
+   * match. The search goes round to the top.
+   */
+  const typeAhead = (key: string, at: number) => {
+    const buffer = typed.current;
+    clearTimeout(buffer.timer);
+    buffer.text += key.toLocaleLowerCase();
+    buffer.timer = setTimeout(() => {
+      buffer.text = "";
+    }, TYPE_AHEAD_MS);
+    const from = buffer.text.length === 1 ? at + 1 : at;
+    const found = [...rows.slice(from), ...rows.slice(0, from)].find(
+      (candidate) => !candidate.item.disabled && candidate.item.label.toLocaleLowerCase().startsWith(buffer.text),
+    );
+    if (found) reach(found.item.id);
+  };
+
   const onKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
     const target = (event.target as HTMLElement).closest<HTMLElement>("[data-tree-id]");
     const id = target?.dataset["treeId"];
@@ -120,7 +156,17 @@ export const TreeView = ({
     const start = direction === "rtl" ? "ArrowRight" : "ArrowLeft";
     const isBranch = row.item.children !== undefined;
     const isOpen = open.includes(row.item.id);
+    // A disabled branch stays as it is, as it does for a click.
+    const canToggle = isBranch && !row.item.disabled;
     let next: string | undefined;
+
+    // A printable character searches by label; a space does too while a search is under way, else it chooses.
+    const isPrintable = event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
+    if (isPrintable && (event.key !== " " || typed.current.text !== "")) {
+      event.preventDefault();
+      typeAhead(event.key, at);
+      return;
+    }
 
     if (event.key === "ArrowDown") next = rows[at + 1]?.item.id;
     else if (event.key === "ArrowUp") next = rows[at - 1]?.item.id;
@@ -130,12 +176,12 @@ export const TreeView = ({
       if (!isBranch) return;
       if (!isOpen) {
         event.preventDefault();
-        toggle(row.item.id, true);
+        if (canToggle) toggle(row.item.id, true);
         return;
       }
       next = rows[at + 1]?.item.id;
     } else if (event.key === start) {
-      if (isBranch && isOpen) {
+      if (canToggle && isOpen) {
         event.preventDefault();
         toggle(row.item.id, false);
         return;
@@ -143,8 +189,9 @@ export const TreeView = ({
       next = row.parent ?? undefined;
     } else if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
+      if (row.item.disabled) return;
       choose(row);
-      if (isBranch) toggle(row.item.id, !isOpen);
+      if (canToggle) toggle(row.item.id, !isOpen);
       return;
     } else return;
 

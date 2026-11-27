@@ -1,9 +1,6 @@
-import { cssRule, isSafeCssValue, setStyleElement } from "./style-element";
+import { cssRule, isSafeCssValue, setStyleElement, THEME_STYLE_ID } from "./style-element";
 import { brandingToCss, type TenantBranding } from "./tenant-branding";
 import { TOKEN_NAMES, type TokenName } from "./token-names";
-
-/** The id of the <style> element that holds the theme. */
-export const THEME_STYLE_ID = "fast-theme";
 
 const KNOWN_TOKENS: ReadonlySet<string> = new Set(TOKEN_NAMES);
 
@@ -16,13 +13,13 @@ export type TokenValues = Partial<Record<TokenName, string>>;
 /** The parts of a theme. Every part is optional. */
 export interface ThemeDefinition {
   /** The primary colour and its shades: the object the provider's `branding` takes. */
-  branding?: TenantBranding;
+  branding?: TenantBranding | undefined;
   /** Tokens set in both themes: the font, radii, the type scale, a colour that stays the same. */
-  tokens?: TokenValues;
+  tokens?: TokenValues | undefined;
   /** Tokens set in the light theme only. */
-  light?: TokenValues;
+  light?: TokenValues | undefined;
   /** Tokens set in the dark theme only. */
-  dark?: TokenValues;
+  dark?: TokenValues | undefined;
 }
 
 /** A theme made by `createTheme`, for the provider's `theme` prop. */

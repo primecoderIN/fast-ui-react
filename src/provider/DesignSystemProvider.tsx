@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useLayoutEffect, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { CSPProvider } from "@base-ui/react/csp-provider";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { Toast } from "@base-ui/react/toast";
@@ -15,35 +15,41 @@ import {
   type ToastIntent,
   type ToastLabels,
 } from "../components/Toast/toast-manager";
-import { THEME_STYLE_ID, type Theme } from "../theme/create-theme";
-import { setStyleElement } from "../theme/style-element";
-import { BRANDING_STYLE_ID, brandingToCss, type TenantBranding } from "../theme/tenant-branding";
-import { applyThemePreference } from "../theme/theme-switch";
+import type { Theme } from "../theme/create-theme";
+import { BRANDING_STYLE_ID, setStyleElement, THEME_STYLE_ID } from "../theme/style-element";
+import { NonceContext } from "./nonce";
+import { brandingToCss, type TenantBranding } from "../theme/tenant-branding";
+import { applyThemePreference, restoreThemeAttribute } from "../theme/theme-switch";
 import type { TextDirection, ThemePreference } from "../types/direction";
 
 /** The toasts' words: any of them, the rest in English. */
 export interface ToastLabelsInput {
-  titles?: Partial<Record<ToastIntent, string>>;
-  dismiss?: string;
-  region?: string;
+  /** A toast's title by its intent (success, error ...), e.g. `{ error: "Erreur" }`. */
+  titles?: Partial<Record<ToastIntent, string>> | undefined;
+  /** The accessible name of a toast's dismiss button. */
+  dismiss?: string | undefined;
+  /** The accessible name of the region that holds the toasts. */
+  region?: string | undefined;
 }
 
 export interface DesignSystemProviderProps {
   /** `"light"` or `"dark"`, or `"system"` to follow the operating system's setting, and change with it. */
   themeMode: ThemePreference;
+  /** The text direction, `"ltr"` or `"rtl"`: the `dir` on <html>, and the way Base UI's keys and popups run. */
   direction: TextDirection;
   /** A tenant's own primary colour. Omit for the default teal. */
-  branding?: TenantBranding | null;
+  branding?: TenantBranding | null | undefined;
   /** A theme made with `createTheme`: the primary colour and any other tokens. */
-  theme?: Theme | null;
+  theme?: Theme | null | undefined;
   /** The toasts' titles and dismiss label, in the user's language. Any left out are in English. */
-  toastLabels?: ToastLabelsInput;
+  toastLabels?: ToastLabelsInput | undefined;
   /**
    * The page's Content-Security-Policy nonce. It goes on every <style> and <script> tag the design system
    * adds: Base UI's own (a ScrollArea's scrollbar style, a Select aligned with its trigger) and the provider's
    * (the theme, the branding, the instant theme switch). Omit where no policy applies.
    */
   nonce?: string | undefined;
+  /** The app. */
   children: ReactNode;
 }
 
@@ -71,7 +77,9 @@ const toastLabelsOf = (input: ToastLabelsInput | undefined): ToastLabels => ({
  *
  * One provider per page: what it sets lives on <html>. A provider inside another only tells Base UI's
  * behaviour its `direction` (put the same `dir` on that part of the page yourself); the outer one keeps the
- * theme, the branding and the toaster, so the two cannot undo each other.
+ * theme, the branding and the toaster, so the two cannot undo each other. When the provider unmounts, <html>
+ * gets back the `dir` and `data-theme` it had before (none, or the server's), and the theme's and branding's
+ * <style> elements go.
  */
 export const DesignSystemProvider = ({
   themeMode,
@@ -87,6 +95,26 @@ export const DesignSystemProvider = ({
   // same values is passed (an inline `branding={{ primary }}` or `createTheme(...)`).
   const brandingCss = branding ? brandingToCss(branding) : null;
   const themeCss = theme && theme.css !== "" ? theme.css : null;
+  // The latest nonce, for the unmount below, which runs once and must not restart when the nonce changes.
+  const latestNonce = useRef(nonce);
+
+  useLayoutEffect(() => {
+    latestNonce.current = nonce;
+  }, [nonce]);
+
+  // What <html> had before this provider, read before the effects below change it and put back on unmount. Only
+  // on unmount: a change of theme or direction while mounted goes from one value to the next (a theme cross-fades).
+  useLayoutEffect(() => {
+    if (isNested) return;
+    const root = document.documentElement;
+    const previousDir = root.getAttribute("dir");
+    const previousTheme = root.getAttribute("data-theme");
+    return () => {
+      if (previousDir === null) root.removeAttribute("dir");
+      else root.setAttribute("dir", previousDir);
+      restoreThemeAttribute(previousTheme, latestNonce.current);
+    };
+  }, [isNested]);
 
   // `"system"` follows the operating system; the cleanup stops following it.
   useLayoutEffect(() => (isNested ? undefined : applyThemePreference(themeMode, nonce)), [isNested, themeMode, nonce]);
@@ -125,16 +153,18 @@ export const DesignSystemProvider = ({
 
   return (
     <InsideProvider.Provider value={true}>
-      <CSPProvider nonce={nonce}>
-        <DirectionProvider direction={direction}>
-          <Tooltip.Provider delay={400}>
-            <Toast.Provider toastManager={appToastManager} timeout={TOAST_TIMEOUT_MS} limit={TOAST_LIMIT}>
-              {children}
-              <AppToaster labels={toastLabelsOf(toastLabels)} />
-            </Toast.Provider>
-          </Tooltip.Provider>
-        </DirectionProvider>
-      </CSPProvider>
+      <NonceContext.Provider value={nonce}>
+        <CSPProvider nonce={nonce}>
+          <DirectionProvider direction={direction}>
+            <Tooltip.Provider delay={400}>
+              <Toast.Provider toastManager={appToastManager} timeout={TOAST_TIMEOUT_MS} limit={TOAST_LIMIT}>
+                {children}
+                <AppToaster labels={toastLabelsOf(toastLabels)} />
+              </Toast.Provider>
+            </Tooltip.Provider>
+          </DirectionProvider>
+        </CSPProvider>
+      </NonceContext.Provider>
     </InsideProvider.Provider>
   );
 };

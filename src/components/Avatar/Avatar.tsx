@@ -32,12 +32,12 @@ const avatarVariants = cva(
 
 export type AvatarSize = 24 | 30 | 32 | 38 | 40;
 
-interface AvatarProps {
+export interface AvatarProps {
   /** The person's name; the initials of its first and last word are shown. */
-  name?: string;
-  size?: AvatarSize;
-  tone?: "solid" | "soft";
-  className?: string;
+  name?: string | undefined;
+  size?: AvatarSize | undefined;
+  tone?: "solid" | "soft" | undefined;
+  className?: string | undefined;
 }
 
 /** The initials of a name's first and last words, e.g. "Jane Ann Doe" → "JD". */

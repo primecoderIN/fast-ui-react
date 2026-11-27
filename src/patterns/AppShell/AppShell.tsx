@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, type ReactNode } from "react";
-import { Menu as MenuIcon } from "lucide-react";
+import { Menu as MenuIcon, X } from "lucide-react";
 import { cn } from "../../utils/cn";
 import { Button } from "../../components/Button/Button";
 import { Drawer } from "../Drawer/Drawer";
@@ -15,6 +15,11 @@ export interface AppShellLabels {
   navigation: string;
   /** Accessible name of the header button that opens the navigation on a narrow screen, e.g. "Open menu". */
   openNavigation: string;
+  /**
+   * Accessible name of the button at the top of the narrow screen's drawer that closes it, e.g. "Close menu". A
+   * touch screen reader has no Escape key and cannot find the dimmed page to tap: this button is its way out.
+   */
+  closeNavigation: string;
   /** A link at the very start of the page that jumps past the header and navigation, e.g. "Skip to content". Leave it out for none. */
   skipToContent?: string | undefined;
 }
@@ -39,8 +44,9 @@ export interface AppShellProps {
 /**
  * The frame of an application: a sticky header, the navigation down the side, and the page. From the `md`
  * breakpoint the navigation is a column beside the page (`--fast-size-sidenav` wide, `--fast-size-sidenav-collapsed`
- * when collapsed); on a narrower screen it is a drawer that the header's menu button opens, and that closes by
- * itself if the window grows. The page is a `<main>` that a skip link reaches. The sizes are tokens.
+ * when collapsed); on a narrower screen it is a drawer that the header's menu button opens and its own close button,
+ * Escape or a tap on the page closes, and that closes by itself if the window grows. The page is a `<main>` that a
+ * skip link reaches. The sizes are tokens.
  */
 export const AppShell = ({ header, nav, children, labels, navOpen, onNavOpenChange, navCollapsed = false, className }: AppShellProps) => {
   const mainId = useId();
@@ -95,6 +101,17 @@ export const AppShell = ({ header, nav, children, labels, navOpen, onNavOpenChan
         </main>
       </div>
       <Drawer open={navOpen} onOpenChange={onNavOpenChange} title={labels.navigation} hideTitle side="start" padding="none" className="md:hidden">
+        <div className="flex shrink-0 justify-end px-3 pt-3">
+          <Button
+            variant="subtle"
+            size="small"
+            aria-label={labels.closeNavigation}
+            icon={<X />}
+            onClick={() => {
+              onNavOpenChange(false);
+            }}
+          />
+        </div>
         {nav}
       </Drawer>
     </div>

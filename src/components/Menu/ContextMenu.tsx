@@ -11,20 +11,24 @@ export interface ContextMenuProps {
   menu: ReactNode;
   /** The area that opens the menu when it is right-clicked or long-pressed. */
   children: ReactNode;
-  /** Names the area, for a screen reader to say what has a menu. */
+  /** Names the area, for a screen reader to say what has a menu: with it, the area is a named group. */
   "aria-label"?: string | undefined;
   className?: string | undefined;
 }
 
 /**
  * A menu that opens where the pointer is, from a right click or a long press on its area, or from the keyboard's
- * Menu key or Shift and F10 while the area has the focus. Its items are the same as Menu's. A context menu is a
- * shortcut, never the only way: whatever it does must be reachable another way too.
+ * Menu key or Shift and F10 while the area (or something in it) has the focus. The area is a tab stop for that, and
+ * the browser sends those keys to it as a `contextmenu` event. Its items are the same as Menu's, and closing the
+ * menu puts the focus back. A context menu is a shortcut, never the only way: whatever it does must be reachable
+ * another way too.
  */
 export const ContextMenu = ({ menu, children, "aria-label": ariaLabel, className }: ContextMenuProps) => (
   <BaseContextMenu.Root>
     <BaseContextMenu.Trigger
-      {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
+      // Focusable, so the keyboard can reach the area; a group, so the name is allowed on it.
+      tabIndex={0}
+      {...(ariaLabel ? { role: "group", "aria-label": ariaLabel } : {})}
       className={cn("outline-none focus-visible:ring-2 focus-visible:ring-focus", className)}
     >
       {children}

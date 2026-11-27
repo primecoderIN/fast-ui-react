@@ -45,7 +45,12 @@ const data = [
   charts hold no text of their own. A `Sparkline` is an image named by its `aria-label`; say the trend in words.
 - **Always left to right.** The plot reads left to right on a right-to-left page too, as an axis of numbers or
   dates does; the legend and the page around it follow the page's direction.
+- **Series that differ by more than colour.** Line and area series after the first are dashed or dotted, and the
+  legend shows the same; bars differ by colour and position only.
+- **Gauge value.** `aria-valuenow` stays within the gauge's min and max; `aria-valuetext` says the value as written.
+- **Fonts.** The charts measure their axes again when the font changes (a theme, the right-to-left font, a web font
+  that finishes loading).
 - **Motion.** The charts grow in over 400 ms, and draw at once for a visitor who asks for less motion.
-- **Numbers.** `formatValue` and `formatX` write the axis, the tooltip and the table: `(n) => `${n} kr``.
+- **Numbers.** `formatValue` and `formatX` write the axis, the tooltip and the table: `` (n) => `${n} kr` ``.
 - **Size.** The chart fills the width of its container, and `height` (default 240) sets the plot's height; give
   the container a width.

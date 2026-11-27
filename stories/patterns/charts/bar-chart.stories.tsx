@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, waitFor } from "storybook/test";
+import { expect, waitFor, within } from "storybook/test";
 import { BarChart } from "@/design-system/charts";
 import { CARTESIAN_ARGS } from "./chart-data";
 
@@ -30,4 +30,13 @@ export const Stacked: Story = {
 
 export const SingleSeries: Story = {
   args: { series: [{ key: "orders", label: "Orders" }], hideLegend: true, "aria-label": "Orders per month" },
+};
+
+/** With no data the chart draws its axes only, and its data table has its header and no rows. */
+export const Empty: Story = {
+  args: { data: [] },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(within(canvas.getByRole("table", { name: "Orders and returns per month" })).getAllByRole("row")).toHaveLength(1);
+    await expect(canvasElement.querySelectorAll(".recharts-bar-rectangle")).toHaveLength(0);
+  },
 };

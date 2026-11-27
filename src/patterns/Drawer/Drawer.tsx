@@ -17,20 +17,20 @@ export interface DrawerProps {
   /** The drawer's name: shown in its header, and its accessible name. */
   title: string;
   /** Keep the title for assistive technology only, and draw no header: e.g. navigation that has its own heading. */
-  hideTitle?: boolean;
-  side?: DrawerSide;
+  hideTitle?: boolean | undefined;
+  side?: DrawerSide | undefined;
   /** A small glyph before the title. */
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   /** At the end of the header, e.g. a Reset button. */
-  headerAction?: ReactNode;
+  headerAction?: ReactNode | undefined;
   children: ReactNode;
   /** Pinned under the content, e.g. the Apply button. */
-  footer?: ReactNode;
+  footer?: ReactNode | undefined;
   /** Makes the content and footer one form, so Enter in a field submits it. */
-  onSubmit?: (event: SubmitEvent<HTMLFormElement>) => void;
-  padding?: DrawerPadding;
+  onSubmit?: ((event: SubmitEvent<HTMLFormElement>) => void) | undefined;
+  padding?: DrawerPadding | undefined;
   /** On the panel, e.g. a width: `w-[min(420px,90vw)]`. */
-  className?: string;
+  className?: string | undefined;
 }
 
 const SIDE: Record<DrawerSide, string> = {
@@ -103,7 +103,7 @@ export const Drawer = ({
             <div className="flex min-h-14.5 shrink-0 items-center justify-between gap-3 border-b border-line-subtle px-4.5">
               <div className="flex items-center gap-2.5">
                 {icon ? <span className="inline-flex text-primary-active [&_svg]:size-3.75">{icon}</span> : null}
-                <BaseDialog.Title className="m-0 text-[15px] leading-[1.25] font-semibold text-fg">
+                <BaseDialog.Title className="m-0 text-body-lg font-semibold text-fg">
                   {title}
                 </BaseDialog.Title>
               </div>

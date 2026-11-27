@@ -97,12 +97,30 @@ export const Interactions: Story = {
     await expect(Number(area.getAttribute("aria-valuenow"))).toBe(before - 2);
     await expect(area).toHaveAttribute("aria-valuetext", expect.stringMatching(/^Saturation \d+%, brightness \d+%$/));
 
-    // The hue: Home is red.
+    // The hue: Home is red, and ArrowRight raises it on a right-to-left page too, where the panel stays left to right.
     const hue = within_.getByRole("slider", { name: "Hue" });
     hue.focus();
     await userEvent.keyboard("{Home}");
     await expect(hue).toHaveValue("0");
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+    await expect(hue).toHaveValue("2");
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(hue).toHaveValue("1");
 
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  },
+};
+
+/** Swatches that are the same colour written differently ("#10B981", "#10b981") are offered once. */
+export const RepeatedSwatches: Story = {
+  tags: ["!autodocs"],
+  args: { swatches: ["#10B981", "#10b981", "#3b82f6", "#3B82F6"] },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Brand colour: #6d28d9" }));
+    const panel = await findOpenPopup("dialog", { name: "Choose a colour" });
+    const swatches = within(panel).getAllByRole("button");
+    await expect(swatches.map((swatch) => swatch.getAttribute("aria-label"))).toEqual(["#10b981", "#3b82f6"]);
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   },

@@ -72,7 +72,7 @@ export const Interactions: Story = {
   tags: ["!autodocs"],
   play: async ({ canvas, userEvent, args }) => {
     const pager = within(canvas.getByRole("navigation", { name: "Pagination" }));
-    await expect(pager.getByRole("button", { name: "Previous" })).toBeDisabled();
+    await expect(pager.getByRole("button", { name: "Previous" })).toHaveAttribute("aria-disabled", "true");
     await userEvent.click(pager.getByRole("button", { name: "Page 2" }));
     await expect(pager.getByRole("button", { name: "Page 2" })).toHaveAttribute("aria-current", "page");
     await expect(args.onPageChange).toHaveBeenLastCalledWith(2);
@@ -84,6 +84,25 @@ export const Interactions: Story = {
     await userEvent.selectOptions(canvas.getByRole("combobox", { name: "Rows per page" }), "50");
     await expect(args.onPageSizeChange).toHaveBeenLastCalledWith(50);
     await expect(pager.getByRole("button", { name: "Page 1" })).toHaveAttribute("aria-current", "page");
+  },
+};
+
+/**
+ * At the last page Next is `aria-disabled` rather than `disabled`: the focus stays on it instead of dropping to the
+ * page, and Enter on it does nothing.
+ */
+export const EndInteractions: Story = {
+  tags: ["!autodocs"],
+  args: { totalItems: 40 },
+  play: async ({ canvas, userEvent, args }) => {
+    const next = within(canvas.getByRole("navigation", { name: "Pagination" })).getByRole("button", { name: "Next" });
+    next.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onPageChange).toHaveBeenLastCalledWith(2);
+    await expect(next).toHaveAttribute("aria-disabled", "true");
+    await expect(next).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onPageChange).toHaveBeenCalledTimes(1);
   },
 };
 
@@ -120,8 +139,8 @@ export const EdgeCases: Story = {
     const bar = (name: string) => canvas.getByRole("navigation", { name });
 
     const last = within(bar("Last page"));
-    await expect(last.getByRole("button", { name: "Next" })).toBeDisabled();
-    await expect(last.getByRole("button", { name: "Previous" })).toBeEnabled();
+    await expect(last.getByRole("button", { name: "Next" })).toHaveAttribute("aria-disabled", "true");
+    await expect(last.getByRole("button", { name: "Previous" })).not.toHaveAttribute("aria-disabled");
     await expect(pageNumbers(bar("Last page"))).toEqual([1, 12, 13]);
 
     await expect(pageNumbers(bar("Middle page"))).toEqual([1, 4, 5, 6, 9]);
@@ -129,8 +148,8 @@ export const EdgeCases: Story = {
 
     const empty = within(bar("No items"));
     await expect(pageNumbers(bar("No items"))).toEqual([1]);
-    await expect(empty.getByRole("button", { name: "Previous" })).toBeDisabled();
-    await expect(empty.getByRole("button", { name: "Next" })).toBeDisabled();
+    await expect(empty.getByRole("button", { name: "Previous" })).toHaveAttribute("aria-disabled", "true");
+    await expect(empty.getByRole("button", { name: "Next" })).toHaveAttribute("aria-disabled", "true");
     await expect(canvas.getByText("Showing 0–0 of 0")).toBeVisible();
 
     await expect(within(bar("Page past the end")).getByRole("button", { name: "Page 4" })).toHaveAttribute("aria-current", "page");

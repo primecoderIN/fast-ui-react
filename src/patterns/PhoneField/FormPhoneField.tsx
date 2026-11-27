@@ -3,6 +3,7 @@
 import {
   Controller,
   type Control,
+  type ControllerProps,
   type FieldPath,
   type FieldValues,
 } from "react-hook-form";
@@ -15,8 +16,13 @@ export interface FormPhoneFieldProps<TValues extends FieldValues>
   extends Omit<PhoneFieldProps, "name" | "value" | "onValueChange" | "onBlur" | "errorMessage" | "invalid" | "inputRef"> {
   control: Control<TValues>;
   name: FieldPath<TValues>;
+  /**
+   * react-hook-form validation rules, for forms that do not use a schema resolver (e.g. `{ required: "namespace:key" }`):
+   * the message is shown as the field's error, through `formatError`.
+   */
+  rules?: ControllerProps<TValues, FieldPath<TValues>>["rules"] | undefined;
   /** Turns a stored schema message (an i18n key) into display text. */
-  formatError?: (message: string) => string;
+  formatError?: ((message: string) => string) | undefined;
 }
 
 /**
@@ -29,6 +35,7 @@ export interface FormPhoneFieldProps<TValues extends FieldValues>
 export const FormPhoneField = <TValues extends FieldValues>({
   control,
   name,
+  rules,
   formatError,
   maxDigits = 13,
   disabled = false,
@@ -38,6 +45,7 @@ export const FormPhoneField = <TValues extends FieldValues>({
   <Controller
     control={control}
     name={name}
+    {...(rules ? { rules } : {})}
     render={({ field, fieldState }) => {
       const errorMessage = toErrorText(fieldState.error?.message, formatError);
 

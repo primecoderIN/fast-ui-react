@@ -8,23 +8,28 @@ import * as popup from "../../utils/popup";
 import { Kbd } from "../../components/Kbd/Kbd";
 
 export interface CommandItem {
+  /** Identifies the command in its group. Any text: the palette does not use it in an element's id. */
   id: string;
+  /** The command's name, in the user's language. Typing finds it. */
   label: string;
   /** A glyph before the label. */
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   /** The keys that do it without the palette, written at the end of the row: "Ctrl+N". For reminding only. */
   shortcut?: string | undefined;
   /** Other words that find the command: "preferences" for "Settings". */
   keywords?: readonly string[] | undefined;
   /** Runs the command. The palette closes first. */
   onSelect: () => void;
+  /** Listed but cannot run: the arrow keys pass over it. */
   disabled?: boolean | undefined;
 }
 
 export interface CommandGroup {
+  /** Identifies the group. */
   id: string;
   /** A small heading over the group's commands. */
   label?: string | undefined;
+  /** The group's commands, in order. A command may be in more than one group. */
   items: readonly CommandItem[];
 }
 
@@ -39,9 +44,13 @@ export interface CommandPaletteLabels {
 }
 
 export interface CommandPaletteProps {
+  /** Whether the palette is open. Each opening starts with an empty search. */
   open: boolean;
+  /** Called with `false` when the palette closes: Escape, a click outside, or a command run. */
   onOpenChange: (open: boolean) => void;
+  /** The commands, in groups, in the order they are listed. */
   groups: readonly CommandGroup[];
+  /** The palette's name, the search field's placeholder and the no-results text. */
   labels: CommandPaletteLabels;
 }
 
@@ -74,18 +83,32 @@ interface PaletteBodyProps {
   onClose: () => void;
 }
 
+/** A command as listed: the command and its place in the whole list, which names its element. */
+interface Entry {
+  item: CommandItem;
+  index: number;
+}
+
 const PaletteBody = ({ groups, labels, onClose }: PaletteBodyProps) => {
   const listId = useId();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
 
+  // Each command is an entry with its place in the list, so the same command in two groups is two options, and the
+  // ids are built from the palette's own id and those places (an app's ids may hold spaces, or repeat).
+  let count = 0;
   const shown = groups
-    .map((group) => ({ ...group, items: group.items.filter((item) => matches(item, query)) }))
-    .filter((group) => group.items.length > 0);
-  const flat = shown.flatMap((group) => group.items);
-  const enabled = flat.filter((item) => !item.disabled);
+    .map((group, groupIndex) => ({
+      group,
+      groupIndex,
+      entries: group.items.filter((item) => matches(item, query)).map((item): Entry => ({ item, index: count++ })),
+    }))
+    .filter(({ entries }) => entries.length > 0);
+  const flat = shown.flatMap(({ entries }) => entries);
+  const enabled = flat.filter(({ item }) => !item.disabled);
   const current = enabled[Math.min(active, Math.max(enabled.length - 1, 0))];
-  const optionId = (id: string) => `${listId}-${id}`;
+  const optionId = (index: number) => `${listId}-option-${String(index)}`;
+  const empty = flat.length === 0;
 
   const run = (item: CommandItem) => {
     if (item.disabled) return;
@@ -112,11 +135,12 @@ const PaletteBody = ({ groups, labels, onClose }: PaletteBodyProps) => {
         <input
           type="text"
           role="combobox"
-          aria-expanded="true"
+          // The list is open while it has commands to show; with none, the status under it says so.
+          aria-expanded={!empty}
           aria-controls={listId}
           aria-autocomplete="list"
           aria-label={labels.placeholder}
-          {...(current ? { "aria-activedescendant": optionId(current.id) } : {})}
+          {...(current ? { "aria-activedescendant": optionId(current.index) } : {})}
           autoComplete="off"
           spellCheck={false}
           placeholder={labels.placeholder}
@@ -133,40 +157,38 @@ const PaletteBody = ({ groups, labels, onClose }: PaletteBodyProps) => {
             else if (event.key === "Home") move(0);
             else if (event.key === "End") move(enabled.length - 1);
             else if (event.key === "Enter") {
-              if (current) run(current);
+              if (current) run(current.item);
             } else return;
             event.preventDefault();
           }}
         />
       </div>
-      <div id={listId} role="listbox" aria-label={labels.title} className="min-h-0 flex-1 overflow-y-auto p-1.5">
-        {flat.length === 0 ? (
-          <p role="status" className="m-0 px-3 py-6 text-center text-body-sm text-fg-secondary">
-            {labels.noResults}
-          </p>
-        ) : (
-          shown.map((group) => {
-            const headingId = optionId(`group-${group.id}`);
-            return (
-              <div key={group.id} role="group" {...(group.label ? { "aria-labelledby": headingId } : {})}>
-                {group.label ? (
-                  <p id={headingId} aria-hidden="true" className="m-0 px-2.5 pt-2 pb-1 text-caption font-semibold text-fg-secondary">
-                    {group.label}
-                  </p>
-                ) : null}
-                {group.items.map((item) => (
+      <div id={listId} role="listbox" aria-label={labels.title} hidden={empty} className="min-h-0 flex-1 overflow-y-auto p-1.5">
+        {shown.map(({ group, groupIndex, entries }) => {
+          const headingId = `${listId}-group-${String(groupIndex)}`;
+          return (
+            <div key={`${group.id}-${String(groupIndex)}`} role="group" {...(group.label ? { "aria-labelledby": headingId } : {})}>
+              {group.label ? (
+                <p id={headingId} aria-hidden="true" className="m-0 px-2.5 pt-2 pb-1 text-caption font-semibold text-fg-secondary">
+                  {group.label}
+                </p>
+              ) : null}
+              {entries.map((entry) => {
+                const { item } = entry;
+                const isCurrent = entry === current;
+                return (
                   <div
-                    key={item.id}
-                    id={optionId(item.id)}
+                    key={`${item.id}-${String(entry.index)}`}
+                    id={optionId(entry.index)}
                     role="option"
-                    aria-selected={item === current}
+                    aria-selected={isCurrent}
                     aria-disabled={item.disabled || undefined}
                     className={cn(popup.item, "cursor-pointer", item.disabled && "cursor-not-allowed")}
-                    {...(item === current ? { "data-highlighted": "" } : {})}
+                    {...(isCurrent ? { "data-highlighted": "" } : {})}
                     {...(item.disabled ? { "data-disabled": "" } : {})}
                     onMouseMove={() => {
-                      const at = enabled.indexOf(item);
-                      if (at !== -1 && item !== current) setActive(at);
+                      const at = enabled.indexOf(entry);
+                      if (at !== -1 && !isCurrent) setActive(at);
                     }}
                     onClick={() => {
                       run(item);
@@ -176,12 +198,16 @@ const PaletteBody = ({ groups, labels, onClose }: PaletteBodyProps) => {
                     <span className="min-w-0 flex-1 truncate">{item.label}</span>
                     {item.shortcut ? <Kbd>{item.shortcut}</Kbd> : null}
                   </div>
-                ))}
-              </div>
-            );
-          })
-        )}
+                );
+              })}
+            </div>
+          );
+        })}
       </div>
+      {/* Outside the list, where only options may be, and always there, so a screen reader hears its text change. */}
+      <p role="status" className={cn("m-0 text-center text-body-sm text-fg-secondary", empty ? "px-3 py-6" : "sr-only")}>
+        {empty ? labels.noResults : ""}
+      </p>
     </Dialog.Popup>
   );
 };

@@ -4,19 +4,21 @@ const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const DARK_SCHEME_QUERY = "(prefers-color-scheme: dark)";
 
 /**
- * Sets `data-theme` on <html> with every CSS transition switched off for that one style change.
+ * Sets `data-theme` on <html>, or removes it for `null`, with every CSS transition switched off for that one
+ * style change.
  * Many components fade their colours on hover (`transition-colors`), and those transitions would
  * also run when the theme variables change: they would fade from the old theme's colours while the
  * rest of the page switches at once, which looks like a flicker. Reading a computed style makes the
  * browser apply the new theme while the override is in place; the override is removed a frame later.
  * The override carries the page's CSP `nonce`, so a policy that allows inline styles only by nonce lets it apply.
  */
-const setThemeWithoutTransitions = (root: HTMLElement, themeMode: ThemeMode, nonce: string | undefined): void => {
+const setThemeWithoutTransitions = (root: HTMLElement, theme: string | null, nonce: string | undefined): void => {
   const override = document.createElement("style");
   if (nonce) override.nonce = nonce;
   override.textContent = "*,*::before,*::after{transition:none!important}";
   document.head.append(override);
-  root.dataset["theme"] = themeMode;
+  if (theme === null) root.removeAttribute("data-theme");
+  else root.setAttribute("data-theme", theme);
   void window.getComputedStyle(root).color;
   requestAnimationFrame(() => {
     override.remove();
@@ -25,8 +27,11 @@ const setThemeWithoutTransitions = (root: HTMLElement, themeMode: ThemeMode, non
 
 const ignoreSkippedTransition = (): void => undefined;
 
-/** The theme asked for last. A cross-fade in progress applies this one when it swaps the page. */
-let requestedTheme: ThemeMode | undefined;
+/**
+ * The `data-theme` asked for last, `null` for none (`restoreThemeAttribute` may ask for that, or for a value of
+ * the app's own). A cross-fade in progress applies this one when it swaps the page.
+ */
+let requestedTheme: string | null = null;
 /** True from the start of a cross-fade until it has swapped the page. */
 let isFadePending = false;
 
@@ -58,12 +63,24 @@ export const applyThemeMode = (themeMode: ThemeMode, nonce?: string): void => {
   isFadePending = true;
   const transition = document.startViewTransition(() => {
     isFadePending = false;
-    setThemeWithoutTransitions(root, requestedTheme ?? themeMode, nonce);
+    setThemeWithoutTransitions(root, requestedTheme, nonce);
   });
   // A change asked for while this fade is still starting (the system switching twice, a quick toggle) skips
   // it, and a skipped transition's `ready` rejects with an AbortError. The newer change is applied, so there
   // is nothing to report: without this the rejection is an unhandled error in the page.
   transition.ready.catch(ignoreSkippedTransition);
+};
+
+/**
+ * Puts the page's `data-theme` back to `theme`, the value it had before (`null`: no attribute), at once and
+ * without a cross-fade. A cross-fade still under way applies it in place of the theme it was started for. The
+ * provider calls this when it unmounts.
+ */
+export const restoreThemeAttribute = (theme: string | null, nonce?: string): void => {
+  requestedTheme = theme;
+  const root = document.documentElement;
+  if (isFadePending || root.getAttribute("data-theme") === theme) return;
+  setThemeWithoutTransitions(root, theme, nonce);
 };
 
 const stopFollowing = (): void => undefined;

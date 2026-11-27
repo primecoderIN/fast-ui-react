@@ -3,6 +3,7 @@
 import type { ReactNode, Ref } from "react";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { Check, X } from "lucide-react";
+import { cn } from "../../utils/cn";
 import * as popup from "../../utils/popup";
 import type { FieldSize } from "../FormField/field-types";
 import { fieldChip, fieldChipRemove, fieldChipsBox, fieldControl, fieldInput } from "../FormField/field-styles";
@@ -15,6 +16,11 @@ export interface MultiSelectLabels {
   noMatches: string;
   /** Accessible name of the button that removes a chosen option, from the option's label: `(label) => `Remove ${label}``. */
   remove: (label: string) => string;
+  /**
+   * The number of options the typed text matches, as a screen reader announces it (politely, as it changes):
+   * `(count) => `${count} results``. Nothing is announced if omitted.
+   */
+  results?: ((count: number) => string) | undefined;
 }
 
 export interface MultiSelectProps {
@@ -33,7 +39,7 @@ export interface MultiSelectProps {
   /** "small" is the compact density. */
   size?: FieldSize | undefined;
   /** A decorative icon at the start of the box. */
-  contentBefore?: ReactNode;
+  contentBefore?: ReactNode | undefined;
   /** The field's name in a submitted form. */
   name?: string | undefined;
   /** For a `<label htmlFor>` that names the input. */
@@ -77,7 +83,8 @@ export const MultiSelect = ({
   <BaseCombobox.Root<ComboboxOption, true>
     multiple
     items={options}
-    value={options.filter((option) => value.includes(option.value))}
+    // In the order they were chosen, as `value` holds them: not the options' order.
+    value={value.flatMap((chosen) => options.filter((option) => option.value === chosen))}
     onValueChange={(next) => {
       onValueChange(next.map((option) => option.value));
     }}
@@ -87,7 +94,7 @@ export const MultiSelect = ({
     disabled={disabled}
   >
     <BaseCombobox.Chips
-      className={`${fieldControl({ size })} ${fieldChipsBox}`}
+      className={cn(fieldControl({ size }), fieldChipsBox)}
       data-invalid={invalid || undefined}
       data-disabled={disabled || undefined}
     >
@@ -110,7 +117,7 @@ export const MultiSelect = ({
               {...(ariaLabelledBy ? { "aria-labelledby": ariaLabelledBy } : {})}
               {...(invalid ? { "aria-invalid": true } : {})}
               aria-required={required || undefined}
-              className={`${fieldInput} min-w-20 flex-1 self-auto`}
+              className={cn(fieldInput, "min-w-20 flex-1 self-auto")}
               placeholder={chosen.length === 0 ? placeholder : undefined}
               onBlur={onBlur}
             />
@@ -120,6 +127,7 @@ export const MultiSelect = ({
     </BaseCombobox.Chips>
     <ComboboxPopup
       noMatchesLabel={labels.noMatches}
+      resultsLabel={labels.results}
       naming={{ "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy }}
     >
       {(option: ComboboxOption) => (

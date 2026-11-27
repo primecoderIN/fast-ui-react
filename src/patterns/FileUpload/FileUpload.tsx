@@ -1,11 +1,12 @@
 "use client";
 
-import { useId, useRef, useState, type DragEvent, type Ref } from "react";
+import { useEffect, useId, useRef, useState, type DragEvent, type Ref } from "react";
 import { Progress } from "@base-ui/react/progress";
 import { File as FileIcon, UploadCloud, X } from "lucide-react";
 import { cn } from "../../utils/cn";
 import { Button } from "../../components/Button/Button";
-import { formatFileSize, matchesAccept } from "./file-size";
+import { addFiles } from "./add-files";
+import { formatFileSize } from "./file-size";
 
 /** The texts of the upload. The design system has no i18n, so the caller supplies them. */
 export interface FileUploadLabels {
@@ -22,7 +23,10 @@ export type FileUploadRejectionReason = "type" | "size" | "count";
 
 export interface FileUploadRejection {
   file: File;
-  /** `type`: not in `accept`. `size`: larger than `maxSize`. `count`: there are `maxFiles` already. */
+  /**
+   * `type`: not in `accept`. `size`: larger than `maxSize`. `count`: no room for it: there are `maxFiles` already,
+   * or, without `multiple`, another file of the same drop was taken.
+   */
   reason: FileUploadRejectionReason;
 }
 
@@ -42,7 +46,10 @@ export interface FileUploadProps {
   labels: FileUploadLabels;
   /** The kinds of file it takes, as the file input writes them: `"image/*,.pdf"`. Anything if omitted. */
   accept?: string | undefined;
-  /** Let several files be chosen. Otherwise a new choice replaces the one before. */
+  /**
+   * Let several files be chosen. Otherwise a new choice replaces the one before, and of several files dropped at
+   * once the first that passes is taken and the others are reported to `onReject` as `count`.
+   */
   multiple?: boolean | undefined;
   /** The largest a file may be, in bytes. */
   maxSize?: number | undefined;
@@ -57,19 +64,25 @@ export interface FileUploadProps {
   statuses?: ReadonlyMap<File, FileUploadStatus> | undefined;
   /** A line in the drop area under the button: the limits, e.g. "PNG or JPG, up to 5 MB". */
   description?: string | undefined;
-  /** The locale that writes the sizes, a BCP 47 tag. The page's if omitted. */
+  /**
+   * The locale that writes the sizes, a BCP 47 tag. If omitted, the runtime's default locale (the browser's, or the
+   * server's when rendered there), not the page's `lang`.
+   */
   locale?: string | undefined;
   disabled?: boolean | undefined;
   /** Draws the drop area red and marks it invalid for assistive technology. */
   invalid?: boolean | undefined;
-  /** The field's name in a submitted form. */
+  /**
+   * The field's name in a submitted form. A hidden file input holds the chosen files, so a form the browser submits
+   * itself sends them under this name (where the browser can set a file input's files, as current browsers can).
+   */
   name?: string | undefined;
   id?: string | undefined;
   /** The accessible name of the drop area, for an upload with no label element of its own. */
   "aria-label"?: string | undefined;
   /** The id of the element that names the drop area, such as a field's label. */
   "aria-labelledby"?: string | undefined;
-  /** The ids of the field's message and hint, read after the name. */
+  /** The ids of the field's message and hint. They describe the drop area and its Browse button, which takes the focus. */
   "aria-describedby"?: string | undefined;
   /** The upload was left. */
   onBlur?: (() => void) | undefined;
@@ -78,13 +91,28 @@ export interface FileUploadProps {
   className?: string | undefined;
 }
 
-const same = (a: File, b: File): boolean => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
+/**
+ * Puts files in a file input, where a form's own submit finds them. Whether it could: a browser that cannot build a
+ * DataTransfer leaves the input as it is.
+ */
+const fillInput = (element: HTMLInputElement, files: readonly File[]): boolean => {
+  if (typeof DataTransfer === "undefined") return false;
+  try {
+    const transfer = new DataTransfer();
+    for (const file of files) transfer.items.add(file);
+    element.files = transfer.files;
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 /**
  * A drop area and a button for choosing files, and the list of what was chosen, each with its size, a progress
  * bar if the app reports one, and a button that removes it. Files are checked against `accept`, `maxSize` and
  * `maxFiles` as they are added; what is refused is reported, not shown, so the app words it. The drop is for the
- * pointer; the button is for everyone else. Sending the files is the app's.
+ * pointer; the button is for everyone else. Sending the files is the app's; a form the browser submits itself
+ * sends them under `name`. A file's error is announced when the app sets it, and describes its Remove button.
  */
 export const FileUpload = ({
   value,
@@ -110,24 +138,45 @@ export const FileUpload = ({
   className,
 }: FileUploadProps) => {
   const input = useRef<HTMLInputElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const listId = useId();
+  // After a Remove: the file it removed, and the file whose Remove button takes the focus (null: the Browse button).
+  const focusAfterRemove = useRef<{ removed: File; next: File | null } | null>(null);
+
+  // The hidden input holds the list, so a form the browser submits itself sends the files under `name`.
+  useEffect(() => {
+    if (input.current) fillInput(input.current, value);
+  }, [value]);
+
+  // The Remove button that had the focus is gone with its file: the next file's takes it, else the previous one's,
+  // else the Browse button. If the app kept the file, the focus stays where it is.
+  useEffect(() => {
+    const pending = focusAfterRemove.current;
+    if (pending === null) return;
+    focusAfterRemove.current = null;
+    if (value.includes(pending.removed)) return;
+    const at = pending.next === null ? -1 : value.indexOf(pending.next);
+    const target =
+      at === -1
+        ? root.current?.querySelector<HTMLElement>("[data-browse]")
+        : list.current?.querySelectorAll<HTMLElement>("[data-remove]")[at];
+    target?.focus();
+  }, [value]);
 
   const add = (incoming: File[]) => {
-    const next = multiple ? [...value] : [];
-    const rejected: FileUploadRejection[] = [];
-    for (const file of incoming) {
-      if (!matchesAccept(file, accept)) rejected.push({ file, reason: "type" });
-      else if (maxSize !== undefined && file.size > maxSize) rejected.push({ file, reason: "size" });
-      else if (next.some((other) => same(other, file))) continue;
-      else if (maxFiles !== undefined && next.length >= maxFiles) rejected.push({ file, reason: "count" });
-      else next.push(file);
-    }
-    // One file only: the last of those chosen together.
-    const result = multiple ? next : next.slice(-1);
+    const { files, rejected } = addFiles(value, incoming, { accept, multiple, maxSize, maxFiles });
     if (rejected.length > 0) onReject?.(rejected);
-    if (result.length !== value.length || result.some((file, at) => file !== value[at])) onValueChange(result);
+    if (files.length !== value.length || files.some((file, at) => file !== value[at])) onValueChange(files);
   };
+
+  const remove = (file: File, at: number) => {
+    focusAfterRemove.current = { removed: file, next: value[at + 1] ?? value[at - 1] ?? null };
+    onValueChange(value.filter((other) => other !== file));
+  };
+
+  const browseDescribedBy = [ariaDescribedBy, value.length > 0 ? listId : undefined].filter(Boolean).join(" ");
 
   const onDrop = (event: DragEvent<HTMLElement>) => {
     event.preventDefault();
@@ -137,7 +186,7 @@ export const FileUpload = ({
   };
 
   return (
-    <div className={cn("flex min-w-0 flex-col gap-3", className)}>
+    <div ref={root} className={cn("flex min-w-0 flex-col gap-3", className)}>
       <div
         role="group"
         {...(id ? { id } : {})}
@@ -168,7 +217,9 @@ export const FileUpload = ({
           variant="secondary"
           size="small"
           disabled={disabled}
-          aria-describedby={value.length > 0 ? listId : undefined}
+          data-browse=""
+          // The field's message and hint as well as the group's: the button is what takes the focus.
+          {...(browseDescribedBy ? { "aria-describedby": browseDescribedBy } : {})}
           onClick={() => {
             input.current?.click();
           }}
@@ -189,18 +240,21 @@ export const FileUpload = ({
           {...(accept ? { accept } : {})}
           {...(name ? { name } : {})}
           onChange={(event) => {
-            add([...(event.target.files ?? [])]);
-            // The same file chosen again after it was removed must still be a change.
-            event.target.value = "";
+            const element = event.currentTarget;
+            add([...(element.files ?? [])]);
+            // The input goes back to the list (the effect above puts the new one in once the app sets it), so the
+            // same file chosen again after it was removed is still a change. Without that, it is emptied.
+            if (!fillInput(element, value)) element.value = "";
           }}
         />
       </div>
 
       {value.length > 0 ? (
-        <ul id={listId} className="m-0 flex list-none flex-col gap-2 p-0">
+        <ul ref={list} id={listId} className="m-0 flex list-none flex-col gap-2 p-0">
           {value.map((file, at) => {
             const status = statuses?.get(file);
             const nameId = `${listId}-${String(at)}`;
+            const errorId = `${nameId}-error`;
             return (
               <li key={`${file.name}-${String(file.size)}-${String(file.lastModified)}`} className="flex flex-col gap-1.5 rounded-md border border-line bg-surface px-3 py-2">
                 <div className="flex items-center gap-2.5">
@@ -214,9 +268,11 @@ export const FileUpload = ({
                     size="small"
                     disabled={disabled}
                     aria-label={labels.remove(file.name)}
+                    {...(status?.error ? { "aria-describedby": errorId } : {})}
+                    data-remove=""
                     icon={<X />}
                     onClick={() => {
-                      onValueChange(value.filter((other) => other !== file));
+                      remove(file, at);
                     }}
                   />
                 </div>
@@ -227,7 +283,12 @@ export const FileUpload = ({
                     </Progress.Track>
                   </Progress.Root>
                 ) : null}
-                {status?.error ? <span className="text-caption text-error-text">{status.error}</span> : null}
+                {/* An alert, so the error is announced when the app sets it. */}
+                {status?.error ? (
+                  <span id={errorId} role="alert" className="text-caption text-error-text">
+                    {status.error}
+                  </span>
+                ) : null}
               </li>
             );
           })}

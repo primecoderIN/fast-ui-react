@@ -97,3 +97,37 @@ export const Interactions: Story = {
     await expect(canvas.getByText('value: "+44202555"')).toBeVisible();
   },
 };
+
+/** Clearing the digits of a number that came with its code keeps that code: the next digits join it, not `defaultDialCode`. */
+export const ClearKeepsCodeInteractions: Story = {
+  tags: ["!autodocs"],
+  args: { value: "+442071234567" },
+  play: async ({ canvas, userEvent, args }) => {
+    const number = canvas.getByRole("textbox", { name: "Phone" });
+    const code = canvas.getByRole("combobox", { name: "Country calling code" });
+    await userEvent.clear(number);
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("");
+    await expect(code).toHaveValue("+44");
+    await userEvent.type(number, "7700900123");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("+447700900123");
+  },
+};
+
+/** A number pasted with its calling code replaces the code and the digits; digits pasted alone join the code shown. */
+export const PasteInteractions: Story = {
+  tags: ["!autodocs"],
+  args: { value: "+1202" },
+  play: async ({ canvas, userEvent, args }) => {
+    const number = canvas.getByRole("textbox", { name: "Phone" });
+    const code = canvas.getByRole("combobox", { name: "Country calling code" });
+    await userEvent.click(number);
+    await userEvent.paste("+44 7700 900123");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("+447700900123");
+    await expect(code).toHaveValue("+44");
+    await expect(number).toHaveValue("7700900123");
+
+    await userEvent.clear(number);
+    await userEvent.paste("030 1234 5678");
+    await expect(args.onValueChange).toHaveBeenLastCalledWith("+4403012345678");
+  },
+};

@@ -5,7 +5,7 @@
 //     function, its signature;
 //   - tokens: every --fast-* token with its light, dark and right-to-left values and the Tailwind utility
 //     that reads it (src/styles/tokens.css, src/styles/theme.css);
-//   - guides: the README's sections, the design principles and the testing guide (stories/*.mdx);
+//   - guides: the guides in docs/ (DOC_TOPICS), the design principles and the testing guide (stories/*.mdx);
 //   - examples: the Storybook stories, which are the tested usage of each component.
 // `npm run mcp:build` runs it, then compiles the server.
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -169,7 +169,11 @@ for (const { entry, file, importPath } of ENTRIES) {
     if (/^use[A-Z]/.test(name) && signatures.length > 0) {
       exportsList.push({ ...base, kind: "hook", client, signatures: signatures.map((s) => checker.signatureToString(s, undefined, FORMAT)) });
     } else if (/^[A-Z][a-z]/.test(name) && signatures.length > 0) {
-      exportsList.push({ ...base, kind: "component", client, props: propsOf(type, declaration) });
+      const props = propsOf(type, declaration);
+      // Required props a Server Component cannot pass (a function, or react-hook-form's `control`): the component then
+      // has to be rendered from a Client Component.
+      const clientParent = props.filter((p) => p.required && (p.name === "control" || /=>/.test(p.type))).map((p) => p.name);
+      exportsList.push({ ...base, kind: "component", client, ...(clientParent.length > 0 ? { clientParent } : {}), props });
     } else if (signatures.length > 0) {
       exportsList.push({ ...base, kind: "function", client, signatures: signatures.map((s) => checker.signatureToString(s, undefined, FORMAT)) });
     } else {
@@ -301,7 +305,12 @@ const docGuides = DOC_TOPICS.map((topic) => {
 
 const guides = [
   ...docGuides,
-  { topic: "design-principles", title: "Design principles and conventions", content: mdxToMarkdown(read("stories/introduction.mdx")) },
+  {
+    topic: "design-principles",
+    title: "Design principles and conventions",
+    // As in docs/design-principles.md: the page's "Using this documentation" section is about Storybook.
+    content: mdxToMarkdown(read("stories/introduction.mdx")).replace(/## Using this documentation[\s\S]*?(?=\n## Built on)/, ""),
+  },
   { topic: "testing-apps", title: "Testing an app that uses the library", content: mdxToMarkdown(read("stories/testing.mdx")) },
 ];
 

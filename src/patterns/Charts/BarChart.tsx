@@ -10,6 +10,7 @@ import {
   ChartTooltip,
   GRID_STROKE,
   seriesColor,
+  useChartFontVersion,
   usePrefersReducedMotion,
   type CartesianChartProps,
 } from "./chart-parts";
@@ -21,7 +22,8 @@ export interface BarChartProps extends CartesianChartProps {
 
 /**
  * Bars for each x value: a comparison between categories, or with `stacked` how each total divides into parts. The
- * colours are the chart tokens and the data is also given to a screen reader as a table.
+ * colours are the chart tokens and the data is also given to a screen reader as a table. Unlike the lines of a
+ * LineChart, the bars of several series differ only by colour and by their place in each group.
  */
 export const BarChart = ({
   data,
@@ -38,17 +40,20 @@ export const BarChart = ({
   className,
 }: BarChartProps) => {
   const reduceMotion = usePrefersReducedMotion();
+  const font = useChartFontVersion();
 
   return (
     <ChartFrame
       aria-label={ariaLabel}
       height={height}
+      fontProbe={font.probe}
       {...(className ? { className } : {})}
       legend={hideLegend ? null : <ChartLegend items={series.map((item, index) => ({ label: item.label, color: seriesColor(index, item.color) }))} />}
       table={<ChartDataTable caption={ariaLabel} data={data} xKey={xKey} xLabel={xLabel} series={series} formatX={formatX} formatValue={formatValue} />}
     >
       <ResponsiveContainer width="100%" height="100%">
-        <RechartsBarChart data={[...data]} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} accessibilityLayer={false}>
+        {/* A new font draws the chart again, so the value axis is measured in it; only the first drawing grows. */}
+        <RechartsBarChart key={font.version} data={[...data]} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} accessibilityLayer={false}>
           {hideGrid ? null : <CartesianGrid vertical={false} stroke={GRID_STROKE} />}
           <XAxis dataKey={xKey} tickLine={false} axisLine={AXIS_LINE} tick={AXIS_TICK} {...(formatX ? { tickFormatter: formatX } : {})} />
           <YAxis width="auto" tickLine={false} axisLine={false} tick={AXIS_TICK} {...(formatValue ? { tickFormatter: formatValue } : {})} />
@@ -62,7 +67,7 @@ export const BarChart = ({
               fill={seriesColor(index, item.color)}
               maxBarSize={40}
               radius={stacked ? 0 : [4, 4, 0, 0]}
-              isAnimationActive={!reduceMotion}
+              isAnimationActive={!reduceMotion && font.version === 0}
               animationDuration={400}
             />
           ))}

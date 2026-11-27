@@ -4,7 +4,7 @@ import { showToast, TOAST_TIMEOUT_MS, type ToastIntent } from "../components/Toa
 
 export interface ToastOptions {
   /** Showing a toast with the same id replaces the visible one instead of stacking. */
-  id?: string;
+  id?: string | undefined;
 }
 
 export interface AppToast {

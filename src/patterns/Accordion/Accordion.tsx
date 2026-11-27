@@ -7,19 +7,27 @@ import { cn } from "../../utils/cn";
 
 /** Marks a section's button, so the arrow keys can find the buttons of one accordion. */
 const TRIGGER_ATTRIBUTE = "data-fast-accordion-trigger";
+/** Marks an accordion, so a button is matched with its own accordion and not one it is nested in. */
+const ROOT_ATTRIBUTE = "data-fast-accordion";
 
 /**
  * Moves the focus between the section buttons with the arrow keys (Base UI's accordion leaves it to Tab): Down and
  * Up to the next and previous, Home and End to the first and last. A button that is disabled is skipped, and the
- * ends do not wrap, as in the WAI-ARIA pattern.
+ * ends do not wrap, as in the WAI-ARIA pattern. An accordion inside a section of another moves among its own
+ * buttons only, and the outer one leaves a key the inner one has handled alone.
  */
 const moveFocus = (event: KeyboardEvent<HTMLElement>) => {
+  if (event.defaultPrevented) return;
+  const root = event.currentTarget;
   const from = event.target as HTMLElement;
-  if (!from.hasAttribute(TRIGGER_ATTRIBUTE)) return;
+  if (!from.hasAttribute(TRIGGER_ATTRIBUTE) || from.closest(`[${ROOT_ATTRIBUTE}]`) !== root) return;
   const keys = ["ArrowDown", "ArrowUp", "Home", "End"];
   if (!keys.includes(event.key)) return;
-  const triggers = [...event.currentTarget.querySelectorAll<HTMLElement>(`[${TRIGGER_ATTRIBUTE}]`)].filter(
-    (trigger) => !trigger.hasAttribute("disabled") && trigger.getAttribute("aria-disabled") !== "true",
+  const triggers = [...root.querySelectorAll<HTMLElement>(`[${TRIGGER_ATTRIBUTE}]`)].filter(
+    (trigger) =>
+      trigger.closest(`[${ROOT_ATTRIBUTE}]`) === root &&
+      !trigger.hasAttribute("disabled") &&
+      trigger.getAttribute("aria-disabled") !== "true",
   );
   const at = triggers.indexOf(from);
   const next =
@@ -84,6 +92,7 @@ export const Accordion = ({
     multiple={multiple}
     disabled={disabled}
     onKeyDown={moveFocus}
+    {...{ [ROOT_ATTRIBUTE]: "" }}
     className={cn("w-full", className)}
   >
     {items.map((item) => (

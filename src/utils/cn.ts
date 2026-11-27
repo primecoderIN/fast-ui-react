@@ -26,6 +26,7 @@ const twMerge = extendTailwindMerge({
         "title",
         "dialog-title",
         "section",
+        "figure",
       ],
       radius: ["pill", "check", "tile"],
       shadow: ["card", "modal", "up", "primary", "tile", "nav", "action"],

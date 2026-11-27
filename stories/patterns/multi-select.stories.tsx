@@ -96,3 +96,18 @@ export const Interactions: Story = {
     await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
   },
 };
+
+/** The chips and the value keep the order the options were chosen in, not the list's. */
+export const OrderInteractions: Story = {
+  tags: ["!autodocs"],
+  play: async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole("combobox", { name: "Teams" }));
+    const list = await findOpenPopup("listbox");
+    await userEvent.click(within(list).getByRole("option", { name: "Support" }));
+    await userEvent.click(within(list).getByRole("option", { name: "Design" }));
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(["support", "design"]);
+    await expect(canvas.getByText('value: ["support","design"]')).toBeVisible();
+    const removes = canvas.getAllByRole("button", { name: /^Remove / }).map((button) => button.getAttribute("aria-label"));
+    await expect(removes).toEqual(["Remove Support", "Remove Design"]);
+  },
+};
