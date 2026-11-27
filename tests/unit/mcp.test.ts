@@ -2,6 +2,7 @@
 // first): that it covers every export of both entries, and that each tool says what a coding assistant needs.
 import { describe, expect, it } from "vitest";
 import catalogText from "../../mcp/catalog.json?raw";
+import chartsSource from "../../src/charts.ts?raw";
 import formsSource from "../../src/forms.ts?raw";
 import indexSource from "../../src/index.ts?raw";
 import type { Catalog } from "../../mcp/src/catalog";
@@ -25,19 +26,19 @@ const exportedNames = (source: string): string[] => {
 
 describe("the catalog", () => {
   it("covers every export of both entries, and nothing else", () => {
-    const expected = [...exportedNames(indexSource), ...exportedNames(formsSource)].sort();
+    const expected = [...exportedNames(indexSource), ...exportedNames(formsSource), ...exportedNames(chartsSource)].sort();
     expect(catalog.exports.map((item) => item.name).sort()).toEqual(expected);
   });
 
-  it("lists each export under the entry that exports it, and the react-hook-form fields under the forms entry only", () => {
-    const main = exportedNames(indexSource);
-    const forms = exportedNames(formsSource);
+  it("lists each export under the entry that exports it, and the react-hook-form fields and the charts under their own entries only", () => {
+    const entries = { main: exportedNames(indexSource), forms: exportedNames(formsSource), charts: exportedNames(chartsSource) };
     for (const item of catalog.exports) {
-      // A type both entries export (`SelectOption`) is listed once for each, each with its own import line.
-      expect(item.entry === "forms" ? forms : main, `${item.name} (${item.entry})`).toContain(item.name);
-      expect(item.import, item.name).toContain(item.entry === "forms" ? "@primecoder/fast-ui/forms" : '"@primecoder/fast-ui"');
+      // A type two entries export (`SelectOption`) is listed once for each, each with its own import line.
+      expect(entries[item.entry], `${item.name} (${item.entry})`).toContain(item.name);
+      expect(item.import, item.name).toContain(item.entry === "main" ? '"@primecoder/fast-ui"' : `@primecoder/fast-ui/${item.entry}"`);
     }
-    for (const name of forms.filter((n) => /^Form[A-Z]/.test(n))) expect(main, name).not.toContain(name);
+    for (const name of entries.forms.filter((n) => /^Form[A-Z]/.test(n))) expect(entries.main, name).not.toContain(name);
+    for (const name of entries.charts) expect(entries.main, name).not.toContain(name);
   });
 
   it("lists every component's props, and marks components as Client Components", () => {

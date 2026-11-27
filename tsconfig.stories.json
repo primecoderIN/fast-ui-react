@@ -8,7 +8,8 @@
     "types": ["vite/client"],
     "paths": {
       "@/design-system": ["./src/index.ts"],
-      "@/design-system/forms": ["./src/forms.ts"]
+      "@/design-system/forms": ["./src/forms.ts"],
+      "@/design-system/charts": ["./src/charts.ts"]
     }
   },
   "include": ["src", "stories", ".storybook", "tests"]

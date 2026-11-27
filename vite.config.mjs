@@ -23,9 +23,9 @@ export default defineConfig({
     babel({ presets: [reactCompilerPreset()] }),
   ],
   build: {
-    // Two entries: the package (`.`) and the react-hook-form fields (`./forms`), so only an app that imports
-    // the fields needs react-hook-form.
-    lib: { entry: { index: "src/index.ts", forms: "src/forms.ts" }, formats: ["es"] },
+    // Three entries: the package (`.`), the react-hook-form fields (`./forms`) and the charts (`./charts`), so only
+    // an app that imports the fields needs react-hook-form, and only one that imports the charts needs recharts.
+    lib: { entry: { index: "src/index.ts", forms: "src/forms.ts", charts: "src/charts.ts" }, formats: ["es"] },
     // A library stays readable: the consumer's build minifies it with the rest of the app.
     minify: false,
     emptyOutDir: true,

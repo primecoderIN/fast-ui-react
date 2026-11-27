@@ -1,6 +1,6 @@
 // Writes `mcp/catalog.json`: everything the MCP server (mcp/) tells a coding assistant about the library, read
 // from the source so it cannot drift from the code:
-//   - exports: every export of the package's two entries (src/index.ts, src/forms.ts), with its kind, JSDoc,
+//   - exports: every export of the package's three entries (src/index.ts, src/forms.ts, src/charts.ts), with its kind, JSDoc,
 //     and for a component its props (type, required, default, doc); for a type, its declaration; for a
 //     function, its signature;
 //   - tokens: every --fast-* token with its light, dark and right-to-left values and the Tailwind utility
@@ -20,6 +20,7 @@ const PACKAGE = pkg.name;
 const ENTRIES = [
   { entry: "main", file: "src/index.ts", importPath: PACKAGE },
   { entry: "forms", file: "src/forms.ts", importPath: `${PACKAGE}/forms` },
+  { entry: "charts", file: "src/charts.ts", importPath: `${PACKAGE}/charts` },
 ];
 
 // ---------------------------------------------------------------- exports (TypeScript compiler)
@@ -314,9 +315,10 @@ const exportNames = new Set(exportsList.map((e) => e.name));
 const examples = storyFiles.sort().map((file) => {
   const source = read(file)
     .replace(/from "@\/design-system\/forms"/g, `from "${PACKAGE}/forms"`)
+    .replaceAll('from "@/design-system/charts"', `from "${PACKAGE}/charts"`)
     .replace(/from "@\/design-system"/g, `from "${PACKAGE}"`);
   const used = new Set();
-  for (const match of source.matchAll(new RegExp(`import\\s+(?:type\\s+)?\\{([^}]*)\\}\\s+from\\s+"${PACKAGE.replace("/", "\\/")}(?:\\/forms)?"`, "g"))) {
+  for (const match of source.matchAll(new RegExp(`import\\s+(?:type\\s+)?\\{([^}]*)\\}\\s+from\\s+"${PACKAGE.replace("/", "\\/")}(?:\\/(?:forms|charts))?"`, "g"))) {
     for (const part of match[1].split(",")) {
       const name = part.replace(/^\s*type\s+/, "").trim().split(/\s+as\s+/)[0];
       if (exportNames.has(name)) used.add(name);

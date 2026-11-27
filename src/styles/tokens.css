@@ -146,6 +146,18 @@
   --fast-tone-reserved-border: #ddd6fe;
   --fast-tone-reserved-text: #6d28d9;
 
+  /* ---------- Charts ---------- */
+  /* The colours of a chart's series, in order of use (five is the most to tell apart), and its grid and axis. The
+     charts read them as CSS variables, so they follow the theme; the first is the teal that holds 3:1 against the
+     surface (`primary-large`), so a tenant's branding reaches the charts. Same values as `getChartPalette`. */
+  --fast-chart-1: var(--fast-primary-large);
+  --fast-chart-2: #f59e0b;
+  --fast-chart-3: #7c3aed;
+  --fast-chart-4: #16a34a;
+  --fast-chart-5: #9ca3af;
+  --fast-chart-grid: #f3f4f6;
+  --fast-chart-axis: #6b7280;
+
   /* ---------- Decorative ---------- */
   /* A sky blue for a category beside the teal (a legend dot, a module tile). */
   --fast-sky: #38bdf8;
@@ -276,6 +288,12 @@
   --fast-primary-text-hover: #75e9e6;
   --fast-primary-text-pressed: #9eefee;
   --fast-primary-large: #33deda;
+
+  --fast-chart-2: #fbbf24;
+  --fast-chart-3: #a78bfa;
+  --fast-chart-4: #22c55e;
+  --fast-chart-grid: #2a2f3a;
+  --fast-chart-axis: #9ca3af;
 
   --fast-accent-light: #3b3410;
   --fast-accent-strong: #ffd400;

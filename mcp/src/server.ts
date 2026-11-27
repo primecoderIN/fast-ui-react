@@ -46,7 +46,7 @@ server.registerTool(
     description: "Every export of the package (components, hooks, functions, types, constants), with where to import it from and a one-line description.",
     inputSchema: {
       kind: z.enum(EXPORT_KINDS).optional().describe("Only this kind, e.g. component."),
-      entry: z.enum(["main", "forms"]).optional().describe("main is the package; forms is its /forms entry (react-hook-form fields)."),
+      entry: z.enum(["main", "forms", "charts"]).optional().describe("main is the package; forms is its /forms entry (react-hook-form fields); charts is its /charts entry (needs recharts)."),
     },
     annotations: READ_ONLY,
   },

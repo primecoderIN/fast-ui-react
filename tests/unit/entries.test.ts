@@ -1,5 +1,6 @@
-// The package's two entries: the main one must never load react-hook-form (an app without it imports the plain
-// fields from there), and the forms entry is where it lives. Follows the relative imports from each entry file
+// The package's three entries: the main one must never load react-hook-form or recharts (an app without them
+// imports the plain fields from there), the forms entry is where react-hook-form lives and the charts entry is
+// where recharts does. Follows the relative imports from each entry file
 // through src/, the way a bundler would.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -35,14 +36,23 @@ const packagesReachedFrom = (entry: string): Set<string> => {
 };
 
 describe("the package's entries", () => {
-  it("keeps react-hook-form out of the main entry", () => {
+  it("keeps react-hook-form and recharts out of the main entry", () => {
     const packages = packagesReachedFrom("index.ts");
     expect(packages).not.toContain("react-hook-form");
+    expect(packages).not.toContain("recharts");
     // The walk does follow the imports: the main entry's own dependencies are found.
     expect(packages).toContain("@base-ui/react");
   });
 
-  it("loads react-hook-form from the forms entry", () => {
-    expect(packagesReachedFrom("forms.ts")).toContain("react-hook-form");
+  it("loads react-hook-form from the forms entry, and not recharts", () => {
+    const packages = packagesReachedFrom("forms.ts");
+    expect(packages).toContain("react-hook-form");
+    expect(packages).not.toContain("recharts");
+  });
+
+  it("loads recharts from the charts entry, and not react-hook-form", () => {
+    const packages = packagesReachedFrom("charts.ts");
+    expect(packages).toContain("recharts");
+    expect(packages).not.toContain("react-hook-form");
   });
 });

@@ -17,6 +17,7 @@ export default defineConfig({
     alias: [
       { find: /^@\/design-system$/, replacement: source("index.ts") },
       { find: /^@\/design-system\/forms$/, replacement: source("forms.ts") },
+      { find: /^@\/design-system\/charts$/, replacement: source("charts.ts") },
     ],
   },
 });

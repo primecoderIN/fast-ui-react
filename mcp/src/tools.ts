@@ -2,6 +2,10 @@
 // without a server; server.ts registers them with the MCP SDK.
 import type { Catalog, ExportDoc, ExportKind, GuideDoc, TokenDoc } from "./catalog.js";
 
+/** What each optional peer dependency is for, and the entry that needs it: only an app that imports that entry installs it. */
+const OPTIONAL_PEER_USE: Record<string, string> = { "react-hook-form": "the form fields", recharts: "the charts" };
+const OPTIONAL_PEER_ENTRY: Record<string, string> = { "react-hook-form": "forms", recharts: "charts" };
+
 export const EXPORT_KINDS = ["component", "hook", "function", "type", "constant", "namespace"] as const;
 
 /** Friendlier names for guide topics; the generated slugs follow the README's headings. */
@@ -101,7 +105,7 @@ export const createTools = (catalog: Catalog) => {
       "## Install",
       "```bash",
       `npm install ${catalog.package} ${peers.join(" ")}`,
-      ...catalog.optionalPeerDependencies.map((name) => `npm install ${name}   # only for the ${catalog.package}/forms fields`),
+      ...catalog.optionalPeerDependencies.map((name) => `npm install ${name}   # only for ${OPTIONAL_PEER_USE[name] ?? "the entries that use it"} (${catalog.package}/${OPTIONAL_PEER_ENTRY[name] ?? ""})`),
       "```",
       "",
       "## Set up (once per app)",
@@ -123,7 +127,7 @@ export const createTools = (catalog: Catalog) => {
     ].join("\n");
   };
 
-  const listExports = (filter: { kind?: ExportKind | undefined; entry?: "main" | "forms" | undefined }): string => {
+  const listExports = (filter: { kind?: ExportKind | undefined; entry?: "main" | "forms" | "charts" | undefined }): string => {
     const items = catalog.exports.filter(
       (item) => (!filter.kind || item.kind === filter.kind) && (!filter.entry || item.entry === filter.entry),
     );
@@ -135,7 +139,7 @@ export const createTools = (catalog: Catalog) => {
       "| --- | --- | --- | --- |",
       ...items.map(
         (item) =>
-          `| \`${item.name}\` | ${item.kind} | \`${item.entry === "forms" ? `${catalog.package}/forms` : catalog.package}\` | ${cell(firstSentence(item.description)) || "—"} |`,
+          `| \`${item.name}\` | ${item.kind} | \`${item.entry === "main" ? catalog.package : `${catalog.package}/${item.entry}`}\` | ${cell(firstSentence(item.description)) || "—"} |`,
       ),
     ].join("\n");
   };
