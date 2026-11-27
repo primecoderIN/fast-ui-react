@@ -13,7 +13,7 @@ How the package is put together: what is in the repository, how it is built and 
 | `src/styles/` | The CSS: `tokens.css` (the `--fast-*` variables), `theme.css` (Tailwind's mappings), `global.css`, `fonts.css` and the generated font files |
 | `src/hooks/`, `src/utils/`, `src/types/`, `src/icons/` | Hooks, `cn()`, shared types, the icon set |
 | `src/index.ts`, `forms.ts`, `charts.ts`, `editor.ts`, `editor-forms.ts` | The five entries. The package exports only what these export |
-| `stories/` | The Storybook documentation, and the tests that run on it |
+| `stories/` | The Storybook documentation (the components, and `guides/`, which renders `docs/`), and the tests that run on it |
 | `tests/unit/` | Pure logic, tested in Node |
 | `mcp/` | The MCP server for coding assistants (`@primecoder/fast-ui-mcp`) |
 | `scripts/` | Generators: token names, fonts, the MCP catalogue, the component reference, `llms.txt` |

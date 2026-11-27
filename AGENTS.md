@@ -52,8 +52,9 @@ props or doc comments or a guide, and `npm test` after changing a component or a
 
 Guides are `docs/*.md`; each starts with a `# Title` line (the MCP server reads them: see `DOC_TOPICS` in
 `scripts/generate-mcp-catalog.mjs`, and `GUIDES` in `scripts/generate-docs.mjs` for `llms.txt`). A new guide goes in
-both lists and in the README's table. `tests/unit/docs.test.ts` fails on a stale generated file or a broken link or
-anchor. Add a `CHANGELOG.md` entry under "Unreleased" for anything a user would notice.
+both lists, in the README's table and in Storybook (`stories/guides/<name>.mdx`, which renders the Markdown, and the
+`storySort` order in `.storybook/preview.tsx`). `tests/unit/docs.test.ts` fails on a stale generated file, a broken link
+or anchor, or a guide without its Storybook page. Add a `CHANGELOG.md` entry under "Unreleased" for anything a user would notice.
 
 ## Pitfalls
 

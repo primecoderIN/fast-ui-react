@@ -79,6 +79,29 @@ describe("links", () => {
   }
 });
 
+describe("guides in Storybook", () => {
+  // Every guide has a page under Guides that renders its Markdown. The others are generated from Storybook pages (testing,
+  // design principles) or are the component reference, which Storybook shows as the component pages.
+  const NO_PAGE = new Set(["components.md", "testing.md", "design-principles.md"]);
+  const guides = DOCS.filter((name) => !NO_PAGE.has(name)).map((name) => name.replace(/.md$/, ""));
+  const sort = read(".storybook/preview.tsx");
+
+  for (const guide of guides) {
+    it(`${guide}: has a page, titled as the guide is, in the sidebar order`, () => {
+      const title = /^# (.+)$/m.exec(read(`docs/${guide}.md`))?.[1] ?? "";
+      const page = read(`stories/guides/${guide}.mdx`);
+      expect(page).toContain(`import source from "../../docs/${guide}.md?raw";`);
+      expect(page).toContain(`<Meta title="Guides/${title}" id="guides-${guide}" />`);
+      expect(sort).toContain(JSON.stringify(title));
+    });
+  }
+
+  it("has no page for a guide that is gone", () => {
+    const pages = readdirSync(path.join(ROOT, "stories", "guides")).map((name) => name.replace(/.mdx$/, ""));
+    expect(pages.sort()).toEqual([...guides].sort());
+  });
+});
+
 describe("package metadata", () => {
   const pkg = JSON.parse(read("package.json")) as Record<string, unknown> & { files: string[] };
 

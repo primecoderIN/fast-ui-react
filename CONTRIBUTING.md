@@ -82,7 +82,8 @@ A component's documentation is generated and written in these places; a change i
 2. **Stories** in `stories/`: what the Storybook shows, and what `docs/components.md` lists under "Tested examples".
 3. **The guide** that covers its area in `docs/` (for example `forms.md` for a form field), when it adds a concept a
    reader must know. A new guide goes in `DOC_TOPICS` (`scripts/generate-mcp-catalog.mjs`), `GUIDES`
-   (`scripts/generate-docs.mjs`) and the README's table.
+   (`scripts/generate-docs.mjs`), the README's table, and Storybook: a page `stories/guides/<name>.mdx` (copy an
+   existing one; it renders `docs/<name>.md`) and its title in the `storySort` order in `.storybook/preview.tsx`.
 4. **`CHANGELOG.md`**, under "Unreleased", for anything a user would notice.
 5. **`npm run docs`**, which regenerates the reference and `llms.txt` / `llms-full.txt`. A unit test fails while they
    are stale, or while a relative link or anchor is broken.

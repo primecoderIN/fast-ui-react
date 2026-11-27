@@ -118,6 +118,9 @@ tests run in Chromium. Details in [Browser support](docs/browser-support.md).
 
 ## Documentation
 
+These guides are Markdown in [docs/](docs/), and the same pages are in Storybook under **Guides**, beside the
+components they describe (run `npm run storybook`, see [Develop](#develop)).
+
 | | |
 | --- | --- |
 | [Getting started](docs/getting-started.md) | Install, stylesheet, font, provider |
@@ -151,8 +154,9 @@ provided). See [SUPPORT.md](SUPPORT.md). A coding assistant can use [llms.txt](l
 
 ## Develop
 
-Storybook is the interactive documentation. It needs Node 24 or later, which developing the package needs and using
-it does not.
+Storybook is the interactive documentation: every component running with its props, variants, states and
+keyboard behaviour, and the guides below under **Guides**. It needs Node 24 or later, which developing the package
+needs and using it does not.
 
 ```bash
 npm install

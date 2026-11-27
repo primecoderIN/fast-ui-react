@@ -12,6 +12,8 @@ that covers what the other major React libraries offer. None of it is released y
 
 ### Added
 
+- **The guides in Storybook.** Every guide in `docs/` is a page under **Guides** in the Storybook sidebar, rendered from
+  the same Markdown (links between guides work; links to other files open them on GitHub).
 - **Form fields without react-hook-form.** `TextField`, `TextAreaField`, `SelectField`, `CheckboxField`,
   `SwitchField`, `RadioGroupField` and `PhoneField` in the main entry; the `Form*` twins stay in
   `@primecoder/fast-ui/forms`.
