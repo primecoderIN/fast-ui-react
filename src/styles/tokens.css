@@ -159,6 +159,16 @@
   /* ---------- Type ---------- */
   --fast-font-family: Inter, Arial, sans-serif;
 
+  /* ---------- Layout ---------- */
+  /* AppShell and SideNav: the header's height, the side navigation's width (collapsed to icons: the second), and
+     Container's widest width. `z-sticky` is the layer of what stays in view while the page scrolls (the header);
+     popups and dialogs sit above it. */
+  --fast-size-header: 56px;
+  --fast-size-sidenav: 256px;
+  --fast-size-sidenav-collapsed: 64px;
+  --fast-container-max: 1200px;
+  --fast-z-sticky: 100;
+
   /* ---------- Radius ---------- */
   /* Buttons and inputs 8, nav items, menus, tiles and dialog inputs 10, cards 12,
      dialogs and drawers 16, pills, checkboxes 4. `rounded-*` reads these. */

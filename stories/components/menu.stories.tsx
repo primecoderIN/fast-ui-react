@@ -2,7 +2,18 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, waitFor, within } from "storybook/test";
 import { ArrowDownUp, Copy, Download, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
-import { Button, Menu, MenuItem, MenuRadioGroup, MenuRadioItem, MenuSeparator } from "@/design-system";
+import {
+  Button,
+  Menu,
+  MenuCheckboxItem,
+  MenuGroup,
+  MenuItem,
+  MenuLinkItem,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuSubmenu,
+} from "@/design-system";
 import { keyboardFocus } from "../keyboard";
 import { findOpenPopup } from "../popup";
 
@@ -166,5 +177,52 @@ export const RadioInteractions: Story = {
     const reopened = await findOpenPopup("menu");
     await expect(within(reopened).getByRole("menuitemradio", { name: "Date created" })).toBeChecked();
     await expect(within(reopened).getByRole("menuitemradio", { name: "Name" })).not.toBeChecked();
+  },
+};
+
+/** A menu can nest one: the arrow keys open it (toward the end edge) and close it (toward the start edge). */
+export const Submenu: Story = {
+  args: {
+    children: (
+      <>
+        <MenuItem>Open</MenuItem>
+        <MenuSubmenu label="Share">
+          <MenuItem>Copy link</MenuItem>
+          <MenuItem>Email</MenuItem>
+        </MenuSubmenu>
+      </>
+    ),
+  },
+  tags: ["!autodocs"],
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Row actions" }));
+    await findOpenPopup("menu");
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Share" }));
+    const copy = await screen.findByRole("menuitem", { name: "Copy link" });
+    await waitFor(() => expect(copy).toBeVisible());
+  },
+};
+
+/** Options that are on or off stay open while they are set; a group puts a small heading over its items; a link item is a real link. */
+export const CheckboxLinkAndGroup: Story = {
+  args: {
+    children: (
+      <>
+        <MenuGroup label="View">
+          <MenuCheckboxItem checked onCheckedChange={() => undefined}>Show grid</MenuCheckboxItem>
+          <MenuCheckboxItem checked={false} onCheckedChange={() => undefined}>Word wrap</MenuCheckboxItem>
+        </MenuGroup>
+        <MenuSeparator />
+        <MenuLinkItem href="#settings">Settings</MenuLinkItem>
+      </>
+    ),
+  },
+  tags: ["!autodocs"],
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Row actions" }));
+    const menu = await findOpenPopup("menu");
+    await expect(within(menu).getByRole("menuitemcheckbox", { name: "Show grid" })).toHaveAttribute("aria-checked", "true");
+    await expect(within(menu).getByRole("menuitemcheckbox", { name: "Word wrap" })).toHaveAttribute("aria-checked", "false");
+    await expect(within(menu).getByRole("menuitem", { name: "Settings" })).toHaveAttribute("href", "#settings");
   },
 };

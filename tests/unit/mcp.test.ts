@@ -42,7 +42,7 @@ describe("the catalog", () => {
 
   it("lists every component's props, and marks components as Client Components", () => {
     // A component that takes no props at all has an empty list; every other one must have its props listed.
-    const TAKES_NO_PROPS = new Set(["MenuSeparator"]);
+    const TAKES_NO_PROPS = new Set(["MenuSeparator", "ToolbarSeparator"]);
     const components = catalog.exports.filter((item) => item.kind === "component");
     expect(components.length).toBeGreaterThan(30);
     for (const component of components) {

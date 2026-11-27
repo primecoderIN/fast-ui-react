@@ -24,11 +24,16 @@ export { IconTile, type IconTileTone } from "./components/IconTile/IconTile";
 export { InlineError } from "./components/InlineError/InlineError";
 export {
   Menu,
+  MenuCheckboxItem,
+  MenuGroup,
   MenuItem,
+  MenuLinkItem,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
+  MenuSubmenu,
 } from "./components/Menu/Menu";
+export { ContextMenu, type ContextMenuProps } from "./components/Menu/ContextMenu";
 export { OtpInput } from "./components/OtpInput/OtpInput";
 export { HoverPopover } from "./components/Popover/HoverPopover";
 export { Popover } from "./components/Popover/Popover";
@@ -137,6 +142,42 @@ export { FieldFrame } from "./patterns/FormField/FieldFrame";
 export { fieldControl, fieldInput } from "./patterns/FormField/field-styles";
 export { toErrorText } from "./patterns/FormField/error-message";
 export * as popup from "./utils/popup";
+
+// Layout and navigation. Stack, Grid and Container lay a page out with the design system's spacing, so an app that
+// imports `styles.css` needs no Tailwind of its own; AppShell frames the app, SideNav and NavigationMenu navigate it.
+export { Stack, type StackProps } from "./components/Stack/Stack";
+export { Grid, type GridProps } from "./components/Grid/Grid";
+export { Container, type ContainerProps } from "./components/Container/Container";
+export type { LayoutAlign, LayoutElement, LayoutGap, LayoutJustify } from "./utils/layout";
+export { Separator, type SeparatorProps } from "./components/Separator/Separator";
+export { Link, type LinkProps } from "./components/Link/Link";
+export { Breadcrumbs, type BreadcrumbItem, type BreadcrumbsProps } from "./patterns/Breadcrumbs/Breadcrumbs";
+export { Accordion, type AccordionItem, type AccordionProps } from "./patterns/Accordion/Accordion";
+export { Collapsible, type CollapsibleProps } from "./components/Collapsible/Collapsible";
+export { ScrollArea, type ScrollAreaProps } from "./components/ScrollArea/ScrollArea";
+export {
+  Toolbar,
+  ToolbarButton,
+  ToolbarSeparator,
+  type ToolbarButtonProps,
+  type ToolbarProps,
+} from "./patterns/Toolbar/Toolbar";
+export { Menubar, MenubarMenu, type MenubarMenuProps, type MenubarProps } from "./patterns/Menubar/Menubar";
+export {
+  NavigationMenu,
+  type NavigationMenuItem,
+  type NavigationMenuLink,
+  type NavigationMenuProps,
+} from "./patterns/NavigationMenu/NavigationMenu";
+export {
+  SideNav,
+  type SideNavItem,
+  type SideNavLeaf,
+  type SideNavProps,
+  type SideNavSection,
+} from "./patterns/SideNav/SideNav";
+export { AppShell, type AppShellLabels, type AppShellProps } from "./patterns/AppShell/AppShell";
+export { Stepper, type StepperLabels, type StepperProps, type StepperStep } from "./patterns/Stepper/Stepper";
 
 // ---- Hooks ----
 export { useAppToast } from "./hooks/useAppToast";

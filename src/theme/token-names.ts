@@ -10,6 +10,7 @@ export const TOKEN_NAMES = [
   "bg-muted",
   "bg-subtle",
   "canvas",
+  "container-max",
   "destructive",
   "destructive-active",
   "destructive-disabled",
@@ -60,6 +61,9 @@ export const TOKEN_NAMES = [
   "shadow-sm",
   "shadow-tile",
   "shadow-up",
+  "size-header",
+  "size-sidenav",
+  "size-sidenav-collapsed",
   "sky",
   "sky-text",
   "sky-tint",
@@ -146,6 +150,7 @@ export const TOKEN_NAMES = [
   "tone-warning-text",
   "tone-warning-tint",
   "tone-warning-wash",
+  "z-sticky",
 ] as const;
 
 export type TokenName = (typeof TOKEN_NAMES)[number];
