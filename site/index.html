@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@primecoderin/fast-ui-react — Accessible React 19 Design System</title>
+    <meta
+      name="description"
+      content="Accessible React 19 UI component library and design system built on Base UI and Tailwind CSS 4 — 128 components, forms, charts, rich text editor, dark mode, RTL, runtime theming, and MCP/llms.txt support."
+    />
+    <meta
+      name="keywords"
+      content="react, react 19, design system, component library, ui library, tailwind css 4, base ui, accessible, wcag, a11y, rtl, dark mode, theming, multi-tenant, react-hook-form, recharts, tiptap, typescript, mcp, llms.txt, fast-ui-react, primecoderin"
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://primecoderin.github.io/fast-ui-react/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="@primecoderin/fast-ui-react" />
+    <meta property="og:title" content="@primecoderin/fast-ui-react — Accessible React 19 Design System" />
+    <meta
+      property="og:description"
+      content="128 accessible React 19 components and patterns on Base UI and Tailwind CSS 4. Static CSS, Light/Dark/RTL tested, runtime tenant branding, and built-in AI assistant support."
+    />
+    <meta property="og:url" content="https://primecoderin.github.io/fast-ui-react/" />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="@primecoderin/fast-ui-react — Accessible React 19 Design System" />
+    <meta
+      name="twitter:description"
+      content="128 accessible React 19 components and patterns on Base UI and Tailwind CSS 4. Static CSS, dark mode, RTL, runtime theming, and MCP support."
+    />
+
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101d27'/%3E%3Cpath d='M9 9h14v4.5H13.5v3.5h8v4.5h-8V25H9V9z' fill='%2300c5c1'/%3E%3Ccircle cx='22.5' cy='22.5' r='2.5' fill='%23ffd400'/%3E%3C/svg%3E"
+    />
+
+    <script>
+      (function () {
+        // Preserve deep links from when Storybook sat at the root (`/?path=/docs/...` or `/?id=...`).
+        var params = new URLSearchParams(window.location.search);
+        if (params.has("path") || params.has("id")) {
+          window.location.replace("./storybook/" + window.location.search + window.location.hash);
+          return;
+        }
+        // Avoid light-to-dark flash on first paint when the visitor prefers dark mode.
+        try {
+          var saved = window.localStorage.getItem("fast-ui-site-theme");
+          var prefersDark =
+            saved === "dark" ||
+            (saved !== "light" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          if (prefersDark) document.documentElement.setAttribute("data-theme", "dark");
+        } catch (e) {
+          // Ignore storage restrictions.
+        }
+      })();
+    </script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "@primecoderin/fast-ui-react",
+        "description": "Accessible React 19 UI component library and design system built on Base UI and Tailwind CSS 4.",
+        "url": "https://primecoderin.github.io/fast-ui-react/",
+        "codeRepository": "https://github.com/primecoderIN/fast-ui-react",
+        "license": "https://github.com/primecoderIN/fast-ui-react/blob/master/LICENSE",
+        "programmingLanguage": ["TypeScript", "React", "CSS"],
+        "runtimePlatform": "Web",
+        "author": {
+          "@type": "Organization",
+          "name": "primecoderin",
+          "url": "https://github.com/primecoderIN"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

@@ -5,8 +5,8 @@ addons.setConfig({
   theme: create({
     base: "light",
     brandTitle: "@primecoderin/fast-ui-react",
-    brandUrl: "https://github.com/primecoderIN/fast-ui-react",
-    brandTarget: "_blank",
+    brandUrl: "https://primecoderin.github.io/fast-ui-react/",
+    brandTarget: "_self",
     colorPrimary: "#00c5c1",
     colorSecondary: "#007d79",
   }),

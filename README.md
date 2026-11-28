@@ -1,7 +1,8 @@
 # @primecoderin/fast-ui-react
 
 [![npm version](https://img.shields.io/npm/v/@primecoderin/fast-ui-react.svg)](https://www.npmjs.com/package/@primecoderin/fast-ui-react)
-[![Storybook](https://img.shields.io/badge/Storybook-live_docs-ff4785.svg)](https://primecoderin.github.io/fast-ui-react/)
+[![Website](https://img.shields.io/badge/Website-fast--ui--react-00c5c1.svg)](https://primecoderin.github.io/fast-ui-react/)
+[![Storybook](https://img.shields.io/badge/Storybook-live_docs-ff4785.svg)](https://primecoderin.github.io/fast-ui-react/storybook/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![React 19](https://img.shields.io/badge/React-19-149eca.svg)
 ![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8.svg)
@@ -83,7 +84,7 @@ More in [Getting started](docs/getting-started.md): the font, the entries, Next.
 | Rich content | `RichTextEditor`, `CodeSnippet`, `Kbd` |
 
 The complete list, with the import and the props of each, is the [component reference](docs/components.md). The
-[live Storybook](https://primecoderin.github.io/fast-ui-react/) (or locally via [Develop](#develop)) shows each one
+[live Storybook](https://primecoderin.github.io/fast-ui-react/storybook/) (or locally via [Develop](#develop)) shows each one
 running, with its variants, states and keyboard behaviour.
 
 ## Who is it for
@@ -120,7 +121,7 @@ tests run in Chromium. Details in [Browser support](docs/browser-support.md).
 ## Documentation
 
 These guides are Markdown in [docs/](docs/), and the same pages are in the
-[hosted Storybook](https://primecoderin.github.io/fast-ui-react/) (and locally with `npm run storybook`, see
+[hosted Storybook](https://primecoderin.github.io/fast-ui-react/storybook/) (and locally with `npm run storybook`, see
 [Develop](#develop)): under **Guides**, except Testing and Design principles, which are the **Testing** and
 **Introduction** pages.
 

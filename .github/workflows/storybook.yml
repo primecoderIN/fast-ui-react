@@ -1,6 +1,6 @@
-# Builds and deploys the static Storybook documentation to GitHub Pages.
+# Builds and deploys the landing page (/) and static Storybook (/storybook/) to GitHub Pages.
 # Requires Settings -> Pages -> Source: GitHub Actions in the repository settings.
-name: Deploy Storybook
+name: Deploy GitHub Pages
 
 on:
   push:
@@ -30,14 +30,14 @@ jobs:
 
       - run: npm ci
 
-      - name: Build Storybook
-        run: npm run build-storybook
+      - name: Build landing page and Storybook
+        run: npm run build:pages
 
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: storybook-static
+          path: site-dist
 
   deploy:
     needs: build

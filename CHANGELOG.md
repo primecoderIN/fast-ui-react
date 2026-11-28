@@ -7,6 +7,19 @@ instead.
 
 ## Unreleased
 
+### Added
+
+- Standalone GitHub Pages landing page (`site/`) at the site root (`/`) built with `@primecoderin/fast-ui-react`,
+  featuring an interactive live playground (runtime tenant branding, Light/Dark mode, LTR/RTL, forms, charts, table,
+  tabs, dialogs, and toasts), feature overview, quick-start snippets, modular entry reference, categorized component
+  links, and MCP / `llms.txt` setup.
+- Hosted `llms.txt` and `llms-full.txt` at the GitHub Pages root alongside updated `sitemap.xml` and `robots.txt`.
+
+### Changed
+
+- Hosted Storybook moved to `/storybook/` on GitHub Pages, with automatic client-side redirects preserving legacy
+  `/?path=...` and `/?id=...` deep links.
+
 ## 1.0.0 - 2026-11-28
 
 First stable release of `@primecoderin/fast-ui-react` and `@primecoderin/fast-ui-react-mcp`.

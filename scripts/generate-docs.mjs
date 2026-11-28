@@ -199,7 +199,8 @@ ${GUIDES.map(([topic, description]) => `- [${guideTitle.get(topic)}](docs/${topi
 
 ## Reference
 
-- [Interactive Storybook](${HOMEPAGE}): every component running live with props, dark mode and right to left.
+- [Website](${HOMEPAGE}): package overview, features and interactive live playground.
+- [Interactive Storybook](${HOMEPAGE}storybook/): every component running live with props, dark mode and right to left.
 - [Components](docs/components.md): every component with its import and a table of its props.
 - [Everything in one file](llms-full.txt): the guides and the component reference, for loading as a whole.
 

@@ -47,6 +47,9 @@ jobs:
       - name: Server render and hydration of every story
         run: npm run test:ssr
 
+      - name: Build landing page
+        run: npm run build:site
+
       - name: Build Storybook
         run: npm run build-storybook
 
