@@ -28,7 +28,13 @@ const THUMB = "rounded-pill bg-line-strong";
  * it scrolls. The browser's scrolling still does the work (wheel, touch, keys), so it feels native. Give it a
  * height or width through `style`.
  */
-export const ScrollArea = ({ children, "aria-label": ariaLabel, orientation = "vertical", style, className }: ScrollAreaProps) => (
+export const ScrollArea = ({
+  children,
+  "aria-label": ariaLabel,
+  orientation = "vertical",
+  style,
+  className,
+}: ScrollAreaProps) => (
   <BaseScrollArea.Root style={style} className={cn("relative min-w-0 overflow-hidden", className)}>
     <BaseScrollArea.Viewport
       role="region"

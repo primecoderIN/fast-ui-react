@@ -32,7 +32,14 @@ export interface CodeSnippetProps {
  * box takes the keyboard focus then, so the keys scroll it); the text is plain, for the app to colour if it wants.
  * Inline, it is a `<code>` in a sentence.
  */
-export const CodeSnippet = ({ code, labels, variant = "block", language, copiedDuration = 2000, className }: CodeSnippetProps) => {
+export const CodeSnippet = ({
+  code,
+  labels,
+  variant = "block",
+  language,
+  copiedDuration = 2000,
+  className,
+}: CodeSnippetProps) => {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -45,7 +52,10 @@ export const CodeSnippet = ({ code, labels, variant = "block", language, copiedD
 
   if (variant === "inline") {
     return (
-      <code className={cn("rounded-sm bg-subtle px-1.5 py-0.5 font-mono text-[0.9em] text-fg", className)} {...(language ? { "data-language": language } : {})}>
+      <code
+        className={cn("rounded-sm bg-subtle px-1.5 py-0.5 font-mono text-[0.9em] text-fg", className)}
+        {...(language ? { "data-language": language } : {})}
+      >
         {code}
       </code>
     );
@@ -56,13 +66,14 @@ export const CodeSnippet = ({ code, labels, variant = "block", language, copiedD
     // insecure (http) page has no `navigator.clipboard` at all, despite its type.
     const clipboard = navigator.clipboard as Clipboard | undefined;
     if (!clipboard) return;
-    clipboard.writeText(code).then(
+    void clipboard.writeText(code).then(
       () => {
         setCopied(true);
         clearTimeout(timer.current);
         timer.current = setTimeout(() => {
           setCopied(false);
         }, copiedDuration);
+        return undefined;
       },
       () => undefined,
     );
@@ -72,6 +83,7 @@ export const CodeSnippet = ({ code, labels, variant = "block", language, copiedD
     <div className={cn("relative rounded-md border border-line bg-subtle", className)}>
       <pre
         // A line wider than the box scrolls it; the focus lets the keys do that.
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable region must be keyboard-focusable
         tabIndex={0}
         className={cn(
           "m-0 overflow-x-auto p-3 font-mono text-caption leading-[1.6] text-fg outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset",

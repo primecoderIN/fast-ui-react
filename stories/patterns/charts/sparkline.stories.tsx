@@ -16,7 +16,9 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {
   play: async ({ canvas }) => {
     const image = canvas.getByRole("img", { name: "Sales, last 7 days: rising" });
-    await expect(image.querySelector("path")?.getAttribute("d")).toBe("M0 100 L16.67 77.78 L33.33 88.89 L50 44.44 L66.67 66.67 L83.33 33.33 L100 0");
+    await expect(image.querySelector("path")?.getAttribute("d")).toBe(
+      "M0 100 L16.67 77.78 L33.33 88.89 L50 44.44 L66.67 66.67 L83.33 33.33 L100 0",
+    );
     await expect(image.querySelector("path")?.getAttribute("stroke")).toBe("var(--fast-chart-1)");
   },
 };
@@ -29,7 +31,11 @@ export const Area: Story = {
 };
 
 export const Falling: Story = {
-  args: { values: [12, 9, 10, 6, 4, 2], color: "var(--fast-tone-error-solid)", "aria-label": "Returns, last 6 days: falling" },
+  args: {
+    values: [12, 9, 10, 6, 4, 2],
+    color: "var(--fast-tone-error-solid)",
+    "aria-label": "Returns, last 6 days: falling",
+  },
 };
 
 export const Bigger: Story = { args: { width: 160, height: 48 } };

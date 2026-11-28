@@ -39,7 +39,10 @@ const meta = {
     max: 10,
   },
   argTypes: {
-    error: { control: "text", description: "Story only: a validation message, set on the field as react-hook-form sets it." },
+    error: {
+      control: "text",
+      description: "Story only: a validation message, set on the field as react-hook-form sets it.",
+    },
   },
   parameters: { controls: { exclude: ["control", "name"] } },
   decorators: [
@@ -62,7 +65,9 @@ export const WithHint: Story = { args: { hint: "Between 0 and 10.", required: tr
 export const Invalid: Story = {
   args: { required: true, error: "Enter a quantity" },
   play: async ({ canvas, canvasElement }) => {
-    await expectFieldError(canvasElement, canvas.getByRole("textbox", { name: "Quantity" }), "Enter a quantity", { required: true });
+    await expectFieldError(canvasElement, canvas.getByRole("textbox", { name: "Quantity" }), "Enter a quantity", {
+      required: true,
+    });
   },
 };
 

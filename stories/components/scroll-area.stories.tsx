@@ -21,7 +21,13 @@ const meta = {
       </ul>
     ),
   },
-  decorators: [(Story) => <div className="w-80 rounded-md border border-line"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="w-80 rounded-md border border-line">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof ScrollArea>;
 
 export default meta;
@@ -42,7 +48,11 @@ export const Horizontal: Story = {
     orientation: "horizontal",
     "aria-label": "Wide table",
     style: undefined,
-    children: <div className="w-200 p-3 text-body-sm whitespace-nowrap text-fg-body">A line of text that is much wider than the area it sits in, so the area scrolls sideways.</div>,
+    children: (
+      <div className="w-200 p-3 text-body-sm whitespace-nowrap text-fg-body">
+        A line of text that is much wider than the area it sits in, so the area scrolls sideways.
+      </div>
+    ),
   },
   play: async ({ canvas }) => {
     const region = canvas.getByRole("region", { name: "Wide table" });
@@ -54,7 +64,9 @@ export const Both: Story = {
   args: {
     orientation: "both",
     style: { height: 160 },
-    children: <div className="h-80 w-200 p-3 text-body-sm text-fg-body">Content larger than the area in both directions.</div>,
+    children: (
+      <div className="h-80 w-200 p-3 text-body-sm text-fg-body">Content larger than the area in both directions.</div>
+    ),
   },
 };
 

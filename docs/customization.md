@@ -41,7 +41,9 @@ A component that draws a single surface (`Button`, `Card`, `Avatar`, `Stat` ...)
 last, with `cn()` (clsx and tailwind-merge), so your class wins over the component's own:
 
 ```tsx
-<Button variant="primary" className="w-full">Save</Button>
+<Button variant="primary" className="w-full">
+  Save
+</Button>
 ```
 
 - **Use the design system's utilities.** Tailwind's own palette, type, radius and shadow scales are switched off, so

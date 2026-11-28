@@ -32,9 +32,15 @@ const meta = {
       </div>
     );
   },
-  args: { label: "How was the service?", getValueLabel: (value: number, max: number) => `${String(value)} of ${String(max)} stars` },
+  args: {
+    label: "How was the service?",
+    getValueLabel: (value: number, max: number) => `${String(value)} of ${String(max)} stars`,
+  },
   argTypes: {
-    error: { control: "text", description: "Story only: a validation message, set on the field as react-hook-form sets it." },
+    error: {
+      control: "text",
+      description: "Story only: a validation message, set on the field as react-hook-form sets it.",
+    },
   },
   parameters: { controls: { exclude: ["control", "name"] } },
   decorators: [
@@ -57,9 +63,14 @@ export const WithHint: Story = { args: { hint: "One star is the lowest.", requir
 export const Invalid: Story = {
   args: { required: true, error: "Rate the service" },
   play: async ({ canvas, canvasElement }) => {
-    await expectFieldError(canvasElement, canvas.getByRole("radiogroup", { name: /How was the service/ }), "Rate the service", {
-      required: true,
-    });
+    await expectFieldError(
+      canvasElement,
+      canvas.getByRole("radiogroup", { name: /How was the service/ }),
+      "Rate the service",
+      {
+        required: true,
+      },
+    );
   },
 };
 

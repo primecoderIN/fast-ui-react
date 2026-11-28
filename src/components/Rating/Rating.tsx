@@ -130,6 +130,7 @@ export const Rating = ({
   }
 
   return (
+    // oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- keyboard focus moves across the native <input type="radio"> elements inside
     <div
       role="radiogroup"
       {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
@@ -147,6 +148,7 @@ export const Rating = ({
       }}
     >
       {stars.map((star) => (
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- hover preview only; interaction is on the native radio input inside
         <label
           key={star}
           className={cn(starTarget({ size }), disabled && "cursor-not-allowed opacity-48")}

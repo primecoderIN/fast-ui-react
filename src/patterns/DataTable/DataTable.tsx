@@ -292,81 +292,78 @@ export const DataTable = <TRow,>({
 
                 return (
                   <Fragment key={id}>
-                  <tr
-                    aria-selected={selection ? isSelected : undefined}
-                    className={cn(
-                      ROW,
-                      "not-data-selected:hover:bg-surface-hover data-activatable:cursor-pointer",
-                      "data-selected:bg-selected data-expanded:bg-primary-pale",
-                      // An outline, not a ring: a box-shadow does not draw on a table row.
-                      "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
-                      rowClassName?.(row),
-                    )}
-                    data-activatable={onRowActivate || expansion ? "" : undefined}
-                    data-selected={isSelected || undefined}
-                    data-expanded={isExpanded || undefined}
-                    {...(onRowActivate || expansion ? { onClick: onRowClick } : {})}
-                    {...(onRowActivate
-                      ? {
-                          tabIndex: 0,
-                          onKeyDown: (event: KeyboardEvent) => {
-                            handleKeyDown(event, row);
-                          },
-                        }
-                      : {})}
-                  >
-                    {selection ? (
-                      <td className={cn(CELL, "text-start", SELECT_CELL)}>
-                        <CheckboxBox
-                          aria-label={selection.labels.selectRow(row)}
-                          checked={isSelected}
-                          // Selecting a row is not activating it.
-                          stopClickPropagation
-                          onCheckedChange={() => {
-                            toggleRow(id);
-                          }}
-                        />
-                      </td>
-                    ) : null}
-                    {columns.map((column, at) => (
-                      <td
-                        key={column.id}
-                        className={cn(CELL, ALIGN[column.align ?? "start"], column.cellClassName)}
-                      >
-                        {expansion && at === 0 ? (
-                          <button
-                            type="button"
-                            aria-label={expansion.toggleLabel(row)}
-                            aria-expanded={isExpanded}
-                            // Points at the panel only while it is there.
-                            {...(isExpanded ? { "aria-controls": panelId } : {})}
-                            className={DISCLOSURE}
-                            onClick={(event) => {
-                              // The row's own click would toggle it back.
-                              event.stopPropagation();
-                              expansion.onExpandedChange(row, !isExpanded);
+                    <tr
+                      aria-selected={selection ? isSelected : undefined}
+                      className={cn(
+                        ROW,
+                        "not-data-selected:hover:bg-surface-hover data-activatable:cursor-pointer",
+                        "data-expanded:bg-primary-pale data-selected:bg-selected",
+                        // An outline, not a ring: a box-shadow does not draw on a table row.
+                        "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
+                        rowClassName?.(row),
+                      )}
+                      data-activatable={onRowActivate || expansion ? "" : undefined}
+                      data-selected={isSelected || undefined}
+                      data-expanded={isExpanded || undefined}
+                      {...(onRowActivate || expansion ? { onClick: onRowClick } : {})}
+                      {...(onRowActivate
+                        ? {
+                            tabIndex: 0,
+                            onKeyDown: (event: KeyboardEvent) => {
+                              handleKeyDown(event, row);
+                            },
+                          }
+                        : {})}
+                    >
+                      {selection ? (
+                        <td className={cn(CELL, "text-start", SELECT_CELL)}>
+                          <CheckboxBox
+                            aria-label={selection.labels.selectRow(row)}
+                            checked={isSelected}
+                            // Selecting a row is not activating it.
+                            stopClickPropagation
+                            onCheckedChange={() => {
+                              toggleRow(id);
                             }}
-                          >
-                            <ChevronRight
-                              aria-hidden="true"
-                              className={cn(
-                                "size-4 transition-transform duration-150 motion-reduce:transition-none rtl:rotate-180",
-                                isExpanded && "rotate-90 rtl:rotate-90",
-                              )}
-                            />
-                          </button>
-                        ) : null}
-                        {column.cell(row)}
-                      </td>
-                    ))}
-                  </tr>
-                  {isExpanded ? (
-                    <tr className={cn(ROW, "bg-primary-pale")}>
-                      <td id={panelId} colSpan={columns.length + (selection ? 1 : 0)} className="px-4.5 pb-4">
-                        {expansion.render(row)}
-                      </td>
+                          />
+                        </td>
+                      ) : null}
+                      {columns.map((column, at) => (
+                        <td key={column.id} className={cn(CELL, ALIGN[column.align ?? "start"], column.cellClassName)}>
+                          {expansion && at === 0 ? (
+                            <button
+                              type="button"
+                              aria-label={expansion.toggleLabel(row)}
+                              aria-expanded={isExpanded}
+                              // Points at the panel only while it is there.
+                              {...(isExpanded ? { "aria-controls": panelId } : {})}
+                              className={DISCLOSURE}
+                              onClick={(event) => {
+                                // The row's own click would toggle it back.
+                                event.stopPropagation();
+                                expansion.onExpandedChange(row, !isExpanded);
+                              }}
+                            >
+                              <ChevronRight
+                                aria-hidden="true"
+                                className={cn(
+                                  "size-4 transition-transform duration-150 motion-reduce:transition-none rtl:rotate-180",
+                                  isExpanded && "rotate-90 rtl:rotate-90",
+                                )}
+                              />
+                            </button>
+                          ) : null}
+                          {column.cell(row)}
+                        </td>
+                      ))}
                     </tr>
-                  ) : null}
+                    {isExpanded ? (
+                      <tr className={cn(ROW, "bg-primary-pale")}>
+                        <td id={panelId} colSpan={columns.length + (selection ? 1 : 0)} className="px-4.5 pb-4">
+                          {expansion.render(row)}
+                        </td>
+                      </tr>
+                    ) : null}
                   </Fragment>
                 );
               })}

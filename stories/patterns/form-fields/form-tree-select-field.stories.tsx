@@ -52,7 +52,10 @@ const meta = {
     contentBefore: <Building2 className="size-4 text-fg-tertiary" />,
   },
   argTypes: {
-    error: { control: "text", description: "Story only: a validation message, set on the field as react-hook-form sets it." },
+    error: {
+      control: "text",
+      description: "Story only: a validation message, set on the field as react-hook-form sets it.",
+    },
   },
   parameters: { controls: { exclude: ["control", "name"] } },
   decorators: [

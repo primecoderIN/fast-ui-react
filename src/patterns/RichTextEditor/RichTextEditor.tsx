@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type Ref, type RefObject } from "react";
 import { EditorContent, Extension, useEditor, useEditorState, type Editor, type Mark } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
+import { StarterKit } from "@tiptap/starter-kit";
 import { Bold, Heading2, Italic, Link2, List, ListOrdered, Redo2, Undo2 } from "lucide-react";
+import { assignRef } from "../../utils/assign-ref";
 import { cn } from "../../utils/cn";
 import { useNonce } from "../../provider/nonce";
 import { Button } from "../../components/Button/Button";
@@ -120,14 +121,14 @@ const CONTENT = cn(
   "[&_.ProseMirror]:min-h-(--editor-min-height) [&_.ProseMirror]:px-3 [&_.ProseMirror]:py-2.5 [&_.ProseMirror]:text-body-sm [&_.ProseMirror]:text-fg [&_.ProseMirror]:outline-none",
   "[&_.ProseMirror_p]:m-0 [&_.ProseMirror_p+p]:mt-2",
   "[&_.ProseMirror_h2]:mt-3 [&_.ProseMirror_h2]:mb-1 [&_.ProseMirror_h2]:text-h4 [&_.ProseMirror_h2]:font-semibold [&_.ProseMirror_h3]:mt-3 [&_.ProseMirror_h3]:mb-1 [&_.ProseMirror_h3]:text-body [&_.ProseMirror_h3]:font-semibold",
-  "[&_.ProseMirror_ul]:my-2 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:ps-6 [&_.ProseMirror_ol]:my-2 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:ps-6",
+  "[&_.ProseMirror_ol]:my-2 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:ps-6 [&_.ProseMirror_ul]:my-2 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:ps-6",
   "[&_.ProseMirror_a]:text-primary-text [&_.ProseMirror_a]:underline",
 );
 
 const SHELL = cn(
   "overflow-hidden rounded-md border border-line bg-surface transition-[border-color,box-shadow] duration-150 ease-standard",
   "focus-within:border-primary-active focus-within:ring-3 focus-within:ring-primary/12",
-  "data-invalid:border-error-solid data-invalid:ring-3 data-invalid:ring-error-solid/8 data-disabled:bg-subtle data-disabled:text-fg-secondary",
+  "data-disabled:bg-subtle data-disabled:text-fg-secondary data-invalid:border-error-solid data-invalid:ring-3 data-invalid:ring-error-solid/8",
 );
 
 /** The HTML of the document, or "" while it is empty (an empty editor holds one empty paragraph). */
@@ -308,31 +309,95 @@ const Surface = ({ editor, value, labels, disabled, minHeight, attributes, linkS
 
   // The shortcut opens the field only while the editor can be written in.
   useEffect(() => {
-    linkShortcut.current = disabled ? null : openLink;
+    assignRef(linkShortcut, disabled ? null : openLink);
     return () => {
-      linkShortcut.current = null;
+      assignRef(linkShortcut, null);
     };
   });
 
   return (
     <>
       <Toolbar aria-label={labels.toolbar} className="w-full flex-wrap rounded-none border-0 border-b border-line">
-        <ToolbarButton icon={<Bold />} aria-label={labels.bold} pressed={state.bold} disabled={disabled} onClick={() => { run((chain) => chain.toggleBold()); }} />
-        <ToolbarButton icon={<Italic />} aria-label={labels.italic} pressed={state.italic} disabled={disabled} onClick={() => { run((chain) => chain.toggleItalic()); }} />
+        <ToolbarButton
+          icon={<Bold />}
+          aria-label={labels.bold}
+          pressed={state.bold}
+          disabled={disabled}
+          onClick={() => {
+            run((chain) => chain.toggleBold());
+          }}
+        />
+        <ToolbarButton
+          icon={<Italic />}
+          aria-label={labels.italic}
+          pressed={state.italic}
+          disabled={disabled}
+          onClick={() => {
+            run((chain) => chain.toggleItalic());
+          }}
+        />
         <ToolbarSeparator />
-        <ToolbarButton icon={<Heading2 />} aria-label={labels.heading} pressed={state.heading} disabled={disabled} onClick={() => { run((chain) => chain.toggleHeading({ level: 2 })); }} />
-        <ToolbarButton icon={<List />} aria-label={labels.bulletList} pressed={state.bulletList} disabled={disabled} onClick={() => { run((chain) => chain.toggleBulletList()); }} />
-        <ToolbarButton icon={<ListOrdered />} aria-label={labels.orderedList} pressed={state.orderedList} disabled={disabled} onClick={() => { run((chain) => chain.toggleOrderedList()); }} />
+        <ToolbarButton
+          icon={<Heading2 />}
+          aria-label={labels.heading}
+          pressed={state.heading}
+          disabled={disabled}
+          onClick={() => {
+            run((chain) => chain.toggleHeading({ level: 2 }));
+          }}
+        />
+        <ToolbarButton
+          icon={<List />}
+          aria-label={labels.bulletList}
+          pressed={state.bulletList}
+          disabled={disabled}
+          onClick={() => {
+            run((chain) => chain.toggleBulletList());
+          }}
+        />
+        <ToolbarButton
+          icon={<ListOrdered />}
+          aria-label={labels.orderedList}
+          pressed={state.orderedList}
+          disabled={disabled}
+          onClick={() => {
+            run((chain) => chain.toggleOrderedList());
+          }}
+        />
         <ToolbarSeparator />
-        <ToolbarButton icon={<Link2 />} aria-label={labels.link} pressed={state.link} disabled={disabled} onClick={openLink} />
+        <ToolbarButton
+          icon={<Link2 />}
+          aria-label={labels.link}
+          pressed={state.link}
+          disabled={disabled}
+          onClick={openLink}
+        />
         <ToolbarSeparator />
-        <ToolbarButton icon={<Undo2 />} aria-label={labels.undo} disabled={disabled || !state.canUndo} onClick={() => { run((chain) => chain.undo()); }} />
-        <ToolbarButton icon={<Redo2 />} aria-label={labels.redo} disabled={disabled || !state.canRedo} onClick={() => { run((chain) => chain.redo()); }} />
+        <ToolbarButton
+          icon={<Undo2 />}
+          aria-label={labels.undo}
+          disabled={disabled || !state.canUndo}
+          onClick={() => {
+            run((chain) => chain.undo());
+          }}
+        />
+        <ToolbarButton
+          icon={<Redo2 />}
+          aria-label={labels.redo}
+          disabled={disabled || !state.canRedo}
+          onClick={() => {
+            run((chain) => chain.redo());
+          }}
+        />
       </Toolbar>
       {linkOpen ? (
         // Not a <form>: the editor often sits in the app's form, and a form inside a form is not allowed (its submit
         // would reach the app's). Enter in the field applies instead.
-        <div role="group" aria-label={labels.link} className="flex flex-wrap items-center gap-2 border-b border-line bg-subtle px-3 py-2">
+        <div
+          role="group"
+          aria-label={labels.link}
+          className="flex flex-wrap items-center gap-2 border-b border-line bg-subtle px-3 py-2"
+        >
           <input
             // Text, not "url": a relative address ("/docs") is a fine link, and the app's form must not refuse to
             // submit over this field's own validation.
@@ -382,7 +447,11 @@ const Surface = ({ editor, value, labels, disabled, minHeight, attributes, linkS
           </Button>
         </div>
       ) : null}
-      <EditorContent editor={editor} className={CONTENT} style={{ "--editor-min-height": `${String(minHeight)}px` } as CSSProperties} />
+      <EditorContent
+        editor={editor}
+        className={CONTENT}
+        style={{ "--editor-min-height": `${String(minHeight)}px` } as CSSProperties}
+      />
     </>
   );
 };

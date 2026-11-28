@@ -40,6 +40,12 @@ export const Grid = ({ columns = 1, minColumnWidth, gap = 4, as = "div", classNa
   return createElement(as, {
     ...props,
     style: fitStyle ? { ...fitStyle, ...style } : style,
-    className: cn("grid min-w-0", minColumnWidth ? undefined : COLUMNS[columns], GAP[gap], (as === "ul" || as === "ol") && "m-0 list-none p-0", className),
+    className: cn(
+      "grid min-w-0",
+      minColumnWidth ? undefined : COLUMNS[columns],
+      GAP[gap],
+      (as === "ul" || as === "ol") && "m-0 list-none p-0",
+      className,
+    ),
   });
 };

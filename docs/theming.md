@@ -2,14 +2,14 @@
 
 `DesignSystemProvider` takes these props:
 
-| Prop | Type | What it does |
-| --- | --- | --- |
-| `themeMode` | `"light"` \| `"dark"` \| `"system"` | The colour theme. `"system"` follows the operating system's setting and changes with it. The app keeps a user's own choice; the provider stores nothing. |
-| `direction` | `"ltr"` \| `"rtl"` | The text direction (`dir` on `<html>`). |
-| `theme` | `Theme` | A theme made with `createTheme` (below): the primary colour and any other design token. |
-| `branding` | `TenantBranding` | Only the primary colour, with the shades derived from it. `createTheme`'s `branding` is the same object; use one of the two. |
-| `toastLabels` | `ToastLabelsInput` | The toasts' titles and dismiss text, in the user's language. Any left out are in English. |
-| `nonce` | `string` | The page's Content-Security-Policy nonce (below). |
+| Prop          | Type                                | What it does                                                                                                                                             |
+| ------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `themeMode`   | `"light"` \| `"dark"` \| `"system"` | The colour theme. `"system"` follows the operating system's setting and changes with it. The app keeps a user's own choice; the provider stores nothing. |
+| `direction`   | `"ltr"` \| `"rtl"`                  | The text direction (`dir` on `<html>`).                                                                                                                  |
+| `theme`       | `Theme`                             | A theme made with `createTheme` (below): the primary colour and any other design token.                                                                  |
+| `branding`    | `TenantBranding`                    | Only the primary colour, with the shades derived from it. `createTheme`'s `branding` is the same object; use one of the two.                             |
+| `toastLabels` | `ToastLabelsInput`                  | The toasts' titles and dismiss text, in the user's language. Any left out are in English.                                                                |
+| `nonce`       | `string`                            | The page's Content-Security-Policy nonce (below).                                                                                                        |
 
 **`createTheme`** sets the primary colour and any design token, for both themes or for one. Make the theme
 once, at module level, and pass it to the provider:
@@ -19,9 +19,9 @@ import { createTheme, DesignSystemProvider } from "@primecoderin/fast-ui-react";
 
 const theme = createTheme({
   branding: { primary: "#6d28d9", onPrimary: "#fff" }, // the primary colour; its shades are derived
-  tokens: { "font-family": "Georgia, serif" },         // both themes
-  light: { surface: "#faf8ff" },                       // the light theme only
-  dark: { surface: "#17122b" },                        // the dark theme only
+  tokens: { "font-family": "Georgia, serif" }, // both themes
+  light: { surface: "#faf8ff" }, // the light theme only
+  dark: { surface: "#17122b" }, // the dark theme only
 });
 
 export const App = () => (

@@ -33,6 +33,8 @@ export interface EmptyStateProps {
   className?: string | undefined;
 }
 
+const DEFAULT_ICON = <Search />;
+
 /**
  * What a view shows when it has nothing to show: a title, an optional line, an icon and a call to action. It is a
  * status region by default and an alert with `announce="assertive"` for a failure. A status region that appears
@@ -43,7 +45,7 @@ export interface EmptyStateProps {
 export const EmptyState = ({
   title,
   description,
-  icon = <Search />,
+  icon = DEFAULT_ICON,
   tone = "neutral",
   action,
   announce = "polite",
@@ -61,16 +63,22 @@ export const EmptyState = ({
         className,
       )}
     >
-      {isInline ? (
-        <IconTile icon={icon} size="small" className="mb-2.5" />
-      ) : (
-        <StateIcon icon={icon} tone={tone} />
-      )}
-      <p className={cn("m-0", isInline ? "text-body-sm font-semibold text-fg-body" : "mt-3 text-body-sm font-bold text-fg")}>
+      {isInline ? <IconTile icon={icon} size="small" className="mb-2.5" /> : <StateIcon icon={icon} tone={tone} />}
+      <p
+        className={cn(
+          "m-0",
+          isInline ? "text-body-sm font-semibold text-fg-body" : "mt-3 text-body-sm font-bold text-fg",
+        )}
+      >
         {title}
       </p>
       {description ? (
-        <p className={cn("m-0", isInline ? "mt-1.25 text-body-sm text-fg-secondary" : "max-w-xs text-tiny text-fg-secondary")}>
+        <p
+          className={cn(
+            "m-0",
+            isInline ? "mt-1.25 text-body-sm text-fg-secondary" : "max-w-xs text-tiny text-fg-secondary",
+          )}
+        >
           {description}
         </p>
       ) : null}

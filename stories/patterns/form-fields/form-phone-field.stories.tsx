@@ -50,7 +50,10 @@ const meta = {
     placeholder: "2025550123",
   },
   argTypes: {
-    error: { control: "text", description: "Story only: a validation message, set on the field as react-hook-form sets it." },
+    error: {
+      control: "text",
+      description: "Story only: a validation message, set on the field as react-hook-form sets it.",
+    },
   },
   parameters: { controls: { exclude: ["control", "name"] } },
   decorators: [

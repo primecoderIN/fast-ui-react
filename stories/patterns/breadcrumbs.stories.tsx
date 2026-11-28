@@ -8,11 +8,7 @@ const meta = {
   component: Breadcrumbs,
   args: {
     "aria-label": "Breadcrumb",
-    items: [
-      { label: "Home", href: "#home" },
-      { label: "Orders", href: "#orders" },
-      { label: "Order 1042" },
-    ],
+    items: [{ label: "Home", href: "#home" }, { label: "Orders", href: "#orders" }, { label: "Order 1042" }],
   },
 } satisfies Meta<typeof Breadcrumbs>;
 
@@ -42,13 +38,20 @@ export const Long: Story = {
       { label: "Breadcrumbs" },
     ],
   },
-  decorators: [(Story) => <div className="w-80"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="w-80">
+        <Story />
+      </div>
+    ),
+  ],
 };
 
 /** An ancestor with `render` is the app's router link. */
 export const WithRouterLinks: Story = {
   args: {
     items: [
+      // oxlint-disable-next-line jsx-a11y/anchor-has-content -- Base UI render prop injects link children at runtime
       { label: "Home", render: <a href="#home" data-router="true" /> },
       { label: "Orders" },
     ],

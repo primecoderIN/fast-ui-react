@@ -1,23 +1,26 @@
 "use client";
 
-import {
-  Controller,
-  type Control,
-  type ControllerProps,
-  type FieldPath,
-  type FieldValues,
-} from "react-hook-form";
+import { Controller, type Control, type ControllerProps, type FieldPath, type FieldValues } from "react-hook-form";
 import { Rating, type RatingProps } from "../../components/Rating/Rating";
 import { toErrorText } from "./error-message";
 import { FieldFrame } from "./FieldFrame";
 import type { FieldOrientation } from "./field-types";
 import { useFieldIds } from "./use-field-ids";
 
-export interface FormRatingFieldProps<TValues extends FieldValues>
-  extends Omit<
-    RatingProps,
-    "name" | "value" | "onValueChange" | "readOnly" | "onBlur" | "invalid" | "inputRef" | "aria-label" | "aria-labelledby" | "aria-describedby" | "className"
-  > {
+export interface FormRatingFieldProps<TValues extends FieldValues> extends Omit<
+  RatingProps,
+  | "name"
+  | "value"
+  | "onValueChange"
+  | "readOnly"
+  | "onBlur"
+  | "invalid"
+  | "inputRef"
+  | "aria-label"
+  | "aria-labelledby"
+  | "aria-describedby"
+  | "className"
+> {
   control: Control<TValues>;
   name: FieldPath<TValues>;
   label: string;

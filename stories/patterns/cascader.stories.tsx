@@ -10,11 +10,22 @@ const OPTIONS: readonly CascaderOption[] = [
     value: "europe",
     label: "Europe",
     children: [
-      { value: "germany", label: "Germany", children: [{ value: "berlin", label: "Berlin" }, { value: "munich", label: "Munich" }] },
+      {
+        value: "germany",
+        label: "Germany",
+        children: [
+          { value: "berlin", label: "Berlin" },
+          { value: "munich", label: "Munich" },
+        ],
+      },
       { value: "france", label: "France", children: [{ value: "paris", label: "Paris" }] },
     ],
   },
-  { value: "asia", label: "Asia", children: [{ value: "japan", label: "Japan", children: [{ value: "tokyo", label: "Tokyo" }] }] },
+  {
+    value: "asia",
+    label: "Asia",
+    children: [{ value: "japan", label: "Japan", children: [{ value: "tokyo", label: "Tokyo" }] }],
+  },
   { value: "antarctica", label: "Antarctica", disabled: true },
 ];
 
@@ -45,7 +56,13 @@ const meta = {
       </div>
     );
   },
-  decorators: [(Story) => <div className="max-w-90 pb-80"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="max-w-90 pb-80">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof Cascader>;
 
 export default meta;

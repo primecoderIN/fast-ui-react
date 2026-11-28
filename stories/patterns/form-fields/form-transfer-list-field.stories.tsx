@@ -49,10 +49,19 @@ const meta = {
     },
   },
   argTypes: {
-    error: { control: "text", description: "Story only: a validation message, set on the field as react-hook-form sets it." },
+    error: {
+      control: "text",
+      description: "Story only: a validation message, set on the field as react-hook-form sets it.",
+    },
   },
   parameters: { controls: { exclude: ["control", "name"] } },
-  decorators: [(Story) => <div className="max-w-140"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="max-w-140">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<Args>;
 
 export default meta;
@@ -65,7 +74,9 @@ export const Invalid: Story = {
   args: { required: true, hint: "At least one.", error: "Choose at least one permission" },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("alert")).toHaveTextContent("Choose at least one permission");
-    await expect(canvas.getByRole("group", { name: /Permissions/ })).toHaveAccessibleDescription(/Choose at least one permission/);
+    await expect(canvas.getByRole("group", { name: /Permissions/ })).toHaveAccessibleDescription(
+      /Choose at least one permission/,
+    );
   },
 };
 

@@ -8,7 +8,11 @@
 export const sparklinePoints = (values: readonly number[]): [number, number][] => {
   const finite = values.filter((value) => Number.isFinite(value));
   if (finite.length === 0) return [];
-  if (finite.length === 1) return [[0, 50], [100, 50]];
+  if (finite.length === 1)
+    return [
+      [0, 50],
+      [100, 50],
+    ];
   const min = Math.min(...finite);
   const max = Math.max(...finite);
   const span = max - min;

@@ -38,13 +38,17 @@ const meta = {
     labels: {
       choose: "Choose a colour",
       area: "Saturation and brightness",
-      areaValue: (saturation: number, brightness: number) => `Saturation ${String(saturation)}%, brightness ${String(brightness)}%`,
+      areaValue: (saturation: number, brightness: number) =>
+        `Saturation ${String(saturation)}%, brightness ${String(brightness)}%`,
       hue: "Hue",
       hex: "Hex colour",
     },
   },
   argTypes: {
-    error: { control: "text", description: "Story only: a validation message, set on the field as react-hook-form sets it." },
+    error: {
+      control: "text",
+      description: "Story only: a validation message, set on the field as react-hook-form sets it.",
+    },
   },
   parameters: { controls: { exclude: ["control", "name"] } },
   decorators: [

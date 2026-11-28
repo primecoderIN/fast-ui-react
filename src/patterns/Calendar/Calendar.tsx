@@ -87,7 +87,7 @@ export type CalendarProps = CalendarSingleProps | CalendarRangeProps;
 
 /** A day: a teal border and wash on hover, solid teal at the ends of the choice, a wash between them, faded when it cannot be picked. */
 const DAY_BUTTON = cn(
-  "flex h-8 w-full cursor-pointer items-center justify-center rounded-check border border-transparent text-body-sm font-normal text-fg outline-none transition-colors",
+  "flex h-8 w-full cursor-pointer items-center justify-center rounded-check border border-transparent text-body-sm font-normal text-fg transition-colors outline-none",
   "hover:border-primary hover:bg-primary-light focus-visible:ring-2 focus-visible:ring-focus",
   "aria-disabled:cursor-not-allowed aria-disabled:opacity-25 aria-disabled:hover:border-transparent aria-disabled:hover:bg-transparent",
   "data-today:font-semibold data-today:text-primary-text",
@@ -112,10 +112,19 @@ const noTodayOnServer = () => null;
  * before the start begins again. The weeks start on the locale's first day of the week.
  */
 export const Calendar = (props: CalendarProps) => {
-  const { min, max, labels = ENGLISH_PICKER_LABELS, locale = enUS, defaultMonth, "aria-label": ariaLabel, className } = props;
+  const {
+    min,
+    max,
+    labels = ENGLISH_PICKER_LABELS,
+    locale = enUS,
+    defaultMonth,
+    "aria-label": ariaLabel,
+    className,
+  } = props;
   const direction = useDirection();
   const bounds = readBounds(min, max, "date");
-  const range = props.mode === "range" ? { start: dayOrEmpty(props.value.start), end: dayOrEmpty(props.value.end) } : null;
+  const range =
+    props.mode === "range" ? { start: dayOrEmpty(props.value.start), end: dayOrEmpty(props.value.end) } : null;
   const single = props.mode === "range" ? "" : dayOrEmpty(props.value);
 
   const today = useSyncExternalStore(subscribeToNothing, readToday, noTodayOnServer);
@@ -145,7 +154,13 @@ export const Calendar = (props: CalendarProps) => {
 
   // Nothing to show until there is a month: only while a server render is hydrated (see `readToday`).
   if (viewMonth === null || focusDay === null) {
-    return <div role="group" {...(ariaLabel ? { "aria-label": ariaLabel } : {})} className={cn("w-64 text-body-sm text-fg", className)} />;
+    return (
+      <div
+        role="group"
+        {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
+        className={cn("w-64 text-body-sm text-fg", className)}
+      />
+    );
   }
 
   const pick = (day: string) => {
@@ -187,11 +202,17 @@ export const Calendar = (props: CalendarProps) => {
   };
 
   const focusTarget = monthOf(focusDay) === viewMonth ? focusDay : `${viewMonth}-01`;
-  const isChosen = (day: string) => (range ? day === range.start || (range.end !== "" && day === range.end) : day === single);
-  const isBetween = (day: string) => range !== null && range.start !== "" && range.end !== "" && day > range.start && day < range.end;
+  const isChosen = (day: string) =>
+    range ? day === range.start || (range.end !== "" && day === range.end) : day === single;
+  const isBetween = (day: string) =>
+    range !== null && range.start !== "" && range.end !== "" && day > range.start && day < range.end;
 
   return (
-    <div role="group" {...(ariaLabel ? { "aria-label": ariaLabel } : {})} className={cn("w-64 text-body-sm text-fg", className)}>
+    <div
+      role="group"
+      {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
+      className={cn("w-64 text-body-sm text-fg", className)}
+    >
       <div className="flex h-10 items-center justify-between px-2">
         <Button
           variant="subtle"
@@ -205,7 +226,11 @@ export const Calendar = (props: CalendarProps) => {
         />
         <button
           type="button"
-          aria-label={view === "days" ? `${monthTitle(viewMonth, locale)}. ${labels.chooseMonth}` : `${yearOf(viewMonth)}. ${labels.backToCalendar}`}
+          aria-label={
+            view === "days"
+              ? `${monthTitle(viewMonth, locale)}. ${labels.chooseMonth}`
+              : `${yearOf(viewMonth)}. ${labels.backToCalendar}`
+          }
           className="cursor-pointer rounded-sm px-2 py-1 text-body-lg font-semibold text-fg outline-none hover:bg-subtle focus-visible:ring-2 focus-visible:ring-focus"
           onClick={() => {
             // Into the list, the month on show takes the focus; back out, the day the keyboard continues from.
@@ -238,7 +263,12 @@ export const Calendar = (props: CalendarProps) => {
           <thead>
             <tr>
               {weekdayNames(locale).map((name) => (
-                <th key={name.long} scope="col" abbr={name.long} className="h-8 text-center text-body-sm font-normal text-fg">
+                <th
+                  key={name.long}
+                  scope="col"
+                  abbr={name.long}
+                  className="h-8 text-center text-body-sm font-normal text-fg"
+                >
                   {name.narrow}
                 </th>
               ))}
@@ -291,7 +321,9 @@ export const Calendar = (props: CalendarProps) => {
                 aria-label={name.long}
                 className={cn(DAY_BUTTON, "h-9")}
                 {...(monthOf(focusDay) === month ? { "data-selected": "" } : {})}
-                {...(today !== null && monthOf(today) === month ? { "data-today": "", "aria-current": "date" as const } : {})}
+                {...(today !== null && monthOf(today) === month
+                  ? { "data-today": "", "aria-current": "date" as const }
+                  : {})}
                 {...(month === viewMonth ? { "data-focus-target": "" } : {})}
                 onClick={() => {
                   focusNext.current = "day";

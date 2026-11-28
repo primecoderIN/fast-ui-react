@@ -64,7 +64,7 @@ export const WithoutPageSize: Story = {
 
 /** Tab moves through Previous, the page numbers and Next, and Enter activates one. The current page is marked `aria-current`, the range in view is announced when it changes, and Previous and Next are disabled at the ends. The chevrons mirror in right to left. */
 export const Keyboard: Story = {
-  ...keyboardFocus("[aria-current=\"page\"]"),
+  ...keyboardFocus('[aria-current="page"]'),
 };
 
 /** A page number and Next move the current page and the range in view; a new page size starts again at page 1. */
@@ -152,7 +152,10 @@ export const EdgeCases: Story = {
     await expect(empty.getByRole("button", { name: "Next" })).toHaveAttribute("aria-disabled", "true");
     await expect(canvas.getByText("Showing 0–0 of 0")).toBeVisible();
 
-    await expect(within(bar("Page past the end")).getByRole("button", { name: "Page 4" })).toHaveAttribute("aria-current", "page");
+    await expect(within(bar("Page past the end")).getByRole("button", { name: "Page 4" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
     await expect(canvas.getByText("Showing 61–64 of 64")).toBeVisible();
   },
 };

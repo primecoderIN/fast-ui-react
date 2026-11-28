@@ -27,7 +27,7 @@ const ENTRIES = [
 
 // ---------------------------------------------------------------- exports (TypeScript compiler)
 
-const config = ts.readConfigFile(path.join(ROOT, "tsconfig.json"), ts.sys.readFile);
+const config = ts.readConfigFile(path.join(ROOT, "tsconfig.build.json"), (file) => ts.sys.readFile(file));
 const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, ROOT);
 const program = ts.createProgram({
   rootNames: ENTRIES.map((e) => path.join(ROOT, e.file)),
@@ -51,7 +51,8 @@ const functionNodeOf = (declaration) => {
   let node = ts.isVariableDeclaration(declaration) ? declaration.initializer : declaration;
   while (node) {
     if (ts.isArrowFunction(node) || ts.isFunctionExpression(node) || ts.isFunctionDeclaration(node)) return node;
-    if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isSatisfiesExpression(node)) node = node.expression;
+    if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isSatisfiesExpression(node))
+      node = node.expression;
     else if (ts.isCallExpression(node) && node.arguments.length > 0) node = node.arguments[0];
     else return undefined;
   }
@@ -89,7 +90,8 @@ const CONVENTIONAL_PROP_DOCS = {
   className: "Extra classes on the root element, merged last so they win over the defaults.",
   children: "The content.",
   open: "Whether it is open. Controlled: the caller keeps this state.",
-  onOpenChange: "Called with the next open state (false on Escape, an outside click or a close button); set `open` from it.",
+  onOpenChange:
+    "Called with the next open state (false on Escape, an outside click or a close button); set `open` from it.",
   value: "The current value. Controlled: the caller keeps this state.",
   onValueChange: "Called with the new value when the user picks one; set `value` from it.",
   checked: "Whether it is checked. Controlled: the caller keeps this state.",
@@ -129,7 +131,7 @@ const propsOf = (type, declaration) => {
     });
   }
   // Required first, then in declaration order.
-  return props.sort((a, b) => Number(b.required) - Number(a.required));
+  return props.toSorted((a, b) => Number(b.required) - Number(a.required));
 };
 
 const exportsList = [];
@@ -167,27 +169,54 @@ for (const { entry, file, importPath } of ENTRIES) {
     const signatures = type.getCallSignatures();
     const client = isClientFile(declarationFile);
     if (/^use[A-Z]/.test(name) && signatures.length > 0) {
-      exportsList.push({ ...base, kind: "hook", client, signatures: signatures.map((s) => checker.signatureToString(s, undefined, FORMAT)) });
+      exportsList.push({
+        ...base,
+        kind: "hook",
+        client,
+        signatures: signatures.map((s) => checker.signatureToString(s, undefined, FORMAT)),
+      });
     } else if (/^[A-Z][a-z]/.test(name) && signatures.length > 0) {
       const props = propsOf(type, declaration);
       // Required props a Server Component cannot pass (a function, or react-hook-form's `control`): the component then
       // has to be rendered from a Client Component.
-      const clientParent = props.filter((p) => p.required && (p.name === "control" || /=>/.test(p.type))).map((p) => p.name);
-      exportsList.push({ ...base, kind: "component", client, ...(clientParent.length > 0 ? { clientParent } : {}), props });
+      const clientParent = props
+        .filter((p) => p.required && (p.name === "control" || /=>/.test(p.type)))
+        .map((p) => p.name);
+      exportsList.push({
+        ...base,
+        kind: "component",
+        client,
+        ...(clientParent.length > 0 ? { clientParent } : {}),
+        props,
+      });
     } else if (signatures.length > 0) {
-      exportsList.push({ ...base, kind: "function", client, signatures: signatures.map((s) => checker.signatureToString(s, undefined, FORMAT)) });
+      exportsList.push({
+        ...base,
+        kind: "function",
+        client,
+        signatures: signatures.map((s) => checker.signatureToString(s, undefined, FORMAT)),
+      });
     } else {
       const keys = checker.getPropertiesOfType(type).map((p) => p.name);
       const isTuple = checker.isTupleType(type) || checker.isArrayType(type);
       exportsList.push({
         ...base,
         kind: "constant",
-        type: isTuple ? `readonly string[] (${String(checker.getTypeArguments(type).length || "")} values)`.replace(" ( values)", "") : keys.length > 0 && keys.length <= 200 ? `{ ${keys.join(", ")} }` : typeText(type),
+        type: isTuple
+          ? `readonly string[] (${String(checker.getTypeArguments(type).length || "")} values)`.replace(
+              " ( values)",
+              "",
+            )
+          : keys.length > 0 && keys.length <= 200
+            ? `{ ${keys.join(", ")} }`
+            : typeText(type),
       });
     }
   }
 }
 exportsList.sort((a, b) => a.name.localeCompare(b.name));
+
+const compareCodeUnits = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 // Types a component's props mention, so get_export can show them alongside.
 const exportedTypeNames = new Set(exportsList.filter((e) => e.kind === "type").map((e) => e.name));
@@ -197,7 +226,7 @@ for (const item of exportsList) {
   for (const prop of item.props) {
     for (const word of prop.type.match(/[A-Z][A-Za-z]+/g) ?? []) if (exportedTypeNames.has(word)) mentioned.add(word);
   }
-  item.relatedTypes = [...mentioned].sort();
+  item.relatedTypes = [...mentioned].toSorted(compareCodeUnits);
 }
 
 // ---------------------------------------------------------------- tokens
@@ -250,7 +279,9 @@ const UTILITY = {
   text: (key) => [`text-${key}`],
   font: (key) => [`font-${key}`],
 };
-for (const match of themeCss.matchAll(/--(color|radius|shadow|text|font)-([a-z0-9-]+?)(?:--[a-z-]+)?:\s*var\(--fast-([a-z0-9-]+)\);/g)) {
+for (const match of themeCss.matchAll(
+  /--(color|radius|shadow|text|font)-([a-z0-9-]+?)(?:--[a-z-]+)?:\s*var\(--fast-([a-z0-9-]+)\);/g,
+)) {
   const [, kind, key, tokenName] = match;
   const token = tokens.get(tokenName);
   if (!token) continue;
@@ -309,9 +340,16 @@ const guides = [
     topic: "design-principles",
     title: "Design principles and conventions",
     // As in docs/design-principles.md: the page's "Using this documentation" section is about Storybook.
-    content: mdxToMarkdown(read("stories/introduction.mdx")).replace(/## Using this documentation[\s\S]*?(?=\n## Built on)/, ""),
+    content: mdxToMarkdown(read("stories/introduction.mdx")).replace(
+      /## Using this documentation[\s\S]*?(?=\n## Built on)/,
+      "",
+    ),
   },
-  { topic: "testing-apps", title: "Testing an app that uses the library", content: mdxToMarkdown(read("stories/testing.mdx")) },
+  {
+    topic: "testing-apps",
+    title: "Testing an app that uses the library",
+    content: mdxToMarkdown(read("stories/testing.mdx")),
+  },
 ];
 
 // ---------------------------------------------------------------- examples (stories)
@@ -327,7 +365,7 @@ const walk = (dir) => {
 walk("stories");
 
 const exportNames = new Set(exportsList.map((e) => e.name));
-const examples = storyFiles.sort().map((file) => {
+const examples = storyFiles.toSorted(compareCodeUnits).map((file) => {
   const source = read(file)
     .replace(/from "@\/design-system\/forms"/g, `from "${PACKAGE}/forms"`)
     .replaceAll('from "@/design-system/charts"', `from "${PACKAGE}/charts"`)
@@ -335,9 +373,17 @@ const examples = storyFiles.sort().map((file) => {
     .replaceAll('from "@/design-system/editor"', `from "${PACKAGE}/editor"`)
     .replace(/from "@\/design-system"/g, `from "${PACKAGE}"`);
   const used = new Set();
-  for (const match of source.matchAll(new RegExp(`import\\s+(?:type\\s+)?\\{([^}]*)\\}\\s+from\\s+"${PACKAGE.replace("/", "\\/")}(?:\\/(?:forms|charts|editor|editor-forms))?"`, "g"))) {
+  for (const match of source.matchAll(
+    new RegExp(
+      `import\\s+(?:type\\s+)?\\{([^}]*)\\}\\s+from\\s+"${PACKAGE.replace("/", "\\/")}(?:\\/(?:forms|charts|editor|editor-forms))?"`,
+      "g",
+    ),
+  )) {
     for (const part of match[1].split(",")) {
-      const name = part.replace(/^\s*type\s+/, "").trim().split(/\s+as\s+/)[0];
+      const name = part
+        .replace(/^\s*type\s+/, "")
+        .trim()
+        .split(/\s+as\s+/)[0];
       if (exportNames.has(name)) used.add(name);
     }
   }
@@ -345,7 +391,7 @@ const examples = storyFiles.sort().map((file) => {
     file,
     title: source.match(/title:\s*"([^"]+)"/)?.[1] ?? file,
     component: source.match(/\bcomponent:\s*([A-Z][A-Za-z]+)/)?.[1] ?? null,
-    uses: [...used].sort(),
+    uses: [...used].toSorted(compareCodeUnits),
     source,
   };
 });
@@ -356,7 +402,9 @@ const catalog = {
   package: PACKAGE,
   version: pkg.version,
   peerDependencies: pkg.peerDependencies,
-  optionalPeerDependencies: Object.keys(pkg.peerDependenciesMeta ?? {}).filter((k) => pkg.peerDependenciesMeta[k].optional),
+  optionalPeerDependencies: Object.keys(pkg.peerDependenciesMeta ?? {}).filter(
+    (k) => pkg.peerDependenciesMeta[k].optional,
+  ),
   entries: ENTRIES.map(({ entry, importPath }) => ({ entry, importPath })),
   exports: exportsList,
   tokens: [...tokens.values()],

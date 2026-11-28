@@ -1,8 +1,7 @@
 import { useEffect, type ComponentType } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
+import { expect, within } from "storybook/test";
 import { useForm, useWatch } from "react-hook-form";
-import { within } from "storybook/test";
 import { FormMultiSelectField, type FormMultiSelectFieldProps } from "@/design-system/forms";
 import { expectFieldError } from "../../field";
 import { keyboardFocus } from "../../keyboard";
@@ -45,7 +44,10 @@ const meta = {
     ],
   },
   argTypes: {
-    error: { control: "text", description: "Story only: a validation message, set on the field as react-hook-form sets it." },
+    error: {
+      control: "text",
+      description: "Story only: a validation message, set on the field as react-hook-form sets it.",
+    },
   },
   parameters: { controls: { exclude: ["control", "name"] } },
   decorators: [

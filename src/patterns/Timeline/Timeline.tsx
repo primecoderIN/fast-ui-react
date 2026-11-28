@@ -46,11 +46,13 @@ export const Timeline = ({ events, "aria-label": ariaLabel, className }: Timelin
   <ol aria-label={ariaLabel} className={cn("m-0 flex list-none flex-col p-0", className)}>
     {events.map((event, index) => (
       <li key={event.id} className="relative flex gap-3 pb-6 last:pb-0">
-        {index < events.length - 1 ? <span aria-hidden="true" className="absolute start-[9.5px] top-5 bottom-0 w-px bg-line" /> : null}
+        {index < events.length - 1 ? (
+          <span aria-hidden="true" className="absolute start-[9.5px] top-5 bottom-0 w-px bg-line" />
+        ) : null}
         <span
           aria-hidden="true"
           className={cn(
-            "box-border mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full border [&_svg]:size-3",
+            "mt-0.5 box-border inline-flex size-5 shrink-0 items-center justify-center rounded-full border [&_svg]:size-3",
             DOT[event.tone ?? "neutral"],
           )}
         >

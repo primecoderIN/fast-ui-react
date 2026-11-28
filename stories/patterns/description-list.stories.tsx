@@ -13,7 +13,13 @@ const meta = {
       { term: "Customer", description: <Link href="#ada">Ada Lovelace</Link> },
     ],
   },
-  decorators: [(Story) => <div className="max-w-110"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="max-w-110">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof DescriptionList>;
 
 export default meta;

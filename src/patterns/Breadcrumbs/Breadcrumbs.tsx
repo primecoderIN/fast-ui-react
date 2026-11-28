@@ -49,7 +49,9 @@ export const Breadcrumbs = ({ items, "aria-label": ariaLabel, className }: Bread
             ) : (
               <span className="text-fg-secondary">{item.label}</span>
             )}
-            {isLast ? null : <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-fg-tertiary rtl:rotate-180" />}
+            {isLast ? null : (
+              <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-fg-tertiary rtl:rotate-180" />
+            )}
           </li>
         );
       })}

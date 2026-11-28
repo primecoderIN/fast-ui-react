@@ -75,9 +75,9 @@ export const SkeletonCard = ({ label }: SkeletonProps) => (
 /** Placeholder rows for a table that is loading. */
 export const SkeletonTable = ({ label, rows = 5, columns = 4 }: SkeletonTableProps) => (
   <div role="progressbar" aria-busy="true" aria-label={label} className="flex flex-col gap-3 p-4">
-    {Array.from({ length: rows }, (_, row) => (
+    {Array.from({ length: rows }, (_row, row) => (
       <div key={row} className="flex gap-3">
-        {Array.from({ length: columns }, (_, column) => (
+        {Array.from({ length: columns }, (_col, column) => (
           <SkeletonItem key={column} className="flex-1" />
         ))}
       </div>

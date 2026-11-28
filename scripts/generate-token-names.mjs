@@ -11,7 +11,9 @@ const PREFIX = "--fast-";
 
 // A declaration starts its line: `  --fast-primary: #00bab3;`. Comments that mention a token do not.
 const declaration = /^\s*--fast-([a-z0-9-]+)\s*:/gm;
-const names = [...new Set([...readFileSync(TOKENS_CSS, "utf8").matchAll(declaration)].map((match) => match[1]))].sort();
+const names = [
+  ...new Set([...readFileSync(TOKENS_CSS, "utf8").matchAll(declaration)].map((match) => match[1])),
+].toSorted((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 
 if (names.length === 0) {
   throw new Error(`No ${PREFIX}* token is declared in ${TOKENS_CSS}.`);

@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  Controller,
-  type Control,
-  type ControllerProps,
-  type FieldPath,
-  type FieldValues,
-} from "react-hook-form";
+import { Controller, type Control, type ControllerProps, type FieldPath, type FieldValues } from "react-hook-form";
 import { toErrorText } from "../FormField/error-message";
 import { FieldFrame } from "../FormField/FieldFrame";
 import type { FieldOrientation } from "../FormField/field-types";
@@ -15,11 +9,18 @@ import { ColorPicker, type ColorPickerProps } from "./ColorPicker";
 
 export type { ColorPickerLabels } from "./ColorPicker";
 
-export interface FormColorFieldProps<TValues extends FieldValues>
-  extends Omit<
-    ColorPickerProps,
-    "value" | "onValueChange" | "onBlur" | "invalid" | "triggerRef" | "id" | "aria-label" | "aria-labelledby" | "aria-describedby"
-  > {
+export interface FormColorFieldProps<TValues extends FieldValues> extends Omit<
+  ColorPickerProps,
+  | "value"
+  | "onValueChange"
+  | "onBlur"
+  | "invalid"
+  | "triggerRef"
+  | "id"
+  | "aria-label"
+  | "aria-labelledby"
+  | "aria-describedby"
+> {
   control: Control<TValues>;
   name: FieldPath<TValues>;
   label: string;

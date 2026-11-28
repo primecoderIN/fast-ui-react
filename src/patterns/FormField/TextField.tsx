@@ -13,8 +13,10 @@ interface PasswordToggleLabels {
   hide: string;
 }
 
-export interface TextFieldProps
-  extends Omit<ComponentPropsWithoutRef<"input">, "value" | "defaultValue" | "onChange" | "size" | "children"> {
+export interface TextFieldProps extends Omit<
+  ComponentPropsWithoutRef<"input">,
+  "value" | "defaultValue" | "onChange" | "size" | "children"
+> {
   label: string;
   /** The text in the field. */
   value: string;

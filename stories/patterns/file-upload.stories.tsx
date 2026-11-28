@@ -14,10 +14,10 @@ const STATUSES: ReadonlyMap<File, FileUploadStatus> = new Map([
 ]);
 
 /** What a person's chooser or drop hands over: the files, as the browser would. */
-const choose = (canvasElement: HTMLElement, files: File[]) => {
+const choose = async (canvasElement: HTMLElement, files: File[]) => {
   const input = canvasElement.querySelector<HTMLInputElement>('input[type="file"]');
   if (!input) throw new Error("No file input");
-  fireEvent.change(input, { target: { files } });
+  await fireEvent.change(input, { target: { files } });
 };
 
 /** Drops files on the drop area as a pointer does. */
@@ -91,7 +91,9 @@ export const WithStatuses: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("progressbar", { name: "photo.png" })).toHaveAttribute("aria-valuenow", "40");
     await expect(canvas.getByRole("alert")).toHaveTextContent("Upload failed. Try again.");
-    await expect(canvas.getByRole("button", { name: "Remove notes.txt" })).toHaveAccessibleDescription("Upload failed. Try again.");
+    await expect(canvas.getByRole("button", { name: "Remove notes.txt" })).toHaveAccessibleDescription(
+      "Upload failed. Try again.",
+    );
   },
 };
 
@@ -106,7 +108,7 @@ export const Keyboard: Story = { ...keyboardFocus("button") };
 export const Interactions: Story = {
   tags: ["!autodocs"],
   play: async ({ canvas, canvasElement, userEvent, args }) => {
-    choose(canvasElement, [NOTES]);
+    await choose(canvasElement, [NOTES]);
     await expect(canvas.getByText("notes.txt")).toBeVisible();
     await expect(canvas.getByText('value: ["notes.txt"]')).toBeVisible();
     await expect(args.onValueChange).toHaveBeenLastCalledWith([NOTES]);
@@ -179,7 +181,8 @@ export const NativeFormInteractions: Story = {
   play: async ({ canvas, userEvent }) => {
     const form = canvas.getByRole("form", { name: "Message" });
     if (!(form instanceof HTMLFormElement)) throw new Error("No form");
-    const sent = () => new FormData(form).getAll("attachments").map((entry) => (entry instanceof File ? entry.name : entry));
+    const sent = () =>
+      new FormData(form).getAll("attachments").map((entry) => (entry instanceof File ? entry.name : entry));
 
     drop(canvas.getByRole("group", { name: "Attachments" }), [NOTES, PHOTO]);
     await waitFor(() => expect(sent()).toEqual(["notes.txt", "photo.png"]));
@@ -192,8 +195,8 @@ export const NativeFormInteractions: Story = {
 export const MultipleInteractions: Story = {
   tags: ["!autodocs"],
   play: async ({ canvas, canvasElement }) => {
-    choose(canvasElement, [NOTES]);
-    choose(canvasElement, [PHOTO]);
+    await choose(canvasElement, [NOTES]);
+    await choose(canvasElement, [PHOTO]);
     await expect(canvas.getByText('value: ["photo.png"]')).toBeVisible();
   },
 };
@@ -202,8 +205,8 @@ export const AddingUpInteractions: Story = {
   tags: ["!autodocs"],
   args: { multiple: true },
   play: async ({ canvas, canvasElement }) => {
-    choose(canvasElement, [NOTES]);
-    choose(canvasElement, [PHOTO, NOTES]);
+    await choose(canvasElement, [NOTES]);
+    await choose(canvasElement, [PHOTO, NOTES]);
     await expect(canvas.getByText('value: ["notes.txt","photo.png"]')).toBeVisible();
   },
 };
@@ -215,7 +218,7 @@ export const RejectionInteractions: Story = {
   play: async ({ canvas, canvasElement, args }) => {
     const tiny = new File(["x"], "dot.png", { type: "image/png", lastModified: 3 });
     const second = new File(["y"], "dash.png", { type: "image/png", lastModified: 4 });
-    choose(canvasElement, [NOTES, PHOTO, tiny, second]);
+    await choose(canvasElement, [NOTES, PHOTO, tiny, second]);
     await expect(canvas.getByText('value: ["dot.png"]')).toBeVisible();
     await expect(args.onReject).toHaveBeenCalledWith([
       { file: NOTES, reason: "type" },

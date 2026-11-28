@@ -94,12 +94,13 @@ export const MultipleInteractions: Story = {
   },
 };
 
+const layer = (element: Element) => Number.parseInt(getComputedStyle(element).zIndex, 10) || 0;
+
 /** The item with the keyboard focus is drawn over every other, a pressed one too, so no neighbour covers its focus ring. */
 export const FocusRingInteractions: Story = {
   tags: ["!autodocs"],
   args: { value: ["italic"] },
   play: async ({ canvas, userEvent }) => {
-    const layer = (element: Element) => Number.parseInt(getComputedStyle(element).zIndex, 10) || 0;
     await userEvent.tab();
     const focused = document.activeElement;
     if (!focused) throw new Error("Tab did not focus an item");

@@ -7,22 +7,21 @@ import { FieldFrame } from "../FormField/FieldFrame";
 import type { FieldOrientation, FieldSize } from "../FormField/field-types";
 import { DateTimePicker, type DateTimePickerProps } from "./DateTimePicker";
 
-export interface FormDateTimeFieldProps<TValues extends FieldValues>
-  extends Pick<
-    DateTimePickerProps,
-    | "mode"
-    | "showSeconds"
-    | "min"
-    | "max"
-    | "defaultTime"
-    | "showNow"
-    | "display"
-    | "placeholder"
-    | "labels"
-    | "locale"
-    | "icon"
-    | "id"
-  > {
+export interface FormDateTimeFieldProps<TValues extends FieldValues> extends Pick<
+  DateTimePickerProps,
+  | "mode"
+  | "showSeconds"
+  | "min"
+  | "max"
+  | "defaultTime"
+  | "showNow"
+  | "display"
+  | "placeholder"
+  | "labels"
+  | "locale"
+  | "icon"
+  | "id"
+> {
   control: Control<TValues>;
   name: FieldPath<TValues>;
   label: string;

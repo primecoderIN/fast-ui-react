@@ -1,27 +1,19 @@
 {
+  "extends": "./tsconfig.build.json",
   "compilerOptions": {
-    "target": "ES2022",
-    "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "jsx": "react-jsx",
-
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "noImplicitOverride": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-
-    "verbatimModuleSyntax": true,
-    "isolatedModules": true,
-    "skipLibCheck": true,
-
-    "declaration": true,
-    "emitDeclarationOnly": true,
-    "rootDir": "src",
-    "outDir": "dist",
-    "types": []
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "noEmit": true,
+    "rootDir": ".",
+    "resolveJsonModule": true,
+    "types": ["vite/client"],
+    "paths": {
+      "@/design-system": ["./src/index.ts"],
+      "@/design-system/forms": ["./src/forms.ts"],
+      "@/design-system/charts": ["./src/charts.ts"],
+      "@/design-system/editor": ["./src/editor.ts"],
+      "@/design-system/editor-forms": ["./src/editor-forms.ts"]
+    }
   },
-  "include": ["src"]
+  "include": ["src", "stories", ".storybook/**/*", "tests", "site"]
 }

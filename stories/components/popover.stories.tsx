@@ -25,7 +25,10 @@ const meta = {
       <Popover {...args}>
         <p className="px-2 pt-1 pb-2 text-caption text-fg-secondary">Shown columns</p>
         {COLUMNS.map((column) => (
-          <label key={column} className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-body-sm text-fg-body hover:bg-subtle">
+          <label
+            key={column}
+            className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-body-sm text-fg-body hover:bg-subtle"
+          >
             <CheckboxBox
               checked={shown.includes(column)}
               onCheckedChange={(checked) => {

@@ -27,7 +27,10 @@ export const Playground: Story = {
     await expect(meter).toHaveAttribute("aria-valuetext", "72%");
     await expect(canvas.getByText("72%")).toBeVisible();
     // The arc runs left to right on every page, but the words under it are in the page's direction.
-    await expect(canvas.getByText("72%").parentElement).toHaveAttribute("dir", document.documentElement.dir === "rtl" ? "rtl" : "ltr");
+    await expect(canvas.getByText("72%").parentElement).toHaveAttribute(
+      "dir",
+      document.documentElement.dir === "rtl" ? "rtl" : "ltr",
+    );
     // The arc is the chart token, so it follows the theme and a tenant's branding.
     await expect(meter.querySelectorAll("path")[1]?.getAttribute("stroke")).toBe("var(--fast-chart-1)");
   },
@@ -37,14 +40,18 @@ export const Playground: Story = {
 export const WithBands: Story = {
   args: { bands: BANDS },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("meter").querySelectorAll("path")[1]?.getAttribute("stroke")).toBe("var(--fast-tone-warning-solid)");
+    await expect(canvas.getByRole("meter").querySelectorAll("path")[1]?.getAttribute("stroke")).toBe(
+      "var(--fast-tone-warning-solid)",
+    );
   },
 };
 
 export const Low: Story = {
   args: { value: 18, bands: BANDS },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("meter").querySelectorAll("path")[1]?.getAttribute("stroke")).toBe("var(--fast-tone-success-solid)");
+    await expect(canvas.getByRole("meter").querySelectorAll("path")[1]?.getAttribute("stroke")).toBe(
+      "var(--fast-tone-success-solid)",
+    );
   },
 };
 
@@ -52,7 +59,15 @@ export const Critical: Story = { args: { value: 94, bands: BANDS } };
 
 /** `min` and `max` set the range, and `showRange` writes them under the ends of the arc. */
 export const WithRange: Story = {
-  args: { value: 21, min: -10, max: 40, showRange: true, formatValue: (value: number) => `${String(value)}°C`, label: "Temperature", "aria-label": "Temperature" },
+  args: {
+    value: 21,
+    min: -10,
+    max: 40,
+    showRange: true,
+    formatValue: (value: number) => `${String(value)}°C`,
+    label: "Temperature",
+    "aria-label": "Temperature",
+  },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("meter")).toHaveAttribute("aria-valuemin", "-10");
     await expect(canvas.getByText("-10°C")).toBeVisible();
@@ -75,13 +90,18 @@ export const OverRange: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("meter")).toHaveAttribute("aria-valuenow", "100");
     await expect(canvas.getByRole("meter")).toHaveAttribute("aria-valuetext", "130%");
-    await expect(canvas.getByRole("meter").querySelectorAll("path")[1]?.getAttribute("stroke-dasharray")).toBe("100 100");
+    await expect(canvas.getByRole("meter").querySelectorAll("path")[1]?.getAttribute("stroke-dasharray")).toBe(
+      "100 100",
+    );
   },
 };
 
 /** A value that is not a number counts as the minimum for the meter's value. */
 export const NotANumber: Story = {
-  args: { value: Number.NaN, formatValue: (value: number) => (Number.isNaN(value) ? "No reading" : `${String(value)}%`) },
+  args: {
+    value: Number.NaN,
+    formatValue: (value: number) => (Number.isNaN(value) ? "No reading" : `${String(value)}%`),
+  },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("meter")).toHaveAttribute("aria-valuenow", "0");
     await expect(canvas.getByRole("meter")).toHaveAttribute("aria-valuetext", "No reading");

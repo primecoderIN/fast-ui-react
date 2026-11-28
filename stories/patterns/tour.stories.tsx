@@ -6,8 +6,18 @@ import { findOpenPopup } from "../popup";
 
 const STEPS: readonly TourStep[] = [
   { id: "new", target: "#tour-new", title: "Create an order", content: "Start a new order from here." },
-  { id: "search", target: "[data-tour='search']", title: "Find anything", content: "Search orders, customers and products." },
-  { id: "account", target: () => document.getElementById("tour-account"), title: "Your account", content: "Settings and sign out." },
+  {
+    id: "search",
+    target: "[data-tour='search']",
+    title: "Find anything",
+    content: "Search orders, customers and products.",
+  },
+  {
+    id: "account",
+    target: () => document.getElementById("tour-account"),
+    title: "Your account",
+    content: "Settings and sign out.",
+  },
 ];
 
 const labels = {
@@ -30,10 +40,19 @@ const meta = {
     return (
       <div className="flex min-h-80 flex-col gap-6 p-8">
         <div className="flex items-center gap-3">
-          <Button id="tour-new" variant="primary">New order</Button>
-          <input data-tour="search" aria-label="Search" placeholder="Search" className="h-10.5 rounded-md border border-line px-3 text-body-sm" />
+          <Button id="tour-new" variant="primary">
+            New order
+          </Button>
+          <input
+            data-tour="search"
+            aria-label="Search"
+            placeholder="Search"
+            className="h-10.5 rounded-md border border-line px-3 text-body-sm"
+          />
           <span className="flex-1" />
-          <Button id="tour-account" variant="secondary">Account</Button>
+          <Button id="tour-account" variant="secondary">
+            Account
+          </Button>
         </div>
         <Button
           variant="subtle"

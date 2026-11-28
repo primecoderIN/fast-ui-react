@@ -27,14 +27,14 @@ const data = [
 />;
 ```
 
-| Chart | For |
-| --- | --- |
-| `LineChart` | a trend over time, a few measures side by side |
-| `AreaChart` | a volume over time; `stacked` for how a total divides into parts |
-| `BarChart` | a comparison between categories; `stacked` for parts of each total |
-| `DonutChart` | how a whole splits into five parts or fewer |
+| Chart        | For                                                                                                                            |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `LineChart`  | a trend over time, a few measures side by side                                                                                 |
+| `AreaChart`  | a volume over time; `stacked` for how a total divides into parts                                                               |
+| `BarChart`   | a comparison between categories; `stacked` for parts of each total                                                             |
+| `DonutChart` | how a whole splits into five parts or fewer                                                                                    |
 | `GaugeChart` | one value in a range (load, quota used, a score); `bands` turn it green, amber, red as it climbs (a plain SVG, `role="meter"`) |
-| `Sparkline` | a tiny trend, with no axes, in a card or a table row (a plain SVG, not Recharts) |
+| `Sparkline`  | a tiny trend, with no axes, in a card or a table row (a plain SVG, not Recharts)                                               |
 
 - **SVG, themed.** The charts draw SVG, so they read CSS variables: the series take the `--fast-chart-1` to
   `--fast-chart-5` tokens in order (the first follows the primary colour, so a tenant's branding reaches the

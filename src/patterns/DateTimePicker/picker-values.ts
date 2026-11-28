@@ -97,7 +97,8 @@ export const joinPickerValue = ({ day, time }: PickerParts, kind: PickerKind, wi
 };
 
 /** A time with its seconds set to ":00" unless the picker has seconds. */
-export const roundTime = (time: string, withSeconds: boolean): string => (withSeconds ? time : `${time.slice(0, 5)}:00`);
+export const roundTime = (time: string, withSeconds: boolean): string =>
+  withSeconds ? time : `${time.slice(0, 5)}:00`;
 
 /** Today and the time now. */
 export const currentParts = (now: Date = new Date()): PickerParts => ({
@@ -259,7 +260,6 @@ export const yearOf = (month: string): string => month.slice(0, 4);
  */
 export const dayLabel = (day: string, locale: Locale): string => format(toDate(day), "EEEE d MMMM yyyy", { locale });
 
-
 /* ---------- Showing a value ---------- */
 
 export interface PickerDisplay {
@@ -273,7 +273,11 @@ export interface PickerDisplay {
  * The value as the picker shows it: "24/10/2026", "24/10/2026 14:05" or "14:05" (day first, 24-hour,
  * whatever the locale), with ":09" if it has seconds. Empty for an unreadable value.
  */
-export const formatPickerValue = (value: string, kind: PickerKind, { withSeconds, dayMonth, locale }: PickerDisplay): string => {
+export const formatPickerValue = (
+  value: string,
+  kind: PickerKind,
+  { withSeconds, dayMonth, locale }: PickerDisplay,
+): string => {
   const parts = readPickerValue(value, kind);
   if (!parts) return "";
 

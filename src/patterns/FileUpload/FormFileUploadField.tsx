@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  Controller,
-  type Control,
-  type ControllerProps,
-  type FieldPath,
-  type FieldValues,
-} from "react-hook-form";
+import { Controller, type Control, type ControllerProps, type FieldPath, type FieldValues } from "react-hook-form";
 import { toErrorText } from "../FormField/error-message";
 import { FieldFrame } from "../FormField/FieldFrame";
 import type { FieldOrientation } from "../FormField/field-types";
@@ -15,11 +9,20 @@ import { FileUpload, type FileUploadProps } from "./FileUpload";
 
 export type { FileUploadLabels } from "./FileUpload";
 
-export interface FormFileUploadFieldProps<TValues extends FieldValues>
-  extends Omit<
-    FileUploadProps,
-    "name" | "value" | "onValueChange" | "onBlur" | "invalid" | "buttonRef" | "id" | "aria-label" | "aria-labelledby" | "aria-describedby" | "className"
-  > {
+export interface FormFileUploadFieldProps<TValues extends FieldValues> extends Omit<
+  FileUploadProps,
+  | "name"
+  | "value"
+  | "onValueChange"
+  | "onBlur"
+  | "invalid"
+  | "buttonRef"
+  | "id"
+  | "aria-label"
+  | "aria-labelledby"
+  | "aria-describedby"
+  | "className"
+> {
   control: Control<TValues>;
   name: FieldPath<TValues>;
   label: string;

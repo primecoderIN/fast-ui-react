@@ -72,7 +72,13 @@ export const CommandPalette = ({ open, onOpenChange, groups, labels }: CommandPa
     <Dialog.Portal>
       <Dialog.Backdrop className="fixed inset-0 z-1100 bg-scrim backdrop-blur-[2px] transition-opacity duration-150 ease-standard data-ending-style:opacity-0 data-starting-style:opacity-0" />
       {/* The content is mounted when the palette opens, so each opening starts with an empty search. */}
-      <PaletteBody groups={groups} labels={labels} onClose={() => { onOpenChange(false); }} />
+      <PaletteBody
+        groups={groups}
+        labels={labels}
+        onClose={() => {
+          onOpenChange(false);
+        }}
+      />
     </Dialog.Portal>
   </Dialog.Root>
 );
@@ -96,14 +102,18 @@ const PaletteBody = ({ groups, labels, onClose }: PaletteBodyProps) => {
 
   // Each command is an entry with its place in the list, so the same command in two groups is two options, and the
   // ids are built from the palette's own id and those places (an app's ids may hold spaces, or repeat).
+  const shown: { group: CommandGroup; groupIndex: number; entries: Entry[] }[] = [];
   let count = 0;
-  const shown = groups
-    .map((group, groupIndex) => ({
-      group,
-      groupIndex,
-      entries: group.items.filter((item) => matches(item, query)).map((item): Entry => ({ item, index: count++ })),
-    }))
-    .filter(({ entries }) => entries.length > 0);
+  for (const [groupIndex, group] of groups.entries()) {
+    const entries: Entry[] = [];
+    for (const item of group.items) {
+      if (matches(item, query)) {
+        entries.push({ item, index: count });
+        count += 1;
+      }
+    }
+    if (entries.length > 0) shown.push({ group, groupIndex, entries });
+  }
   const flat = shown.flatMap(({ entries }) => entries);
   const enabled = flat.filter(({ item }) => !item.disabled);
   const current = enabled[Math.min(active, Math.max(enabled.length - 1, 0))];
@@ -163,13 +173,27 @@ const PaletteBody = ({ groups, labels, onClose }: PaletteBodyProps) => {
           }}
         />
       </div>
-      <div id={listId} role="listbox" aria-label={labels.title} hidden={empty} className="min-h-0 flex-1 overflow-y-auto p-1.5">
+      <div
+        id={listId}
+        role="listbox"
+        aria-label={labels.title}
+        hidden={empty}
+        className="min-h-0 flex-1 overflow-y-auto p-1.5"
+      >
         {shown.map(({ group, groupIndex, entries }) => {
           const headingId = `${listId}-group-${String(groupIndex)}`;
           return (
-            <div key={`${group.id}-${String(groupIndex)}`} role="group" {...(group.label ? { "aria-labelledby": headingId } : {})}>
+            <div
+              key={`${group.id}-${String(groupIndex)}`}
+              role="group"
+              {...(group.label ? { "aria-labelledby": headingId } : {})}
+            >
               {group.label ? (
-                <p id={headingId} aria-hidden="true" className="m-0 px-2.5 pt-2 pb-1 text-caption font-semibold text-fg-secondary">
+                <p
+                  id={headingId}
+                  aria-hidden="true"
+                  className="m-0 px-2.5 pt-2 pb-1 text-caption font-semibold text-fg-secondary"
+                >
                   {group.label}
                 </p>
               ) : null}
@@ -177,6 +201,7 @@ const PaletteBody = ({ groups, labels, onClose }: PaletteBodyProps) => {
                 const { item } = entry;
                 const isCurrent = entry === current;
                 return (
+                  // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- keyboard navigation is owned by the combobox input via aria-activedescendant
                   <div
                     key={`${item.id}-${String(entry.index)}`}
                     id={optionId(entry.index)}
@@ -205,7 +230,10 @@ const PaletteBody = ({ groups, labels, onClose }: PaletteBodyProps) => {
         })}
       </div>
       {/* Outside the list, where only options may be, and always there, so a screen reader hears its text change. */}
-      <p role="status" className={cn("m-0 text-center text-body-sm text-fg-secondary", empty ? "px-3 py-6" : "sr-only")}>
+      <p
+        role="status"
+        className={cn("m-0 text-center text-body-sm text-fg-secondary", empty ? "px-3 py-6" : "sr-only")}
+      >
         {empty ? labels.noResults : ""}
       </p>
     </Dialog.Popup>

@@ -8,7 +8,8 @@ import { findOpenPopup } from "../popup";
 const LABELS = {
   choose: "Choose a colour",
   area: "Saturation and brightness",
-  areaValue: (saturation: number, brightness: number) => `Saturation ${String(saturation)}%, brightness ${String(brightness)}%`,
+  areaValue: (saturation: number, brightness: number) =>
+    `Saturation ${String(saturation)}%, brightness ${String(brightness)}%`,
   hue: "Hue",
   hex: "Hex colour",
 };

@@ -59,29 +59,29 @@ More in [Getting started](docs/getting-started.md): the font, the entries, Next.
 
 ## Entries
 
-| Import | Content | Also install |
-| --- | --- | --- |
-| `@primecoderin/fast-ui-react` | Components, patterns, plain form fields, theming | nothing |
-| `@primecoderin/fast-ui-react/forms` | Form fields bound to [react-hook-form](https://react-hook-form.com) | `react-hook-form` |
-| `@primecoderin/fast-ui-react/charts` | Line, area, bar, donut, gauge charts and sparklines | `recharts` |
-| `@primecoderin/fast-ui-react/editor` | Rich text editor | `@tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit` |
-| `@primecoderin/fast-ui-react/editor-forms` | The editor as a react-hook-form field | the TipTap packages and `react-hook-form` |
-| `@primecoderin/fast-ui-react/styles.css` | The ready-made stylesheet | nothing |
-| `@primecoderin/fast-ui-react/foundation.css` | Tokens and base rules, for an app that runs its own Tailwind 4 | nothing |
+| Import                                       | Content                                                             | Also install                                                |
+| -------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `@primecoderin/fast-ui-react`                | Components, patterns, plain form fields, theming                    | nothing                                                     |
+| `@primecoderin/fast-ui-react/forms`          | Form fields bound to [react-hook-form](https://react-hook-form.com) | `react-hook-form`                                           |
+| `@primecoderin/fast-ui-react/charts`         | Line, area, bar, donut, gauge charts and sparklines                 | `recharts`                                                  |
+| `@primecoderin/fast-ui-react/editor`         | Rich text editor                                                    | `@tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit` |
+| `@primecoderin/fast-ui-react/editor-forms`   | The editor as a react-hook-form field                               | the TipTap packages and `react-hook-form`                   |
+| `@primecoderin/fast-ui-react/styles.css`     | The ready-made stylesheet                                           | nothing                                                     |
+| `@primecoderin/fast-ui-react/foundation.css` | Tokens and base rules, for an app that runs its own Tailwind 4      | nothing                                                     |
 
 ## What is in it
 
-| Area | Examples |
-| --- | --- |
-| Forms | `TextField`, `TextAreaField`, `SelectField`, `CheckboxField`, `SwitchField`, `RadioGroupField`, `PhoneField`, `NumberField`, `Combobox`, `Autocomplete`, `MultiSelect`, `TagsInput`, `Slider`, `Rating`, `ColorPicker`, `OtpInput`, `FileUpload`, `MentionsInput`, and a `Form*Field` for react-hook-form |
-| Dates | `Calendar`, `DateRangePicker`, `DateTimePicker` |
-| Overlays | `Dialog`, `Drawer`, `Popover`, `Tooltip`, `Menu`, `ContextMenu`, `CommandPalette`, toasts (`useAppToast`), `Tour` |
-| Layout | `Stack`, `Grid`, `Container`, `AppShell`, `ResizablePanels`, `ScrollArea`, `Separator` |
-| Navigation | `Tabs`, `SideNav`, `NavigationMenu`, `Menubar`, `Breadcrumbs`, `Pagination`, `Stepper`, `Link` |
-| Data display | `DataTable`, `List`, `Card`, `Stat`, `Timeline`, `TreeView`, `DescriptionList`, `Avatar`, `StatusBadge`, `SkeletonText` and the other skeletons, `Carousel`, `QRCode` |
-| Feedback | `Alert`, `EmptyState`, `Spinner`, `ProgressBar`, toasts (`useAppToast`) |
-| Charts | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `GaugeChart`, `Sparkline` |
-| Rich content | `RichTextEditor`, `CodeSnippet`, `Kbd` |
+| Area         | Examples                                                                                                                                                                                                                                                                                                  |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Forms        | `TextField`, `TextAreaField`, `SelectField`, `CheckboxField`, `SwitchField`, `RadioGroupField`, `PhoneField`, `NumberField`, `Combobox`, `Autocomplete`, `MultiSelect`, `TagsInput`, `Slider`, `Rating`, `ColorPicker`, `OtpInput`, `FileUpload`, `MentionsInput`, and a `Form*Field` for react-hook-form |
+| Dates        | `Calendar`, `DateRangePicker`, `DateTimePicker`                                                                                                                                                                                                                                                           |
+| Overlays     | `Dialog`, `Drawer`, `Popover`, `Tooltip`, `Menu`, `ContextMenu`, `CommandPalette`, toasts (`useAppToast`), `Tour`                                                                                                                                                                                         |
+| Layout       | `Stack`, `Grid`, `Container`, `AppShell`, `ResizablePanels`, `ScrollArea`, `Separator`                                                                                                                                                                                                                    |
+| Navigation   | `Tabs`, `SideNav`, `NavigationMenu`, `Menubar`, `Breadcrumbs`, `Pagination`, `Stepper`, `Link`                                                                                                                                                                                                            |
+| Data display | `DataTable`, `List`, `Card`, `Stat`, `Timeline`, `TreeView`, `DescriptionList`, `Avatar`, `StatusBadge`, `SkeletonText` and the other skeletons, `Carousel`, `QRCode`                                                                                                                                     |
+| Feedback     | `Alert`, `EmptyState`, `Spinner`, `ProgressBar`, toasts (`useAppToast`)                                                                                                                                                                                                                                   |
+| Charts       | `LineChart`, `AreaChart`, `BarChart`, `DonutChart`, `GaugeChart`, `Sparkline`                                                                                                                                                                                                                             |
+| Rich content | `RichTextEditor`, `CodeSnippet`, `Kbd`                                                                                                                                                                                                                                                                    |
 
 The complete list, with the import and the props of each, is the [component reference](docs/components.md). The
 [live Storybook](https://primecoderin.github.io/fast-ui-react/storybook/) (or locally via [Develop](#develop)) shows each one
@@ -103,12 +103,12 @@ today (planned, not built: see the [roadmap](ROADMAP.md)).
 
 ## Compared to
 
-| Library | How fast-ui differs |
-| --- | --- |
-| **shadcn/ui** | shadcn/ui copies component source into your app, which you then own and edit. fast-ui is a versioned package you upgrade, with one theme for every component. |
-| **MUI, Chakra UI** | These style through Emotion, a CSS-in-JS runtime, by default. fast-ui ships static CSS and has no style runtime. |
-| **Mantine** | The closest in scope (components, dates, charts, forms, an editor). Mantine has more components, hooks, a hosted documentation site and a far larger community; fast-ui is built on Tailwind 4 and Base UI, and tests every component in dark and right to left. |
-| **HeroUI, Radix Themes** | Also Tailwind-era libraries. HeroUI uses React Aria and Radix Themes uses Radix primitives; fast-ui uses Base UI. |
+| Library                  | How fast-ui differs                                                                                                                                                                                                                                              |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **shadcn/ui**            | shadcn/ui copies component source into your app, which you then own and edit. fast-ui is a versioned package you upgrade, with one theme for every component.                                                                                                    |
+| **MUI, Chakra UI**       | These style through Emotion, a CSS-in-JS runtime, by default. fast-ui ships static CSS and has no style runtime.                                                                                                                                                 |
+| **Mantine**              | The closest in scope (components, dates, charts, forms, an editor). Mantine has more components, hooks, a hosted documentation site and a far larger community; fast-ui is built on Tailwind 4 and Base UI, and tests every component in dark and right to left. |
+| **HeroUI, Radix Themes** | Also Tailwind-era libraries. HeroUI uses React Aria and Radix Themes uses Radix primitives; fast-ui uses Base UI.                                                                                                                                                |
 
 Where fast-ui is behind today: it is new, it has fewer components than the largest libraries, and it is still growing
 its community. The [roadmap](ROADMAP.md) tracks what is planned.
@@ -125,30 +125,30 @@ These guides are Markdown in [docs/](docs/), and the same pages are in the
 [Develop](#develop)): under **Guides**, except Testing and Design principles, which are the **Testing** and
 **Introduction** pages.
 
-| | |
-| --- | --- |
-| [Getting started](docs/getting-started.md) | Install, stylesheet, font, provider |
-| [Next.js](docs/nextjs.md) | App Router, Pages Router, Server Components |
-| [Theme, branding and tokens](docs/theming.md) | Brand colours, fonts, dark mode, white-label, CSP nonce, own Tailwind |
-| [Prop conventions](docs/conventions.md) | The names every component follows |
-| [Styling and customization](docs/customization.md) | Theme, tokens, classes, variants, composing |
-| [TypeScript](docs/typescript.md) | Props types, generic form fields, module settings |
-| [Forms](docs/forms.md) | Plain fields and react-hook-form fields |
-| [Dates, files and data](docs/dates-files-data.md) | Calendars, pickers, upload, trees |
-| [Charts](docs/charts.md) | The charts entry |
-| [Advanced components](docs/advanced-components.md) | Command palette, panels, editor, tour |
-| [Layout and navigation](docs/layout-and-navigation.md) | App shell, navigation, menus |
-| [Icons](docs/icons.md) | lucide, the `icon` prop, `FAST_ICONS` |
-| [Design principles](docs/design-principles.md) | Tokens, variants, state, presentation only |
-| [Internationalization](docs/internationalization.md) | Translation, right to left, locales |
-| [Testing](docs/testing.md) | Finding components in Playwright tests |
-| [Accessibility](docs/accessibility.md) | What is built in, how it is tested, the limits |
-| [Browser support](docs/browser-support.md) | Supported browsers |
-| [Components](docs/components.md) | Every component and its props |
-| [Troubleshooting and FAQ](docs/faq.md) | Common problems |
-| [Architecture](docs/architecture.md) | How the package is built |
-| [AI coding assistants](docs/ai-assistants.md) | The MCP server and `llms.txt` |
-| [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) | What changed, what is planned |
+|                                                        |                                                                       |
+| ------------------------------------------------------ | --------------------------------------------------------------------- |
+| [Getting started](docs/getting-started.md)             | Install, stylesheet, font, provider                                   |
+| [Next.js](docs/nextjs.md)                              | App Router, Pages Router, Server Components                           |
+| [Theme, branding and tokens](docs/theming.md)          | Brand colours, fonts, dark mode, white-label, CSP nonce, own Tailwind |
+| [Prop conventions](docs/conventions.md)                | The names every component follows                                     |
+| [Styling and customization](docs/customization.md)     | Theme, tokens, classes, variants, composing                           |
+| [TypeScript](docs/typescript.md)                       | Props types, generic form fields, module settings                     |
+| [Forms](docs/forms.md)                                 | Plain fields and react-hook-form fields                               |
+| [Dates, files and data](docs/dates-files-data.md)      | Calendars, pickers, upload, trees                                     |
+| [Charts](docs/charts.md)                               | The charts entry                                                      |
+| [Advanced components](docs/advanced-components.md)     | Command palette, panels, editor, tour                                 |
+| [Layout and navigation](docs/layout-and-navigation.md) | App shell, navigation, menus                                          |
+| [Icons](docs/icons.md)                                 | lucide, the `icon` prop, `FAST_ICONS`                                 |
+| [Design principles](docs/design-principles.md)         | Tokens, variants, state, presentation only                            |
+| [Internationalization](docs/internationalization.md)   | Translation, right to left, locales                                   |
+| [Testing](docs/testing.md)                             | Finding components in Playwright tests                                |
+| [Accessibility](docs/accessibility.md)                 | What is built in, how it is tested, the limits                        |
+| [Browser support](docs/browser-support.md)             | Supported browsers                                                    |
+| [Components](docs/components.md)                       | Every component and its props                                         |
+| [Troubleshooting and FAQ](docs/faq.md)                 | Common problems                                                       |
+| [Architecture](docs/architecture.md)                   | How the package is built                                              |
+| [AI coding assistants](docs/ai-assistants.md)          | The MCP server and `llms.txt`                                         |
+| [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)      | What changed, what is planned                                         |
 
 ## Getting help
 

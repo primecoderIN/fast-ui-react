@@ -50,7 +50,7 @@ export const Collapsible = ({
     >
       <ChevronDown
         aria-hidden="true"
-        className="size-4 shrink-0 text-fg-secondary transition-transform duration-200 ease-standard -rotate-90 group-data-panel-open/trigger:rotate-0 rtl:rotate-90 rtl:group-data-panel-open/trigger:rotate-0 motion-reduce:transition-none"
+        className="size-4 shrink-0 -rotate-90 text-fg-secondary transition-transform duration-200 ease-standard group-data-panel-open/trigger:rotate-0 motion-reduce:transition-none rtl:rotate-90 rtl:group-data-panel-open/trigger:rotate-0"
       />
       {trigger}
     </BaseCollapsible.Trigger>

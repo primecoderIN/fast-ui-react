@@ -21,7 +21,13 @@ const GROUPS: readonly CommandGroup[] = [
     id: "go",
     label: "Go to",
     items: [
-      { id: "settings", label: "Settings", icon: <Settings />, keywords: ["preferences", "options"], onSelect: onSettings },
+      {
+        id: "settings",
+        label: "Settings",
+        icon: <Settings />,
+        keywords: ["preferences", "options"],
+        onSelect: onSettings,
+      },
       { id: "billing", label: "Billing", disabled: true, onSelect: fn() },
     ],
   },

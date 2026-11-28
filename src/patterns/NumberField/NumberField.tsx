@@ -116,7 +116,9 @@ export const NumberField = ({
       <BaseNumberField.Decrement aria-label={labels.decrement} className={cn(STEP_BUTTON, "border-e border-line")}>
         <Minus aria-hidden="true" />
       </BaseNumberField.Decrement>
-      {contentBefore ? <span className="ps-2.5 inline-flex shrink-0 text-fg-tertiary [&_svg]:size-4">{contentBefore}</span> : null}
+      {contentBefore ? (
+        <span className="inline-flex shrink-0 ps-2.5 text-fg-tertiary [&_svg]:size-4">{contentBefore}</span>
+      ) : null}
       <BaseNumberField.Input
         ref={inputRef}
         {...(id ? { id } : {})}

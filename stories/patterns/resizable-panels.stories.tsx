@@ -41,11 +41,19 @@ const meta = {
             }}
           />
         </div>
-        <code className="text-caption text-fg-secondary">sizes: {JSON.stringify(sizes.map((size) => Math.round(size)))}</code>
+        <code className="text-caption text-fg-secondary">
+          sizes: {JSON.stringify(sizes.map((size) => Math.round(size)))}
+        </code>
       </div>
     );
   },
-  decorators: [(Story) => <div className="w-full max-w-160"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="w-full max-w-160">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof ResizablePanels>;
 
 export default meta;
@@ -114,7 +122,11 @@ export const DragInteractions: Story = {
     const y = at.top + at.height / 2;
     // A fifth of the width to the end edge, the way the page reads.
     const shift = (box.width / 5) * (document.documentElement.dir === "rtl" ? -1 : 1);
-    await userEvent.pointer([{ keys: "[MouseLeft>]", target: divider, coords: { clientX: x, clientY: y } }, { coords: { clientX: x + shift, clientY: y } }, { keys: "[/MouseLeft]" }]);
+    await userEvent.pointer([
+      { keys: "[MouseLeft>]", target: divider, coords: { clientX: x, clientY: y } },
+      { coords: { clientX: x + shift, clientY: y } },
+      { keys: "[/MouseLeft]" },
+    ]);
     const now = Number(divider.getAttribute("aria-valuenow"));
     await expect(now).toBeGreaterThanOrEqual(48);
     await expect(now).toBeLessThanOrEqual(52);
@@ -138,9 +150,21 @@ export const DragEndInteractions: Story = {
     const y = at.top + at.height / 2;
     const shift = 100 * (document.documentElement.dir === "rtl" ? -1 : 1);
     const pointer = (type: string, pointerId: number, clientX: number, button = 0) =>
-      new PointerEvent(type, { bubbles: true, cancelable: true, pointerId, isPrimary: pointerId === 7, button, clientX, clientY: y });
+      new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        pointerId,
+        isPrimary: pointerId === 7,
+        button,
+        clientX,
+        clientY: y,
+      });
 
-    await userEvent.pointer([{ keys: "[MouseRight>]", target: divider, coords: { clientX: x, clientY: y } }, { coords: { clientX: x + shift, clientY: y } }, { keys: "[/MouseRight]" }]);
+    await userEvent.pointer([
+      { keys: "[MouseRight>]", target: divider, coords: { clientX: x, clientY: y } },
+      { coords: { clientX: x + shift, clientY: y } },
+      { keys: "[/MouseRight]" },
+    ]);
     await settle();
     await expect(divider).toHaveAttribute("aria-valuenow", "30");
 

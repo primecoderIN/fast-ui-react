@@ -63,7 +63,7 @@ export const Fill: Story = {
 
 /** It is a radio group: Tab moves into it at the chosen option, and the arrow keys move and choose at once. */
 export const Keyboard: Story = {
-  ...keyboardFocus("[role=\"radio\"][aria-checked=\"true\"]"),
+  ...keyboardFocus('[role="radio"][aria-checked="true"]'),
 };
 
 /** A click chooses an option; the arrow keys move and choose at once. */

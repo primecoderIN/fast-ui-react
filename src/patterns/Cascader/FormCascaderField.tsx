@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  Controller,
-  type Control,
-  type ControllerProps,
-  type FieldPath,
-  type FieldValues,
-} from "react-hook-form";
+import { Controller, type Control, type ControllerProps, type FieldPath, type FieldValues } from "react-hook-form";
 import { toErrorText } from "../FormField/error-message";
 import { FieldFrame } from "../FormField/FieldFrame";
 import type { FieldOrientation } from "../FormField/field-types";
@@ -15,11 +9,18 @@ import { Cascader, type CascaderProps } from "./Cascader";
 
 export type { CascaderLabels, CascaderOption } from "./Cascader";
 
-export interface FormCascaderFieldProps<TValues extends FieldValues>
-  extends Omit<
-    CascaderProps,
-    "value" | "onValueChange" | "onBlur" | "invalid" | "triggerRef" | "id" | "aria-label" | "aria-labelledby" | "aria-describedby"
-  > {
+export interface FormCascaderFieldProps<TValues extends FieldValues> extends Omit<
+  CascaderProps,
+  | "value"
+  | "onValueChange"
+  | "onBlur"
+  | "invalid"
+  | "triggerRef"
+  | "id"
+  | "aria-label"
+  | "aria-labelledby"
+  | "aria-describedby"
+> {
   control: Control<TValues>;
   name: FieldPath<TValues>;
   label: string;

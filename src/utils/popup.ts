@@ -28,7 +28,6 @@ export const item = [
 ].join(" ");
 
 /** The slot that holds a check mark: empty and fixed-width when the item is not selected. */
-export const indicator =
-  "inline-flex w-4 shrink-0 items-center justify-center text-primary-text [&_svg]:size-4";
+export const indicator = "inline-flex w-4 shrink-0 items-center justify-center text-primary-text [&_svg]:size-4";
 
 export const separator = "my-1 h-px bg-line";

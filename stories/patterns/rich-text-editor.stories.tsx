@@ -40,7 +40,13 @@ const meta = {
       </div>
     );
   },
-  decorators: [(Story) => <div className="max-w-140"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="max-w-140">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof RichTextEditor>;
 
 export default meta;
@@ -109,7 +115,11 @@ export const Keyboard: Story = {
     await expect(field).toHaveFocus();
     await expect(canvas.getByRole("group", { name: "Link" })).toContainElement(field);
     await userEvent.type(field, "/docs{Enter}");
-    await waitFor(() => expect(args.onValueChange).toHaveBeenLastCalledWith('<p><a rel="noopener noreferrer nofollow" href="/docs">Read the docs</a></p>'));
+    await waitFor(() =>
+      expect(args.onValueChange).toHaveBeenLastCalledWith(
+        '<p><a rel="noopener noreferrer nofollow" href="/docs">Read the docs</a></p>',
+      ),
+    );
     await expect(canvas.queryByRole("textbox", { name: "Link address" })).not.toBeInTheDocument();
     // TipTap's focus command defers view.focus() into requestAnimationFrame.
     await waitFor(() => expect(box).toHaveFocus());
@@ -134,7 +144,11 @@ export const Interactions: Story = {
 
     await userEvent.click(canvas.getByRole("button", { name: "Bulleted list" }));
     // TipTap keeps an empty paragraph after a list, so there is always somewhere to carry on writing.
-    await waitFor(() => expect(args.onValueChange).toHaveBeenLastCalledWith(expect.stringContaining("<ul><li><p><strong>Hello</strong></p></li></ul>")));
+    await waitFor(() =>
+      expect(args.onValueChange).toHaveBeenLastCalledWith(
+        expect.stringContaining("<ul><li><p><strong>Hello</strong></p></li></ul>"),
+      ),
+    );
 
     await userEvent.click(canvas.getByRole("button", { name: "Undo" }));
     await waitFor(() => expect(args.onValueChange).toHaveBeenLastCalledWith("<p><strong>Hello</strong></p>"));
@@ -155,7 +169,9 @@ export const LinkInteractions: Story = {
     await expect(field).toHaveFocus();
     await userEvent.type(field, "https://example.com");
     await userEvent.click(canvas.getByRole("button", { name: "Apply" }));
-    await waitFor(() => expect(args.onValueChange).toHaveBeenLastCalledWith(expect.stringContaining('href="https://example.com"')));
+    await waitFor(() =>
+      expect(args.onValueChange).toHaveBeenLastCalledWith(expect.stringContaining('href="https://example.com"')),
+    );
     await expect(canvas.queryByRole("textbox", { name: "Link address" })).not.toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: "Link" })).toHaveAttribute("aria-pressed", "true");
   },
@@ -181,7 +197,9 @@ export const RefusedLinkInteractions: Story = {
     await userEvent.clear(field);
     await expect(field).not.toHaveAttribute("aria-invalid");
     await userEvent.type(field, "https://example.com{Enter}");
-    await waitFor(() => expect(args.onValueChange).toHaveBeenLastCalledWith(expect.stringContaining('href="https://example.com"')));
+    await waitFor(() =>
+      expect(args.onValueChange).toHaveBeenLastCalledWith(expect.stringContaining('href="https://example.com"')),
+    );
     await expect(canvas.queryByRole("textbox", { name: "Link address" })).not.toBeInTheDocument();
   },
 };
@@ -205,14 +223,21 @@ export const LinkAttributes: Story = {
     await userEvent.click(box);
     const mod = modKey();
     await userEvent.keyboard(`{${mod}>}a{/${mod}}{${mod}>}i{/${mod}}`);
-    await waitFor(() => expect(args.onValueChange).toHaveBeenLastCalledWith(expect.stringContaining('<a rel="noopener noreferrer nofollow" href="https://e.com">')));
+    await waitFor(() =>
+      expect(args.onValueChange).toHaveBeenLastCalledWith(
+        expect.stringContaining('<a rel="noopener noreferrer nofollow" href="https://e.com">'),
+      ),
+    );
     await expect(args.onValueChange).toHaveBeenLastCalledWith(expect.not.stringMatching(/class=|target=|title=/));
   },
 };
 
 /** Quotes, code, rules, strikethrough and underline are not in the editor: a value that has them keeps only the text. */
 export const OnlyToolbarElements: Story = {
-  args: { value: "<blockquote><p>Quoted</p></blockquote><pre><code>code()</code></pre><hr><p><s>gone</s> <u>under</u> <code>x</code></p>" },
+  args: {
+    value:
+      "<blockquote><p>Quoted</p></blockquote><pre><code>code()</code></pre><hr><p><s>gone</s> <u>under</u> <code>x</code></p>",
+  },
   play: async ({ canvas, userEvent, args }) => {
     const box = await canvas.findByRole("textbox", { name: "Notes" });
     await waitFor(() => expect(box).toHaveAttribute("contenteditable", "true"));
@@ -221,7 +246,11 @@ export const OnlyToolbarElements: Story = {
     await userEvent.click(box);
     const mod = modKey();
     await userEvent.keyboard(`{${mod}>}a{/${mod}}{${mod}>}i{/${mod}}`);
-    await waitFor(() => expect(args.onValueChange).toHaveBeenLastCalledWith(expect.stringMatching(/Quoted.*code\(\).*gone.*under.*x/)));
-    await expect(args.onValueChange).toHaveBeenLastCalledWith(expect.not.stringMatching(/<(blockquote|pre|code|hr|s|u)[\s>/]/));
+    await waitFor(() =>
+      expect(args.onValueChange).toHaveBeenLastCalledWith(expect.stringMatching(/Quoted.*code\(\).*gone.*under.*x/)),
+    );
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(
+      expect.not.stringMatching(/<(blockquote|pre|code|hr|s|u)[\s>/]/),
+    );
   },
 };

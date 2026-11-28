@@ -56,7 +56,7 @@ describe("gaugeBandColor", () => {
   });
 
   it("does not depend on the order the bands are given in", () => {
-    expect(gaugeBandColor(70, [...bands].reverse())).toBe("amber");
+    expect(gaugeBandColor(70, bands.toReversed())).toBe("amber");
   });
 
   it("has no colour when there are no bands", () => {

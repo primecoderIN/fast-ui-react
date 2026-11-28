@@ -87,7 +87,7 @@ export const Dialog = ({
       }}
     >
       <BaseDialog.Portal>
-        <BaseDialog.Backdrop className="fixed inset-0 z-1100 bg-overlay backdrop-blur-[5px] transition-opacity duration-200 ease-standard data-starting-style:opacity-0 data-ending-style:opacity-0" />
+        <BaseDialog.Backdrop className="fixed inset-0 z-1100 bg-overlay backdrop-blur-[5px] transition-opacity duration-200 ease-standard data-ending-style:opacity-0 data-starting-style:opacity-0" />
         {/* Covers the screen and centres the dialog; the dialog's own body scrolls. */}
         <BaseDialog.Viewport className="fixed inset-0 z-1100 box-border grid place-items-center px-4.5 py-8">
           <BaseDialog.Popup
@@ -103,9 +103,7 @@ export const Dialog = ({
                     {eyebrow}
                   </span>
                 ) : null}
-                <BaseDialog.Title className="m-0 mt-0.75 min-w-0 text-dialog-title text-fg">
-                  {title}
-                </BaseDialog.Title>
+                <BaseDialog.Title className="m-0 mt-0.75 min-w-0 text-dialog-title text-fg">{title}</BaseDialog.Title>
                 {description ? (
                   <BaseDialog.Description className="m-0 mt-0.5 text-caption font-normal text-fg-secondary">
                     {description}

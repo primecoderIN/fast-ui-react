@@ -29,7 +29,10 @@ const meta = {
   },
   args: { label: "Send me a daily summary", size: "medium", onCheckedChange: fn() },
   argTypes: {
-    error: { control: "text", description: "Story only: a validation message, set on the field as react-hook-form sets it." },
+    error: {
+      control: "text",
+      description: "Story only: a validation message, set on the field as react-hook-form sets it.",
+    },
   },
   parameters: { controls: { exclude: ["control", "name"] } },
 } satisfies Meta<Args>;
@@ -97,7 +100,7 @@ export const Disabled: Story = {
 
 /** Tab moves to the box and Space toggles it; a click on the label toggles it too. */
 export const Keyboard: Story = {
-  ...keyboardFocus("[role=\"checkbox\"]"),
+  ...keyboardFocus('[role="checkbox"]'),
 };
 
 /** A click on the label checks the box and Space unchecks it; each change reaches `onCheckedChange`. */

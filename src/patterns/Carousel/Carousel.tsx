@@ -40,7 +40,15 @@ const BASIS = { 1: "basis-full", 2: "basis-1/2", 3: "basis-1/3" } as const;
  * Every slide is in the page for a screen reader. Nothing moves by itself: there is no autoplay. The slides run
  * the way the page reads.
  */
-export const Carousel = ({ children, labels, "aria-label": ariaLabel, slidesPerView = 1, hideIndicators = false, onIndexChange, className }: CarouselProps) => {
+export const Carousel = ({
+  children,
+  labels,
+  "aria-label": ariaLabel,
+  slidesPerView = 1,
+  hideIndicators = false,
+  onIndexChange,
+  className,
+}: CarouselProps) => {
   const slides = Children.toArray(children);
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -87,13 +95,19 @@ export const Carousel = ({ children, labels, "aria-label": ariaLabel, slidesPerV
   };
 
   return (
-    <div role="region" aria-roledescription="carousel" aria-label={ariaLabel} className={cn("flex min-w-0 flex-col gap-3", className)}>
+    <div
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={ariaLabel}
+      className={cn("flex min-w-0 flex-col gap-3", className)}
+    >
       <div className="relative">
         <div
           ref={track}
           // Scrollable, so it takes the keyboard focus: the arrow keys scroll it when no slide has anything to focus.
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable carousel track must be keyboard-focusable
           tabIndex={0}
-          className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-md outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-page [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain rounded-md outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-page [&::-webkit-scrollbar]:hidden"
           onScroll={() => {
             cancelAnimationFrame(frame.current);
             frame.current = requestAnimationFrame(() => {
@@ -103,6 +117,7 @@ export const Carousel = ({ children, labels, "aria-label": ariaLabel, slidesPerV
         >
           {slides.map((slide, at) => (
             <div
+              // oxlint-disable-next-line react/no-array-index-key -- slides are arbitrary ReactNode items without intrinsic ids
               key={at}
               role="group"
               aria-roledescription="slide"

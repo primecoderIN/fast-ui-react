@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  Controller,
-  type Control,
-  type ControllerProps,
-  type FieldPath,
-  type FieldValues,
-} from "react-hook-form";
+import { Controller, type Control, type ControllerProps, type FieldPath, type FieldValues } from "react-hook-form";
 import { toErrorText } from "../FormField/error-message";
 import { FieldFrame } from "../FormField/FieldFrame";
 import type { FieldOrientation } from "../FormField/field-types";
@@ -16,11 +10,18 @@ import { DateRangePicker, type DateRangePickerProps } from "./DateRangePicker";
 
 export type { DateRangePickerLabels } from "./DateRangePicker";
 
-export interface FormDateRangeFieldProps<TValues extends FieldValues>
-  extends Omit<
-    DateRangePickerProps,
-    "value" | "onValueChange" | "onBlur" | "invalid" | "triggerRef" | "id" | "aria-label" | "aria-labelledby" | "aria-describedby"
-  > {
+export interface FormDateRangeFieldProps<TValues extends FieldValues> extends Omit<
+  DateRangePickerProps,
+  | "value"
+  | "onValueChange"
+  | "onBlur"
+  | "invalid"
+  | "triggerRef"
+  | "id"
+  | "aria-label"
+  | "aria-labelledby"
+  | "aria-describedby"
+> {
   control: Control<TValues>;
   name: FieldPath<TValues>;
   label: string;

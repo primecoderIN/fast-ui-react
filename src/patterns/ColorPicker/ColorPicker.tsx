@@ -105,7 +105,10 @@ export const ColorPicker = ({
         disabled={disabled}
         {...nameProps}
         {...(ariaDescribedBy ? { "aria-describedby": ariaDescribedBy } : {})}
-        className={cn(fieldControl({ size }), "cursor-pointer justify-start gap-2.5 data-popup-open:border-primary-active")}
+        className={cn(
+          fieldControl({ size }),
+          "cursor-pointer justify-start gap-2.5 data-popup-open:border-primary-active",
+        )}
         data-invalid={invalid || undefined}
         data-disabled={disabled || undefined}
         onBlur={() => {
@@ -196,7 +199,9 @@ const ColorPanel = ({ value, labels, swatches, onChange }: ColorPanelProps) => {
   };
 
   // Each swatch once: two that are the same colour written differently ("#FFF", "#ffffff") are one choice.
-  const swatchColors = [...new Set((swatches ?? []).map((swatch) => parseHex(swatch)).filter((color): color is string => color !== null))];
+  const swatchColors = [
+    ...new Set((swatches ?? []).map((swatch) => parseHex(swatch)).filter((color): color is string => color !== null)),
+  ];
 
   // Left to right for the page and for Base UI: the hue slider takes its direction from DirectionProvider, not from
   // `dir`, and would run from the right (and ArrowRight lower the hue) on a right-to-left page.
@@ -246,7 +251,10 @@ const ColorPanel = ({ value, labels, swatches, onChange }: ColorPanelProps) => {
         >
           <BaseSlider.Control className="flex w-full touch-none items-center py-1.5 select-none">
             <BaseSlider.Track className="relative h-2.5 w-full rounded-pill" style={{ backgroundImage: HUE_GRADIENT }}>
-              <BaseSlider.Thumb aria-label={labels.hue} className={cn(SLIDER_THUMB, "cursor-grab data-dragging:cursor-grabbing")} />
+              <BaseSlider.Thumb
+                aria-label={labels.hue}
+                className={cn(SLIDER_THUMB, "cursor-grab data-dragging:cursor-grabbing")}
+              />
             </BaseSlider.Track>
           </BaseSlider.Control>
         </BaseSlider.Root>

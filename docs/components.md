@@ -1322,7 +1322,7 @@ import { EmptyState } from "@primecoderin/fast-ui-react";
 | --- | --- | --- | --- |
 | `title` * | `string` |  | What the view has none of, e.g. "No projects yet". |
 | `description` | `string` |  | A line under the title: why, or what to do next. |
-| `icon` | `ReactNode` | `<Search />` | The glyph on the disc or tile. Default a magnifying glass. |
+| `icon` | `ReactNode` | `DEFAULT_ICON` | The glyph on the disc or tile. Default a magnifying glass. |
 | `tone` | `ToneName` | `"neutral"` | The disc's colour, for `variant="page"`. Default neutral. |
 | `action` | `ReactNode` |  | An optional call to action, e.g. a "Clear filters" button. |
 | `announce` | `"polite" \| "assertive"` | `"polite"` | The live region it is. "polite" (default) is a status region (`role="status"`): a change to its text while it is shown is announced at the next pause, but one that appears with its text is often not announced at all. "assertive", for a failure, is an alert (`role="alert"`), which is announced when it appears. |
@@ -1408,7 +1408,7 @@ import { List } from "@primecoderin/fast-ui-react";
 | `items` * | `readonly ListItem[]` |  |  |
 | `aria-label` * | `string` |  | Accessible name of the list (of the group, when rows can be chosen). |
 | `selection` | `"none" \| "multiple" \| "single"` | `"none"` | Whether rows can be chosen: none (default), one (a choice, like radio buttons), or several (like checkboxes). |
-| `value` | `readonly string[]` | `[]` | The `id`s of the chosen rows. For `single` it holds one at most. |
+| `value` | `readonly string[]` | `EMPTY_VALUES` | The `id`s of the chosen rows. For `single` it holds one at most. |
 | `onValueChange` | `((value: string[]) => void)` |  | Called with the `id`s of the chosen rows. |
 | `dividers` | `boolean` | `true` | A rule between the rows. |
 | `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
@@ -1839,7 +1839,7 @@ import { TagsInput } from "@primecoderin/fast-ui-react";
 | `value` * | `readonly string[]` |  | The tags, in the order they were added. |
 | `onValueChange` * | `(value: string[]) => void` |  | Called with the new list of tags. |
 | `labels` * | `TagsInputLabels` |  | Every text it shows or announces, in the user's language (the library has no built-in text). |
-| `separators` | `readonly string[]` | `[","]` | The characters that end a tag as they are typed or pasted, besides Enter. Default `[","]`. Pasted text is split at them, so pasting "a, b, c" adds three tags. |
+| `separators` | `readonly string[]` | `DEFAULT_SEPARATORS` | The characters that end a tag as they are typed or pasted, besides Enter. Default `[","]`. Pasted text is split at them, so pasting "a, b, c" adds three tags. |
 | `allowDuplicates` | `boolean` | `false` | Let the same tag be added twice. By default a tag already in the list is not added again. |
 | `maxTags` | `number` |  | The most tags the list takes; the input stops adding past it. |
 | `isValidTag` | `((tag: string) => boolean)` |  | Returns false for a tag that must not be added (an email address that is not one); the text stays in the input. |
@@ -2064,7 +2064,7 @@ import { TreeView } from "@primecoderin/fast-ui-react";
 | `selected` | `string \| null` | `null` | The `id` of the chosen item, or null for none. |
 | `onSelectedChange` | `((id: string) => void)` |  | Called with the `id` of the item the person chooses. |
 | `expanded` | `readonly string[]` |  | The `id`s of the open branches. Leave it out to let the tree keep its own. |
-| `defaultExpanded` | `readonly string[]` | `[]` | The `id`s of the branches that start open, when the tree keeps its own. |
+| `defaultExpanded` | `readonly string[]` | `EMPTY_EXPANDED` | The `id`s of the branches that start open, when the tree keeps its own. |
 | `onExpandedChange` | `((expanded: string[]) => void)` |  | Called with the `id`s of the open branches. |
 | `className` | `string` |  | Extra classes for the tree. Merged last. |
 

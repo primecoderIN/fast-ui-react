@@ -49,7 +49,13 @@ const meta = {
       </div>
     );
   },
-  decorators: [(Story) => <div className="w-72"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="w-72">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof TreeView>;
 
 export default meta;
@@ -122,7 +128,13 @@ export const DisabledBranchInteractions: Story = {
   tags: ["!autodocs"],
   args: {
     items: [
-      { id: "archive", label: "archive", icon: <Folder />, disabled: true, children: [{ id: "old", label: "old.md", icon: <File /> }] },
+      {
+        id: "archive",
+        label: "archive",
+        icon: <Folder />,
+        disabled: true,
+        children: [{ id: "old", label: "old.md", icon: <File /> }],
+      },
       { id: "notes", label: "notes.md", icon: <File /> },
     ],
   },

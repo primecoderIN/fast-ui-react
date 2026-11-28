@@ -250,7 +250,9 @@ const PhoneControl = forwardRef<HTMLInputElement, PhoneControlProps>(
           <Combobox.Portal>
             <Combobox.Positioner className={popup.positioner} sideOffset={6} align="start">
               {/* Long (every country), so it is a scrolling list of about eight rows, not the whole screen. */}
-              <Combobox.Popup className={cn(popup.popup, "w-72 max-w-(--available-width) max-h-[min(20rem,var(--available-height))]")}>
+              <Combobox.Popup
+                className={cn(popup.popup, "max-h-[min(20rem,var(--available-height))] w-72 max-w-(--available-width)")}
+              >
                 <Combobox.Empty className="px-2 py-1.5 text-body-sm text-fg-secondary empty:hidden">
                   {labels.noMatches}
                 </Combobox.Empty>

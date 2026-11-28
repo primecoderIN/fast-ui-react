@@ -20,13 +20,22 @@ const meta = {
     children: (
       <ul className="flex flex-col gap-1 p-1">
         <li className="flex items-center justify-between gap-6 text-body-sm text-fg-body">
-          Jane Doe <StatusBadge tone="success" size="small">Approved</StatusBadge>
+          Jane Doe{" "}
+          <StatusBadge tone="success" size="small">
+            Approved
+          </StatusBadge>
         </li>
         <li className="flex items-center justify-between gap-6 text-body-sm text-fg-body">
-          John Smith <StatusBadge tone="info" size="small">Reviewing</StatusBadge>
+          John Smith{" "}
+          <StatusBadge tone="info" size="small">
+            Reviewing
+          </StatusBadge>
         </li>
         <li className="flex items-center justify-between gap-6 text-body-sm text-fg-body">
-          Alex Lee <StatusBadge tone="error" size="small">Declined</StatusBadge>
+          Alex Lee{" "}
+          <StatusBadge tone="error" size="small">
+            Declined
+          </StatusBadge>
         </li>
       </ul>
     ),
@@ -48,7 +57,7 @@ export const Playground: Story = {};
 
 /** Tab reaches the trigger, which is a button: Enter or Space opens the card without moving focus, and Escape closes it. Keyboard focus alone does not open it. */
 export const Keyboard: Story = {
-  ...keyboardFocus("[role=\"button\"]"),
+  ...keyboardFocus('[role="button"]'),
 };
 
 /**

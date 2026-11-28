@@ -67,7 +67,7 @@ export const Large: Story = {
 
 /** Tab moves into the tab row at the selected tab. The arrow keys move between tabs (mirrored in right to left), and Enter or Space selects the focused tab. A disabled tab takes focus, so it can be found, but cannot be selected. */
 export const Keyboard: Story = {
-  ...keyboardFocus("[role=\"tab\"][aria-selected=\"true\"]"),
+  ...keyboardFocus('[role="tab"][aria-selected="true"]'),
 };
 
 /**

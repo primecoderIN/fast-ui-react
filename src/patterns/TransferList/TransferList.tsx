@@ -56,6 +56,8 @@ export interface TransferListProps {
   className?: string | undefined;
 }
 
+const movable = (list: readonly TransferListItem[]) => list.filter((item) => !item.disabled);
+
 /**
  * Two lists with the items between them moved by buttons: pick from what is available into what is chosen. Tick
  * items in either list and press the arrow; the double arrows move every item that can move. For a few options,
@@ -79,8 +81,8 @@ export const TransferList = ({
   const available = items.filter((item) => !chosenSet.has(item.id));
   // The chosen list keeps the order they were added in; an id with no item (removed from `items`) is left out.
   const chosen = value.flatMap((id) => items.filter((item) => item.id === id));
-  const tickedIn = (list: readonly TransferListItem[]) => list.filter((item) => ticked.includes(item.id) && !item.disabled);
-  const movable = (list: readonly TransferListItem[]) => list.filter((item) => !item.disabled);
+  const tickedIn = (list: readonly TransferListItem[]) =>
+    list.filter((item) => ticked.includes(item.id) && !item.disabled);
 
   const toggle = (id: string, on: boolean) => {
     setTicked(on ? [...ticked, id] : ticked.filter((other) => other !== id));
@@ -108,7 +110,12 @@ export const TransferList = ({
           const labelId = `${idPrefix}-${side}-${String(index)}`;
           return (
             <li key={item.id}>
-              <label className={cn("flex cursor-pointer items-center gap-2.5 px-3 py-2 text-body-sm text-fg hover:bg-subtle", (item.disabled || disabled) && "cursor-not-allowed opacity-48")}>
+              <label
+                className={cn(
+                  "flex cursor-pointer items-center gap-2.5 px-3 py-2 text-body-sm text-fg hover:bg-subtle",
+                  (item.disabled || disabled) && "cursor-not-allowed opacity-48",
+                )}
+              >
                 <CheckboxBox
                   checked={ticked.includes(item.id)}
                   disabled={(item.disabled ?? false) || disabled}
@@ -137,10 +144,46 @@ export const TransferList = ({
     >
       {list("available", labels.available, available)}
       <div className="flex shrink-0 flex-col justify-center gap-1.5">
-        <Button variant="secondary" size="small" aria-label={labels.moveAllToChosen} disabled={disabled || movable(available).length === 0} icon={<ChevronsRight className="rtl:rotate-180" />} onClick={() => { add(movable(available)); }} />
-        <Button variant="secondary" size="small" aria-label={labels.moveToChosen} disabled={disabled || tickedIn(available).length === 0} icon={<ChevronRight className="rtl:rotate-180" />} onClick={() => { add(tickedIn(available)); }} />
-        <Button variant="secondary" size="small" aria-label={labels.moveToAvailable} disabled={disabled || tickedIn(chosen).length === 0} icon={<ChevronRight className="rotate-180 rtl:rotate-0" />} onClick={() => { remove(tickedIn(chosen)); }} />
-        <Button variant="secondary" size="small" aria-label={labels.moveAllToAvailable} disabled={disabled || movable(chosen).length === 0} icon={<ChevronsRight className="rotate-180 rtl:rotate-0" />} onClick={() => { remove(movable(chosen)); }} />
+        <Button
+          variant="secondary"
+          size="small"
+          aria-label={labels.moveAllToChosen}
+          disabled={disabled || movable(available).length === 0}
+          icon={<ChevronsRight className="rtl:rotate-180" />}
+          onClick={() => {
+            add(movable(available));
+          }}
+        />
+        <Button
+          variant="secondary"
+          size="small"
+          aria-label={labels.moveToChosen}
+          disabled={disabled || tickedIn(available).length === 0}
+          icon={<ChevronRight className="rtl:rotate-180" />}
+          onClick={() => {
+            add(tickedIn(available));
+          }}
+        />
+        <Button
+          variant="secondary"
+          size="small"
+          aria-label={labels.moveToAvailable}
+          disabled={disabled || tickedIn(chosen).length === 0}
+          icon={<ChevronRight className="rotate-180 rtl:rotate-0" />}
+          onClick={() => {
+            remove(tickedIn(chosen));
+          }}
+        />
+        <Button
+          variant="secondary"
+          size="small"
+          aria-label={labels.moveAllToAvailable}
+          disabled={disabled || movable(chosen).length === 0}
+          icon={<ChevronsRight className="rotate-180 rtl:rotate-0" />}
+          onClick={() => {
+            remove(movable(chosen));
+          }}
+        />
       </div>
       {list("chosen", labels.chosen, chosen)}
     </div>

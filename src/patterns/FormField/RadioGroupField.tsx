@@ -87,7 +87,7 @@ export const RadioGroupField = ({
           <RadioGroup
             value={value}
             onValueChange={(next) => {
-              onValueChange(String(next));
+              onValueChange(next);
             }}
             inputRef={inputRef}
             aria-required={required || undefined}

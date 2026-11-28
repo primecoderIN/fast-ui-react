@@ -52,9 +52,14 @@ export const WithHint: Story = {
 export const Invalid: Story = {
   args: { required: true, errorMessage: "Project name is required" },
   play: async ({ canvas, canvasElement }) => {
-    await expectFieldError(canvasElement, canvas.getByRole("textbox", { name: "Project name" }), "Project name is required", {
-      required: true,
-    });
+    await expectFieldError(
+      canvasElement,
+      canvas.getByRole("textbox", { name: "Project name" }),
+      "Project name is required",
+      {
+        required: true,
+      },
+    );
   },
 };
 
@@ -65,7 +70,9 @@ export const Invalid: Story = {
 export const WithSuccess: Story = {
   args: { label: "Username", value: "jane.doe", successMessage: "This username is available" },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("textbox", { name: "Username" })).toHaveAccessibleDescription("This username is available");
+    await expect(canvas.getByRole("textbox", { name: "Username" })).toHaveAccessibleDescription(
+      "This username is available",
+    );
     await expect(canvas.getByRole("status")).toHaveTextContent("This username is available");
   },
 };
@@ -94,7 +101,9 @@ export const SuccessRegionInteractions: Story = {
     await userEvent.type(canvas.getByRole("textbox", { name: "Username" }), "jane");
     await expect(canvas.getByRole("status")).toBe(region);
     await expect(region).toHaveTextContent("This username is available");
-    await expect(canvas.getByRole("textbox", { name: "Username" })).toHaveAccessibleDescription("This username is available");
+    await expect(canvas.getByRole("textbox", { name: "Username" })).toHaveAccessibleDescription(
+      "This username is available",
+    );
   },
 };
 

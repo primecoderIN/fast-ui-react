@@ -42,11 +42,7 @@ export const FloatingActionButton = ({
   position = "bottom-end",
   className,
 }: FloatingActionButtonProps) => {
-  const place = cn(
-    "fixed bottom-6 z-(--fast-z-sticky)",
-    position === "bottom-end" ? "end-6" : "start-6",
-    className,
-  );
+  const place = cn("fixed bottom-6 z-(--fast-z-sticky)", position === "bottom-end" ? "end-6" : "start-6", className);
   const content = (
     <>
       {icon}
@@ -63,7 +59,12 @@ export const FloatingActionButton = ({
             {content}
           </BaseMenu.Trigger>
           <BaseMenu.Portal>
-            <BaseMenu.Positioner className={popup.positioner} side="top" align={position === "bottom-end" ? "end" : "start"} sideOffset={10}>
+            <BaseMenu.Positioner
+              className={popup.positioner}
+              side="top"
+              align={position === "bottom-end" ? "end" : "start"}
+              sideOffset={10}
+            >
               <BaseMenu.Popup className={MENU_POPUP}>{actions}</BaseMenu.Popup>
             </BaseMenu.Positioner>
           </BaseMenu.Portal>

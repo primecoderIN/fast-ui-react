@@ -14,7 +14,8 @@ const hydrate = async (key: string, html: string, element: ReactElement, problem
   container.innerHTML = html;
   try {
     const root = hydrateRoot(container, element, {
-      onRecoverableError: (error) => problems.push(`${key}: ${String((error as Error).message ?? error).slice(0, 300)}`),
+      onRecoverableError: (error) =>
+        problems.push(`${key}: ${(error instanceof Error ? error.message : String(error)).slice(0, 300)}`),
     });
     await new Promise((resolve) => setTimeout(resolve, 30));
     root.unmount();
@@ -28,7 +29,8 @@ it("hydrates every story's server HTML without a mismatch", async () => {
   const problems: string[] = [];
   const original = console.error;
   let current = "";
-  console.error = (...args: unknown[]) => problems.push(`${current}: console.error ${args.map(String).join(" ").slice(0, 300)}`);
+  console.error = (...args: unknown[]) =>
+    problems.push(`${current}: console.error ${args.map(String).join(" ").slice(0, 300)}`);
   try {
     current = "control";
     const control: string[] = [];

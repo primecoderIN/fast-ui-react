@@ -5,7 +5,12 @@ import { Home, Package, PanelLeft, Settings } from "lucide-react";
 import { AppShell, Button, Container, SideNav, Stack, Typography } from "@/design-system";
 import { findOpenPopup } from "../popup";
 
-const labels = { navigation: "Main navigation", openNavigation: "Open menu", closeNavigation: "Close menu", skipToContent: "Skip to content" };
+const labels = {
+  navigation: "Main navigation",
+  openNavigation: "Open menu",
+  closeNavigation: "Close menu",
+  skipToContent: "Skip to content",
+};
 
 // The app keeps the drawer's state and the bar's width; the story does the same.
 const meta = {
@@ -21,8 +26,12 @@ const meta = {
         aria-label="Main"
         current="orders"
         collapsed={collapsed}
-        onNavigate={() => { setNavOpen(false); }}
-        onExpandRequest={() => { setCollapsed(false); }}
+        onNavigate={() => {
+          setNavOpen(false);
+        }}
+        onExpandRequest={() => {
+          setCollapsed(false);
+        }}
         sections={[
           {
             id: "main",
@@ -51,7 +60,9 @@ const meta = {
               aria-label="Collapse navigation"
               aria-pressed={collapsed}
               className="hidden md:inline-flex"
-              onClick={() => { setCollapsed(!collapsed); }}
+              onClick={() => {
+                setCollapsed(!collapsed);
+              }}
             />
             <span className="text-body font-semibold">Acme</span>
           </>
@@ -59,8 +70,12 @@ const meta = {
       >
         <Container>
           <Stack gap={4} className="py-6">
-            <Typography as="h1" variant="h2">Orders</Typography>
-            <p className="m-0 text-body-sm text-fg-body">The page scrolls under the header; the navigation stays beside it.</p>
+            <Typography as="h1" variant="h2">
+              Orders
+            </Typography>
+            <p className="m-0 text-body-sm text-fg-body">
+              The page scrolls under the header; the navigation stays beside it.
+            </p>
           </Stack>
         </Container>
       </AppShell>

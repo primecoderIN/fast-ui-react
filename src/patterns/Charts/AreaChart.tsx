@@ -1,6 +1,14 @@
 "use client";
 
-import { Area, AreaChart as RechartsAreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Area,
+  AreaChart as RechartsAreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import {
   AXIS_LINE,
   AXIS_TICK,
@@ -55,18 +63,54 @@ export const AreaChart = ({
       {...(className ? { className } : {})}
       legend={
         hideLegend ? null : (
-          <ChartLegend items={series.map((item, index) => ({ label: item.label, color: seriesColor(index, item.color), line: { dash: seriesDash(index) } }))} />
+          <ChartLegend
+            items={series.map((item, index) => ({
+              label: item.label,
+              color: seriesColor(index, item.color),
+              line: { dash: seriesDash(index) },
+            }))}
+          />
         )
       }
-      table={<ChartDataTable caption={ariaLabel} data={data} xKey={xKey} xLabel={xLabel} series={series} formatX={formatX} formatValue={formatValue} />}
+      table={
+        <ChartDataTable
+          caption={ariaLabel}
+          data={data}
+          xKey={xKey}
+          xLabel={xLabel}
+          series={series}
+          formatX={formatX}
+          formatValue={formatValue}
+        />
+      }
     >
       <ResponsiveContainer width="100%" height="100%">
         {/* A new font draws the chart again, so the value axis is measured in it; only the first drawing grows. */}
-        <RechartsAreaChart key={font.version} data={[...data]} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} accessibilityLayer={false}>
+        <RechartsAreaChart
+          key={font.version}
+          data={[...data]}
+          margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
+          accessibilityLayer={false}
+        >
           {hideGrid ? null : <CartesianGrid vertical={false} stroke={GRID_STROKE} />}
-          <XAxis dataKey={xKey} tickLine={false} axisLine={AXIS_LINE} tick={AXIS_TICK} {...(formatX ? { tickFormatter: formatX } : {})} />
-          <YAxis width="auto" tickLine={false} axisLine={false} tick={AXIS_TICK} {...(formatValue ? { tickFormatter: formatValue } : {})} />
-          <Tooltip cursor={CURSOR_STROKE} content={(props) => <ChartTooltip {...props} formatLabel={formatX} formatValue={formatValue} />} />
+          <XAxis
+            dataKey={xKey}
+            tickLine={false}
+            axisLine={AXIS_LINE}
+            tick={AXIS_TICK}
+            {...(formatX ? { tickFormatter: formatX } : {})}
+          />
+          <YAxis
+            width="auto"
+            tickLine={false}
+            axisLine={false}
+            tick={AXIS_TICK}
+            {...(formatValue ? { tickFormatter: formatValue } : {})}
+          />
+          <Tooltip
+            cursor={CURSOR_STROKE}
+            content={(props) => <ChartTooltip {...props} formatLabel={formatX} formatValue={formatValue} />}
+          />
           {series.map((item, index) => (
             <Area
               key={item.key}

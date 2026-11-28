@@ -29,6 +29,6 @@ export const gaugeFraction = (value: number, min: number, max: number): number =
  */
 export const gaugeBandColor = (value: number, bands: readonly GaugeBand[]): string | undefined => {
   if (bands.length === 0) return undefined;
-  const sorted = [...bands].sort((a, b) => a.upTo - b.upTo);
+  const sorted = bands.toSorted((a, b) => a.upTo - b.upTo);
   return (sorted.find((band) => value <= band.upTo) ?? sorted[sorted.length - 1])?.color;
 };

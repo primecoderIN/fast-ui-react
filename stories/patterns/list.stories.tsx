@@ -5,7 +5,17 @@ import { FileText, MoreHorizontal } from "lucide-react";
 import { Button, List, type ListItem } from "@/design-system";
 
 /** A link that goes nowhere: a click in a story must not change the page's address. */
-const stay = (href: string) => <a href={href} onClick={(event) => { event.preventDefault(); }} />;
+const stay = (href: string) => (
+  // oxlint-disable-next-line jsx-a11y/anchor-has-content -- Base UI render prop injects link children at runtime
+  <a
+    href={href}
+    onClick={(event) => {
+      event.preventDefault();
+    }}
+  />
+);
+
+const EMPTY_VALUES: readonly string[] = [];
 
 const icon = <FileText className="size-5 text-fg-secondary" />;
 const ITEMS: readonly ListItem[] = [
@@ -19,7 +29,7 @@ const meta = {
   title: "Patterns/List",
   component: List,
   args: { "aria-label": "People", items: ITEMS, onValueChange: fn() },
-  render: function Render({ value: initial = [], onValueChange, ...args }) {
+  render: function Render({ value: initial = EMPTY_VALUES, onValueChange, ...args }) {
     const [value, setValue] = useState<readonly string[]>(initial);
     return (
       <div className="flex flex-col gap-3">
@@ -31,11 +41,19 @@ const meta = {
             onValueChange?.(next);
           }}
         />
-        {args.selection && args.selection !== "none" ? <code className="text-caption text-fg-secondary">value: {JSON.stringify(value)}</code> : null}
+        {args.selection && args.selection !== "none" ? (
+          <code className="text-caption text-fg-secondary">value: {JSON.stringify(value)}</code>
+        ) : null}
       </div>
     );
   },
-  decorators: [(Story) => <div className="max-w-100 rounded-lg border border-line bg-surface"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="max-w-100 rounded-lg border border-line bg-surface">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof List>;
 
 export default meta;
@@ -53,7 +71,14 @@ export const WithActions: Story = {
   args: {
     items: ITEMS.map((item) => ({
       ...item,
-      trailing: <Button variant="icon" size="small" aria-label={`More about ${String(item.primary)}`} icon={<MoreHorizontal />} />,
+      trailing: (
+        <Button
+          variant="icon"
+          size="small"
+          aria-label={`More about ${typeof item.primary === "string" ? item.primary : item.id}`}
+          icon={<MoreHorizontal />}
+        />
+      ),
     })),
   },
   play: async ({ canvas }) => {
@@ -63,7 +88,16 @@ export const WithActions: Story = {
 
 /** A row with `href` (or `render`, the app's router link) is a link. */
 export const Links: Story = {
-  args: { items: ITEMS.map((item) => ({ ...item, render: stay(`#${item.id}`) })) },
+  args: {
+    items: ITEMS.map(({ id, primary, secondary, leading, disabled }) => ({
+      id,
+      primary,
+      secondary,
+      leading,
+      disabled,
+      render: stay(`#${id}`),
+    })),
+  },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: /Ada Lovelace/ })).toHaveAttribute("href", "#ada");
   },

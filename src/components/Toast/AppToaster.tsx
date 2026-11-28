@@ -76,7 +76,7 @@ const ToastList = ({ labels }: { labels: ToastLabels }) => {
         </div>
         <Toast.Close
           aria-label={labels.dismiss}
-          className="absolute inset-e-2.25 top-2.5 inline-flex size-6.25 items-center justify-center rounded-[7px] border-0 bg-transparent p-0 text-fg-tertiary transition-colors duration-150 ease-standard hover:bg-subtle hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus [&_svg]:size-3.25"
+          className="absolute inset-e-2.25 top-2.5 inline-flex size-6.25 items-center justify-center rounded-[7px] border-0 bg-transparent p-0 text-fg-tertiary transition-colors duration-150 ease-standard hover:bg-subtle hover:text-fg focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none [&_svg]:size-3.25"
         >
           <X aria-hidden="true" />
         </Toast.Close>
@@ -86,7 +86,7 @@ const ToastList = ({ labels }: { labels: ToastLabels }) => {
           key={toast.updateKey}
           aria-hidden="true"
           className={cn(
-            "absolute inset-x-0 bottom-0 h-0.75 origin-left animate-toast-life rtl:origin-right group-data-expanded/toast:[animation-play-state:paused]",
+            "absolute inset-x-0 bottom-0 h-0.75 origin-left animate-toast-life group-data-expanded/toast:[animation-play-state:paused] rtl:origin-right",
             tone.bar,
           )}
         />

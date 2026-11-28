@@ -77,13 +77,13 @@ export const TextAreaField = ({
       {...(errorMessage === undefined ? {} : { errorMessage })}
     >
       <Field.Control
-        // Field.Control is typed for an <input>; here it renders the <textarea> the ref points to.
-        ref={inputRef as Ref<HTMLInputElement> | undefined}
+        // Field.Control renders the <textarea> the ref points to.
+        ref={inputRef}
         render={<textarea rows={rows} />}
         className={cn(
           fieldControl({ size }),
           "block min-h-19 resize-y py-2.5 placeholder:text-fg-tertiary",
-          "data-[resize=none]:resize-none data-[resize=horizontal]:resize-x data-[resize=both]:resize",
+          "data-[resize=both]:resize data-[resize=horizontal]:resize-x data-[resize=none]:resize-none",
         )}
         data-resize={resize}
         data-invalid={isInvalid || undefined}

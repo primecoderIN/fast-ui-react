@@ -43,18 +43,17 @@ export interface SpinnerProps {
 export const Spinner = ({ size, label, inherit = false, className }: SpinnerProps) => {
   const hasLabel = Boolean(label);
   // Whether the region has been on the page long enough to take its label.
-  const [isReady, setIsReady] = useState(false);
+  const [ready, setReady] = useState(false);
+  const isReady = hasLabel && ready;
 
   useEffect(() => {
-    if (!hasLabel) {
-      setIsReady(false);
-      return;
-    }
+    if (!hasLabel) return;
     const timer = setTimeout(() => {
-      setIsReady(true);
+      setReady(true);
     }, LABEL_DELAY_MS);
     return () => {
       clearTimeout(timer);
+      setReady(false);
     };
   }, [hasLabel]);
 

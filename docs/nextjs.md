@@ -66,4 +66,5 @@ could leave its declaration (see [Theme, branding and tokens](theming.md)). Unde
 Content-Security-Policy, give the `<style>` the same `nonce` as the provider. For `themeMode="system"`, the server
 cannot know the system's setting; a small inline script in `<head>` (with the nonce) can set `data-theme` from
 `matchMedia("(prefers-color-scheme: dark)")` before the first paint.
+
 - **In the Pages Router**, import the stylesheet and wrap the app in the provider in `pages/_app.tsx`.

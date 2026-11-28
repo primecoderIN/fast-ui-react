@@ -57,7 +57,12 @@ export default mergeConfig(
         // `hydrate`, which needs the HTML it writes, so the two run one after the other, never in one `vitest` call.
         {
           extends: true,
-          test: { name: "ssr", include: ["tests/ssr/server-render.test.tsx"], environment: "node", testTimeout: 120_000 },
+          test: {
+            name: "ssr",
+            include: ["tests/ssr/server-render.test.tsx"],
+            environment: "node",
+            testTimeout: 120_000,
+          },
         },
         // That HTML hydrated in Chromium; any mismatch fails. The browser's clock is 12 hours behind UTC and the
         // server render's 14 ahead, so output that depends on today's date cannot match by luck.

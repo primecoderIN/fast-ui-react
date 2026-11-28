@@ -44,10 +44,7 @@ export const Menu = ({ trigger, children, align = "end", size = "default" }: Men
     <BaseMenu.Trigger render={trigger} />
     <BaseMenu.Portal>
       <BaseMenu.Positioner className={popup.positioner} sideOffset={6} align={align}>
-        <BaseMenu.Popup
-          className={MENU_POPUP}
-          data-size={size}
-        >
+        <BaseMenu.Popup className={MENU_POPUP} data-size={size}>
           {children}
         </BaseMenu.Popup>
       </BaseMenu.Positioner>
@@ -142,7 +139,13 @@ interface MenuCheckboxItemProps {
 }
 
 /** An option that is on or off, with a check at the end edge while it is on ("Show grid", "Word wrap"). */
-export const MenuCheckboxItem = ({ checked, onCheckedChange, children, disabled, closeOnClick = false }: MenuCheckboxItemProps) => (
+export const MenuCheckboxItem = ({
+  checked,
+  onCheckedChange,
+  children,
+  disabled,
+  closeOnClick = false,
+}: MenuCheckboxItemProps) => (
   <BaseMenu.CheckboxItem
     checked={checked}
     onCheckedChange={(next) => {
@@ -189,7 +192,9 @@ interface MenuGroupProps {
 /** Items under a small heading: "Sort by", "View". */
 export const MenuGroup = ({ label, children }: MenuGroupProps) => (
   <BaseMenu.Group>
-    <BaseMenu.GroupLabel className="px-2.5 pt-1.5 pb-1 text-caption font-semibold text-fg-secondary">{label}</BaseMenu.GroupLabel>
+    <BaseMenu.GroupLabel className="px-2.5 pt-1.5 pb-1 text-caption font-semibold text-fg-secondary">
+      {label}
+    </BaseMenu.GroupLabel>
     {children}
   </BaseMenu.Group>
 );

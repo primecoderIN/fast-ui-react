@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  Controller,
-  type Control,
-  type ControllerProps,
-  type FieldPath,
-  type FieldValues,
-} from "react-hook-form";
+import { Controller, type Control, type ControllerProps, type FieldPath, type FieldValues } from "react-hook-form";
 import { toErrorText } from "../FormField/error-message";
 import { FieldFrame } from "../FormField/FieldFrame";
 import type { FieldOrientation } from "../FormField/field-types";
@@ -15,11 +9,19 @@ import { MentionsInput, type MentionsInputProps } from "./MentionsInput";
 
 export type { MentionSuggestion } from "./MentionsInput";
 
-export interface FormMentionsFieldProps<TValues extends FieldValues>
-  extends Omit<
-    MentionsInputProps,
-    "value" | "onValueChange" | "onBlur" | "invalid" | "inputRef" | "id" | "aria-label" | "aria-labelledby" | "aria-describedby" | "className"
-  > {
+export interface FormMentionsFieldProps<TValues extends FieldValues> extends Omit<
+  MentionsInputProps,
+  | "value"
+  | "onValueChange"
+  | "onBlur"
+  | "invalid"
+  | "inputRef"
+  | "id"
+  | "aria-label"
+  | "aria-labelledby"
+  | "aria-describedby"
+  | "className"
+> {
   control: Control<TValues>;
   name: FieldPath<TValues>;
   label: string;

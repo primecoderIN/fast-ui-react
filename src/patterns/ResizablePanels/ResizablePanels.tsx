@@ -59,7 +59,10 @@ export const ResizablePanels = ({
   // stay keep their size and the sizes are scaled to add up to 100 again.
   const [own, setOwn] = useState(() => ({
     ids: panels.map((panel) => panel.id),
-    sizes: normalizeSizes(panels.length, panels.map((panel) => panel.defaultSize)),
+    sizes: normalizeSizes(
+      panels.length,
+      panels.map((panel) => panel.defaultSize),
+    ),
   }));
   const ownSizes = sameIds(own.ids, panels) ? own.sizes : reconcileSizes(own, panels);
   const sizes = controlled ? normalizeSizes(panels.length, controlled) : ownSizes;
@@ -164,11 +167,11 @@ export const ResizablePanels = ({
                 aria-valuemax={Math.round(max)}
                 tabIndex={0}
                 className={cn(
-                  "relative shrink-0 touch-none bg-line outline-none transition-colors hover:bg-primary focus-visible:bg-primary",
+                  "relative shrink-0 touch-none bg-line transition-colors outline-none hover:bg-primary focus-visible:bg-primary",
                   isVertical ? "h-px cursor-row-resize" : "w-px cursor-col-resize",
                   // A wider strip to grab than the line that is drawn.
                   "before:absolute before:content-['']",
-                  isVertical ? "before:inset-x-0 before:-inset-y-1.5" : "before:inset-y-0 before:-inset-x-1.5",
+                  isVertical ? "before:inset-x-0 before:-inset-y-1.5" : "before:-inset-x-1.5 before:inset-y-0",
                   "focus-visible:ring-2 focus-visible:ring-focus",
                 )}
                 onKeyDown={(event) => {

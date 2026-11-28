@@ -6,17 +6,7 @@ import { cn } from "../../utils/cn";
 
 /** The type scale of the design foundation: strong bold headings, readable body text. */
 export type TextStyleName =
-  | "display"
-  | "h1"
-  | "h2"
-  | "h3"
-  | "h4"
-  | "bodyLarge"
-  | "body"
-  | "bodySmall"
-  | "caption"
-  | "button"
-  | "label";
+  "display" | "h1" | "h2" | "h3" | "h4" | "bodyLarge" | "body" | "bodySmall" | "caption" | "button" | "label";
 
 type TypographyElement = "h1" | "h2" | "h3" | "h4" | "p" | "span" | "div" | "label";
 export type TypographyTone = "primary" | "secondary" | "disabled" | "brand";
@@ -70,6 +60,4 @@ export const Typography = ({
   truncate = false,
   className,
   ...rest
-}: TypographyProps) => (
-  <Element {...rest} className={cn(typographyVariants({ variant, tone, truncate }), className)} />
-);
+}: TypographyProps) => <Element {...rest} className={cn(typographyVariants({ variant, tone, truncate }), className)} />;

@@ -91,7 +91,35 @@ const preview: Preview = {
     options: {
       // The guides read in the order a newcomer needs them: install, theme, build, then the reference pages.
       storySort: {
-        order: ["Introduction", "Guides", ["Getting started", "Next.js", "Theme, branding and tokens", "Prop conventions", "Styling and customization", "Icons", "TypeScript", "Forms", "Dates, files and data", "Charts", "Advanced components", "Layout and navigation", "Internationalization", "Accessibility", "Browser support", "Architecture", "Troubleshooting and FAQ", "AI coding assistants", "Releasing"], "Foundations", "Components", "Patterns", "Testing"],
+        order: [
+          "Introduction",
+          "Guides",
+          [
+            "Getting started",
+            "Next.js",
+            "Theme, branding and tokens",
+            "Prop conventions",
+            "Styling and customization",
+            "Icons",
+            "TypeScript",
+            "Forms",
+            "Dates, files and data",
+            "Charts",
+            "Advanced components",
+            "Layout and navigation",
+            "Internationalization",
+            "Accessibility",
+            "Browser support",
+            "Architecture",
+            "Troubleshooting and FAQ",
+            "AI coding assistants",
+            "Releasing",
+          ],
+          "Foundations",
+          "Components",
+          "Patterns",
+          "Testing",
+        ],
       },
     },
     // The backgrounds are tokens, so they follow the Theme switch.

@@ -9,7 +9,6 @@ import { readingKeys } from "../keyboard";
 /** The name of a day's button, "Sunday 15 March 2026", found whole so that 5 is not 15. */
 const dayOf = (day: number, month: string) => new RegExp(`^[A-Za-z]+ ${String(day)} ${month} 2026$`);
 
-
 interface Values {
   value: string;
 }
@@ -42,7 +41,10 @@ const meta = {
   args: { label: "Start date", initial: "2026-03-10" },
   argTypes: {
     initial: { control: "text", description: "Story only: the value the form starts with." },
-    error: { control: "text", description: "Story only: a validation message, set on the field as react-hook-form sets it." },
+    error: {
+      control: "text",
+      description: "Story only: a validation message, set on the field as react-hook-form sets it.",
+    },
   },
   parameters: { controls: { exclude: ["control", "name"] } },
   decorators: [

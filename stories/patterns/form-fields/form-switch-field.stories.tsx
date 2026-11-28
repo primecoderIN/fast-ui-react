@@ -48,7 +48,7 @@ export const Disabled: Story = {
 
 /** Tab moves to the switch and Space or Enter toggles it; a click on the label toggles it too. */
 export const Keyboard: Story = {
-  ...keyboardFocus("[role=\"switch\"]"),
+  ...keyboardFocus('[role="switch"]'),
 };
 
 /** The switch starts on. A click turns it off and Space turns it back on; each change reaches `onCheckedChange`. */

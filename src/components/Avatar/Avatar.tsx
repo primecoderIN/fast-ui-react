@@ -40,12 +40,13 @@ export interface AvatarProps {
   className?: string | undefined;
 }
 
+// The first character, not the first UTF-16 unit: a name that starts outside the Basic Multilingual Plane
+// (some Japanese surnames, an emoji) would otherwise give half a character.
+const initialOf = (word: string | undefined): string => (word ? (Array.from(word)[0] ?? "") : "");
+
 /** The initials of a name's first and last words, e.g. "Jane Ann Doe" → "JD". */
 export const getInitials = (name: string): string => {
   const words = name.trim().split(/\s+/).filter(Boolean);
-  // The first character, not the first UTF-16 unit: a name that starts outside the Basic Multilingual Plane
-  // (some Japanese surnames, an emoji) would otherwise give half a character.
-  const initialOf = (word: string | undefined) => (word ? (Array.from(word)[0] ?? "") : "");
   const first = initialOf(words[0]);
   const last = words.length > 1 ? initialOf(words[words.length - 1]) : "";
   return (first + last).toUpperCase();

@@ -7,7 +7,13 @@ const meta = {
   title: "Patterns/Charts/BarChart",
   component: BarChart,
   args: CARTESIAN_ARGS,
-  decorators: [(Story) => <div className="w-full max-w-160"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="w-full max-w-160">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof BarChart>;
 
 export default meta;
@@ -16,7 +22,9 @@ type Story = StoryObj<typeof meta>;
 /** Bars side by side for each month: six months and two series are twelve bars. */
 export const Playground: Story = {
   play: async ({ canvasElement }) => {
-    await waitFor(() => expect(canvasElement.querySelectorAll(".recharts-bar-rectangle")).toHaveLength(12), { timeout: 4000 });
+    await waitFor(() => expect(canvasElement.querySelectorAll(".recharts-bar-rectangle")).toHaveLength(12), {
+      timeout: 4000,
+    });
   },
 };
 
@@ -24,7 +32,9 @@ export const Playground: Story = {
 export const Stacked: Story = {
   args: { stacked: true },
   play: async ({ canvasElement }) => {
-    await waitFor(() => expect(canvasElement.querySelectorAll(".recharts-bar-rectangle")).toHaveLength(12), { timeout: 4000 });
+    await waitFor(() => expect(canvasElement.querySelectorAll(".recharts-bar-rectangle")).toHaveLength(12), {
+      timeout: 4000,
+    });
   },
 };
 
@@ -36,7 +46,9 @@ export const SingleSeries: Story = {
 export const Empty: Story = {
   args: { data: [] },
   play: async ({ canvas, canvasElement }) => {
-    await expect(within(canvas.getByRole("table", { name: "Orders and returns per month" })).getAllByRole("row")).toHaveLength(1);
+    await expect(
+      within(canvas.getByRole("table", { name: "Orders and returns per month" })).getAllByRole("row"),
+    ).toHaveLength(1);
     await expect(canvasElement.querySelectorAll(".recharts-bar-rectangle")).toHaveLength(0);
   },
 };

@@ -46,8 +46,8 @@ const COLUMNS: readonly DataTableColumn<Project>[] = [
 const sortRows = (rows: readonly Project[], sort: DataTableSort | undefined) => {
   if (!sort) return rows;
   const key = sort.columnId as "name" | "owner";
-  const sorted = [...rows].sort((a, b) => a[key].localeCompare(b[key]));
-  return sort.direction === "ascending" ? sorted : sorted.reverse();
+  const sorted = rows.toSorted((a, b) => a[key].localeCompare(b[key]));
+  return sort.direction === "ascending" ? sorted : sorted.toReversed();
 };
 
 /** The rows' names (their first cell), top to bottom. */
@@ -80,7 +80,8 @@ const meta = {
           onSortChange={(columnId) => {
             setSort((current) => ({
               columnId,
-              direction: current?.columnId === columnId && current.direction === "ascending" ? "descending" : "ascending",
+              direction:
+                current?.columnId === columnId && current.direction === "ascending" ? "descending" : "ascending",
             }));
             onSortChange?.(columnId);
           }}
@@ -286,7 +287,12 @@ export const StateInteractions: Story = {
         <DataTable {...args} aria-label="Loading projects" isLoading loadingRows={2} />
       </Card>
       <Card padding="none">
-        <DataTable {...args} aria-label="Archived projects" rows={[]} emptyState={<EmptyState variant="inline" title="Nothing archived" />} />
+        <DataTable
+          {...args}
+          aria-label="Archived projects"
+          rows={[]}
+          emptyState={<EmptyState variant="inline" title="Nothing archived" />}
+        />
       </Card>
     </div>
   ),

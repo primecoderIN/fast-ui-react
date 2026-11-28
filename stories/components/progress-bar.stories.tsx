@@ -48,6 +48,9 @@ export const Interactions: Story = {
     const plain = canvas.getByRole("progressbar", { name: "Loading" });
     await expect(plain).not.toHaveAttribute("aria-valuetext");
     await expect(plain).not.toHaveAttribute("aria-valuenow");
-    await expect(canvas.getByRole("progressbar", { name: "Saving" })).toHaveAttribute("aria-valuetext", "Saving the changes");
+    await expect(canvas.getByRole("progressbar", { name: "Saving" })).toHaveAttribute(
+      "aria-valuetext",
+      "Saving the changes",
+    );
   },
 };

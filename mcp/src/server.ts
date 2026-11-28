@@ -43,10 +43,16 @@ server.registerTool(
   "list_exports",
   {
     title: "List exports",
-    description: "Every export of the package (components, hooks, functions, types, constants), with where to import it from and a one-line description.",
+    description:
+      "Every export of the package (components, hooks, functions, types, constants), with where to import it from and a one-line description.",
     inputSchema: {
       kind: z.enum(EXPORT_KINDS).optional().describe("Only this kind, e.g. component."),
-      entry: z.enum(["main", "forms", "charts", "editor", "editor-forms"]).optional().describe("main is the package; forms is its /forms entry (react-hook-form fields); charts is its /charts entry (needs recharts); editor is the rich text editor (needs TipTap); editor-forms is its react-hook-form field."),
+      entry: z
+        .enum(["main", "forms", "charts", "editor", "editor-forms"])
+        .optional()
+        .describe(
+          "main is the package; forms is its /forms entry (react-hook-form fields); charts is its /charts entry (needs recharts); editor is the rich text editor (needs TipTap); editor-forms is its react-hook-form field.",
+        ),
     },
     annotations: READ_ONLY,
   },
@@ -57,8 +63,11 @@ server.registerTool(
   "get_export",
   {
     title: "Get an export's API",
-    description: "Everything about one export: import line, description, and for a component every prop with its type, whether it is required, its default and its doc, plus the types its props use. Call before using a component.",
-    inputSchema: { name: z.string().min(1).describe("The export's name, e.g. Button, createTheme, DesignSystemProvider.") },
+    description:
+      "Everything about one export: import line, description, and for a component every prop with its type, whether it is required, its default and its doc, plus the types its props use. Call before using a component.",
+    inputSchema: {
+      name: z.string().min(1).describe("The export's name, e.g. Button, createTheme, DesignSystemProvider."),
+    },
     annotations: READ_ONLY,
   },
   ({ name }) => text(tools.getExport(name)),
@@ -68,7 +77,8 @@ server.registerTool(
   "get_examples",
   {
     title: "Get tested examples",
-    description: "The library's tested usage of a component (its Storybook stories, full source), to copy patterns from.",
+    description:
+      "The library's tested usage of a component (its Storybook stories, full source), to copy patterns from.",
     inputSchema: {
       name: z.string().min(1).describe("The component's name, e.g. Dialog."),
       limit: z.number().int().min(1).max(5).optional().describe("How many example files (default 2)."),
@@ -82,7 +92,8 @@ server.registerTool(
   "list_tokens",
   {
     title: "List design tokens",
-    description: "The design tokens (colours, font, radii, shadows, type scale) with their light, dark and right-to-left values and the Tailwind utility that reads each. Every token can be changed per tenant with createTheme.",
+    description:
+      "The design tokens (colours, font, radii, shadows, type scale) with their light, dark and right-to-left values and the Tailwind utility that reads each. Every token can be changed per tenant with createTheme.",
     inputSchema: {
       group: z.string().optional().describe("Only tokens whose group contains this, e.g. radius, tones, text."),
       query: z.string().optional().describe("Only tokens whose name or note contains this, e.g. primary."),
@@ -96,7 +107,8 @@ server.registerTool(
   "list_guides",
   {
     title: "List guides",
-    description: "The setup and usage guides: getting started, Next.js, theming and white label, CSP nonce, forms, prop conventions, the date picker, apps with their own Tailwind, testing, design principles.",
+    description:
+      "The setup and usage guides: getting started, Next.js, theming and white label, CSP nonce, forms, prop conventions, the date picker, apps with their own Tailwind, testing, design principles.",
     annotations: READ_ONLY,
   },
   () => text(tools.listGuides()),
@@ -106,7 +118,8 @@ server.registerTool(
   "get_guide",
   {
     title: "Get a guide",
-    description: "One guide in full. Topics come from list_guides; aliases such as setup, nextjs, theming, white-label, csp, forms, conventions, rtl and testing work too.",
+    description:
+      "One guide in full. Topics come from list_guides; aliases such as setup, nextjs, theming, white-label, csp, forms, conventions, rtl and testing work too.",
     inputSchema: { topic: z.string().min(1).describe("The guide's topic, e.g. getting-started or theming.") },
     annotations: READ_ONLY,
   },
@@ -117,7 +130,8 @@ server.registerTool(
   "search_docs",
   {
     title: "Search the docs",
-    description: "Search exports (names, descriptions, props), guides and tokens by keywords, e.g. \"date picker\", \"dark theme\", \"toast\".",
+    description:
+      'Search exports (names, descriptions, props), guides and tokens by keywords, e.g. "date picker", "dark theme", "toast".',
     inputSchema: {
       query: z.string().min(1).describe("One or more keywords."),
       limit: z.number().int().min(1).max(50).optional().describe("Most results to return (default 12)."),

@@ -42,9 +42,15 @@ export const IconOnly: Story = { args: { icon: <Bold />, children: undefined, "a
 export const Sizes: Story = {
   render: () => (
     <div className="flex items-center gap-3">
-      <ToggleButton pressed={false} onPressedChange={() => undefined} size="small">Small</ToggleButton>
-      <ToggleButton pressed onPressedChange={() => undefined} size="medium">Medium</ToggleButton>
-      <ToggleButton pressed={false} onPressedChange={() => undefined} size="large">Large</ToggleButton>
+      <ToggleButton pressed={false} onPressedChange={() => undefined} size="small">
+        Small
+      </ToggleButton>
+      <ToggleButton pressed onPressedChange={() => undefined} size="medium">
+        Medium
+      </ToggleButton>
+      <ToggleButton pressed={false} onPressedChange={() => undefined} size="large">
+        Large
+      </ToggleButton>
     </div>
   ),
 };

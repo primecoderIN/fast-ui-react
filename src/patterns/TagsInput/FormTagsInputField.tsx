@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  Controller,
-  type Control,
-  type ControllerProps,
-  type FieldPath,
-  type FieldValues,
-} from "react-hook-form";
+import { Controller, type Control, type ControllerProps, type FieldPath, type FieldValues } from "react-hook-form";
 import { toErrorText } from "../FormField/error-message";
 import { FieldFrame } from "../FormField/FieldFrame";
 import type { FieldOrientation } from "../FormField/field-types";
@@ -15,11 +9,18 @@ import { TagsInput, type TagsInputProps } from "./TagsInput";
 
 export type { TagsInputLabels } from "./TagsInput";
 
-export interface FormTagsInputFieldProps<TValues extends FieldValues>
-  extends Omit<
-    TagsInputProps,
-    "value" | "onValueChange" | "onBlur" | "invalid" | "inputRef" | "id" | "aria-label" | "aria-labelledby" | "aria-describedby"
-  > {
+export interface FormTagsInputFieldProps<TValues extends FieldValues> extends Omit<
+  TagsInputProps,
+  | "value"
+  | "onValueChange"
+  | "onBlur"
+  | "invalid"
+  | "inputRef"
+  | "id"
+  | "aria-label"
+  | "aria-labelledby"
+  | "aria-describedby"
+> {
   control: Control<TValues>;
   name: FieldPath<TValues>;
   label: string;

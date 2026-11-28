@@ -62,7 +62,13 @@ export const DonutChart = ({
       {...(className ? { className } : {})}
       legend={
         hideLegend ? null : (
-          <ChartLegend items={slices.map((slice, index) => ({ label: slice.label, color: seriesColor(index, slice.color), value: write(slice.value) }))} />
+          <ChartLegend
+            items={slices.map((slice, index) => ({
+              label: slice.label,
+              color: seriesColor(index, slice.color),
+              value: write(slice.value),
+            }))}
+          />
         )
       }
       table={
@@ -110,7 +116,9 @@ export const DonutChart = ({
           </PieChart>
         </ResponsiveContainer>
         {centerLabel ? (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-center text-body font-semibold text-fg">{centerLabel}</div>
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-center text-body font-semibold text-fg">
+            {centerLabel}
+          </div>
         ) : null}
       </div>
     </ChartFrame>

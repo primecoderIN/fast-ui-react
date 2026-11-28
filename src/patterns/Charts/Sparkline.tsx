@@ -27,7 +27,15 @@ export interface SparklineProps {
  * It is a plain SVG, not Recharts, so it costs next to nothing to put in every row. It is an image to a screen
  * reader, named by `aria-label`.
  */
-export const Sparkline = ({ values, "aria-label": ariaLabel, color, variant = "line", width = 96, height = 32, className }: SparklineProps) => {
+export const Sparkline = ({
+  values,
+  "aria-label": ariaLabel,
+  color,
+  variant = "line",
+  width = 96,
+  height = 32,
+  className,
+}: SparklineProps) => {
   const stroke = color ?? "var(--fast-chart-1)";
 
   return (
@@ -41,8 +49,18 @@ export const Sparkline = ({ values, "aria-label": ariaLabel, color, variant = "l
       // The line keeps the same thickness however the box is stretched.
       className={cn("inline-block shrink-0 overflow-visible", className)}
     >
-      {variant === "area" ? <path d={sparklineAreaPath(values)} fill={stroke} fillOpacity={0.18} stroke="none" /> : null}
-      <path d={sparklinePath(values)} fill="none" stroke={stroke} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      {variant === "area" ? (
+        <path d={sparklineAreaPath(values)} fill={stroke} fillOpacity={0.18} stroke="none" />
+      ) : null}
+      <path
+        d={sparklinePath(values)}
+        fill="none"
+        stroke={stroke}
+        strokeWidth={2}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
     </svg>
   );
 };

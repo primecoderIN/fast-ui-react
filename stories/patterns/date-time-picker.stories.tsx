@@ -9,7 +9,6 @@ import { readingKeys } from "../keyboard";
 /** The name of a day's button, "Sunday 15 March 2026", found whole so that 5 is not 15. */
 const dayOf = (day: number, month: string) => new RegExp(`^[A-Za-z]+ ${String(day)} ${month} 2026$`);
 
-
 const meta = {
   title: "Patterns/DateTimePicker",
   component: DateTimePicker,
@@ -151,7 +150,13 @@ export const Sizes: Story = {
   render: () => (
     <div className="flex flex-col gap-3">
       {(["small", "medium", "large"] as const).map((size) => (
-        <DateTimePicker key={size} size={size} value="2026-03-10" onValueChange={fn()} aria-label={`Start date, ${size}`} />
+        <DateTimePicker
+          key={size}
+          size={size}
+          value="2026-03-10"
+          onValueChange={fn()}
+          aria-label={`Start date, ${size}`}
+        />
       ))}
     </div>
   ),

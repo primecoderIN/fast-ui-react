@@ -16,8 +16,8 @@ const meta = {
     docs: {
       description: {
         component: [
-          "A full-height panel that slides in at one edge over a dimmed page. `side=\"end\"` (the default) suits",
-          "filters and details; `side=\"start\"` suits navigation on a narrow screen. A header carries the title, a",
+          'A full-height panel that slides in at one edge over a dimmed page. `side="end"` (the default) suits',
+          'filters and details; `side="start"` suits navigation on a narrow screen. A header carries the title, a',
           "glyph and an action; `hideTitle` keeps the title for assistive technology only. With `onSubmit` the",
           "content and footer are one form. The edges follow the text direction.",
         ].join(" "),
@@ -221,7 +221,7 @@ export const Navigation: Story = {
             {LINKS.map(({ label, Icon }) => (
               <a
                 key={label}
-                href="#"
+                href={`#${label.toLowerCase()}`}
                 className="flex items-center gap-3 rounded-tile px-3 py-2.5 text-body-sm text-fg-secondary hover:bg-primary-light hover:text-primary-text"
                 onClick={(event) => {
                   event.preventDefault();

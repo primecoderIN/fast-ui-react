@@ -53,7 +53,10 @@ export const Disabled: Story = {
 export const Invalid: Story = {
   args: { label: "Accept marketing emails", invalid: true, checked: false },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("switch", { name: "Accept marketing emails" })).toHaveAttribute("aria-invalid", "true");
+    await expect(canvas.getByRole("switch", { name: "Accept marketing emails" })).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
   },
 };
 

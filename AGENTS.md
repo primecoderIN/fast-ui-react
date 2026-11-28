@@ -13,6 +13,8 @@ and `editor-forms.ts`. Structure and build: [docs/architecture.md](docs/architec
 ## Commands
 
 ```bash
+npm run lint           # Oxlint (type-aware, React, JSX-a11y, Vitest, Import)
+npm run format:check   # Prettier (with Tailwind CSS class sorting); `npm run format` writes
 npm run typecheck      # library, stories, tests, MCP server
 npm run test:unit      # Node tests, about a second (runs mcp:build first)
 npm test               # unit, then every story light, dark and right to left (minutes; needs Chromium)
@@ -20,8 +22,9 @@ npm run build          # dist/
 npm run docs           # regenerate docs/components.md, docs/testing.md, docs/design-principles.md, llms.txt, llms-full.txt
 ```
 
-Run `npm run typecheck` and `npm run test:unit` before finishing; run `npm run docs` after changing a component's
-props or doc comments or a guide, and `npm test` after changing a component or a story.
+Run `npm run format:check`, `npm run lint`, `npm run typecheck`, and `npm run test:unit` before finishing; run
+`npm run docs` after changing a component's props or doc comments or a guide, and `npm test` after changing a component
+or a story.
 
 ## Rules for a component
 

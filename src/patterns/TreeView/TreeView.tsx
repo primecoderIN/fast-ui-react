@@ -52,8 +52,10 @@ const TYPE_AHEAD_MS = 500;
 const ROW_CLASS = cn(
   "flex min-h-8 cursor-pointer items-center gap-1.5 rounded-sm pe-2 text-body-sm text-fg-body outline-none",
   "hover:bg-subtle focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset",
-  "data-selected:bg-primary-light data-selected:text-primary-text aria-disabled:cursor-not-allowed aria-disabled:opacity-48",
+  "aria-disabled:cursor-not-allowed aria-disabled:opacity-48 data-selected:bg-primary-light data-selected:text-primary-text",
 );
+
+const EMPTY_EXPANDED: readonly string[] = [];
 
 /**
  * A tree of items that open and close: folders and files, a hierarchy of categories. A tree is one stop in the Tab
@@ -68,7 +70,7 @@ export const TreeView = ({
   selected = null,
   onSelectedChange,
   expanded,
-  defaultExpanded = [],
+  defaultExpanded = EMPTY_EXPANDED,
   onExpandedChange,
   "aria-label": ariaLabel,
   className,
@@ -99,7 +101,10 @@ export const TreeView = ({
   collect(items, 1, null);
 
   // The item in the tab order: the one the keys last reached, else the chosen one, else the first.
-  const tabId = rows.find((row) => row.item.id === focusId)?.item.id ?? rows.find((row) => row.item.id === selected)?.item.id ?? rows[0]?.item.id;
+  const tabId =
+    rows.find((row) => row.item.id === focusId)?.item.id ??
+    rows.find((row) => row.item.id === selected)?.item.id ??
+    rows[0]?.item.id;
 
   useEffect(() => {
     if (!shouldFocus.current) return;
@@ -119,7 +124,10 @@ export const TreeView = ({
   };
 
   // Type-ahead: the characters typed in quick succession, and the timer that forgets them.
-  const typed = useRef<{ text: string; timer: ReturnType<typeof setTimeout> | undefined }>({ text: "", timer: undefined });
+  const typed = useRef<{ text: string; timer: ReturnType<typeof setTimeout> | undefined }>({
+    text: "",
+    timer: undefined,
+  });
   useEffect(
     () => () => {
       clearTimeout(typed.current.timer);
@@ -206,6 +214,7 @@ export const TreeView = ({
       const row: Row = { item, level, position: at + 1, size: list.length, parent: null };
       return (
         <li key={item.id} role="none">
+          {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- keyboard navigation is handled on the parent tree */}
           <div
             role="treeitem"
             data-tree-id={item.id}
@@ -228,7 +237,13 @@ export const TreeView = ({
           >
             <span className="inline-flex size-4 shrink-0 items-center justify-center text-fg-secondary">
               {isBranch ? (
-                <ChevronRight aria-hidden="true" className={cn("size-3.5 transition-transform duration-150 motion-reduce:transition-none rtl:rotate-180", isOpen && "rotate-90 rtl:rotate-90")} />
+                <ChevronRight
+                  aria-hidden="true"
+                  className={cn(
+                    "size-3.5 transition-transform duration-150 motion-reduce:transition-none rtl:rotate-180",
+                    isOpen && "rotate-90 rtl:rotate-90",
+                  )}
+                />
               ) : null}
             </span>
             {item.icon ? <span className="inline-flex shrink-0 [&_svg]:size-4">{item.icon}</span> : null}

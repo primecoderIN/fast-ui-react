@@ -5,7 +5,13 @@ import { Separator } from "@/design-system";
 const meta = {
   title: "Components/Separator",
   component: Separator,
-  decorators: [(Story) => <div className="w-full max-w-90"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="w-full max-w-90">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof Separator>;
 
 export default meta;

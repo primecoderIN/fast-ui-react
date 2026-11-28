@@ -15,7 +15,14 @@ interface Catalog {
 const catalog = JSON.parse(read("mcp/catalog.json")) as Catalog;
 
 const DOCS = readdirSync(path.join(ROOT, "docs")).filter((name) => name.endsWith(".md"));
-const MARKDOWN = ["README.md", "CONTRIBUTING.md", "CHANGELOG.md", "llms.txt", "mcp/README.md", ...DOCS.map((name) => `docs/${name}`)];
+const MARKDOWN = [
+  "README.md",
+  "CONTRIBUTING.md",
+  "CHANGELOG.md",
+  "llms.txt",
+  "mcp/README.md",
+  ...DOCS.map((name) => `docs/${name}`),
+];
 
 /** The text outside code fences, which is where links live. */
 const withoutFences = (markdown: string): string => markdown.replace(/^```[\s\S]*?^```/gm, "");
@@ -41,7 +48,9 @@ describe("generated documentation", () => {
 
   it("documents every component in docs/components.md", () => {
     const reference = read("docs/components.md");
-    const missing = catalog.exports.filter((e) => e.kind === "component" && !reference.includes(`#### ${e.name}\n`)).map((e) => e.name);
+    const missing = catalog.exports
+      .filter((e) => e.kind === "component" && !reference.includes(`#### ${e.name}\n`))
+      .map((e) => e.name);
     expect(missing).toEqual([]);
   });
 
@@ -65,12 +74,17 @@ describe("links", () => {
         const target = match[1] ?? "";
         if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(target)) continue;
         const [relative = "", anchor] = target.split("#");
-        const resolved = relative === "" ? path.join(ROOT, file) : path.resolve(path.dirname(path.join(ROOT, file)), relative);
+        const resolved =
+          relative === "" ? path.join(ROOT, file) : path.resolve(path.dirname(path.join(ROOT, file)), relative);
         if (!existsSync(resolved)) {
           broken.push(target);
           continue;
         }
-        if (anchor && resolved.endsWith(".md") && !anchorsOf(readFileSync(resolved, "utf8").replace(/\r\n/g, "\n")).has(anchor)) {
+        if (
+          anchor &&
+          resolved.endsWith(".md") &&
+          !anchorsOf(readFileSync(resolved, "utf8").replace(/\r\n/g, "\n")).has(anchor)
+        ) {
           broken.push(target);
         }
       }
@@ -116,7 +130,7 @@ describe("guides in Storybook", () => {
 
   it("has no page for a guide that is gone", () => {
     const pages = readdirSync(path.join(ROOT, "stories", "guides")).map((name) => name.replace(/.mdx$/, ""));
-    expect(pages.sort()).toEqual([...guides].sort());
+    expect(pages.toSorted()).toEqual(guides.toSorted());
   });
 });
 
@@ -138,7 +152,8 @@ describe("package metadata", () => {
   });
 
   it("ships the documentation", () => {
-    for (const file of ["dist", "docs", "CHANGELOG.md", "llms.txt", "llms-full.txt"]) expect(pkg.files, file).toContain(file);
+    for (const file of ["dist", "docs", "CHANGELOG.md", "llms.txt", "llms-full.txt"])
+      expect(pkg.files, file).toContain(file);
     for (const file of ["CHANGELOG.md", "llms.txt", "llms-full.txt", "CONTRIBUTING.md", "LICENSE"]) {
       expect(existsSync(path.join(ROOT, file)), file).toBe(true);
     }

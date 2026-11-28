@@ -9,7 +9,13 @@ import { TOKEN_NAMES } from "../../src/theme/token-names";
 
 describe("TOKEN_NAMES", () => {
   it("matches the tokens tokens.css declares (run `npm run tokens` after changing tokens.css)", () => {
-    const declared = [...new Set([...tokensCss.matchAll(/^\s*--fast-([a-z0-9-]+)\s*:/gm)].map((match) => match[1]))].sort();
+    const declared = [
+      ...new Set(
+        [...tokensCss.matchAll(/^\s*--fast-([a-z0-9-]+)\s*:/gm)]
+          .map((match) => match[1])
+          .filter((name): name is string => name !== undefined),
+      ),
+    ].toSorted((a, b) => (a < b ? -1 : a > b ? 1 : 0));
     expect([...TOKEN_NAMES]).toEqual(declared);
   });
 });
@@ -111,13 +117,18 @@ describe("brandingToCss", () => {
     });
 
     it("asks CSS.supports where there is one", () => {
-      const supports = (property: string, value: string) => property === "color" && value === "rebeccapurple";
-      Object.defineProperty(globalThis, "CSS", { value: { supports }, configurable: true, writable: true });
+      Object.defineProperty(globalThis, "CSS", {
+        value: { supports: mockSupports },
+        configurable: true,
+        writable: true,
+      });
       expect(brandingToCss({ primary: "rebeccapurple" })).not.toBeNull();
       expect(brandingToCss({ primary: "not-a-colour" })).toBeNull();
     });
   });
 });
+
+const mockSupports = (property: string, value: string) => property === "color" && value === "rebeccapurple";
 
 /** Just enough of a Document for `setStyleElement`: a <head> whose <style> children keep their order. */
 const fakeDocument = () => {

@@ -43,7 +43,11 @@ export { OtpInput, type OtpInputProps } from "./components/OtpInput/OtpInput";
 export { HoverPopover } from "./components/Popover/HoverPopover";
 export { Popover } from "./components/Popover/Popover";
 export { ProgressBar, type ProgressBarProps } from "./components/ProgressBar/ProgressBar";
-export { SegmentedControl, type SegmentedControlProps, type SegmentedItem } from "./components/SegmentedControl/SegmentedControl";
+export {
+  SegmentedControl,
+  type SegmentedControlProps,
+  type SegmentedItem,
+} from "./components/SegmentedControl/SegmentedControl";
 export {
   SkeletonCard,
   SkeletonItem,
@@ -98,11 +102,7 @@ export { Pagination, type PaginationLabels } from "./patterns/Pagination/Paginat
 // The date and time picker. Its value is the text a native date, datetime or time input holds.
 export { DateTimePicker, type DateTimePickerProps } from "./patterns/DateTimePicker/DateTimePicker";
 export type { DateTimePickerLabels } from "./patterns/DateTimePicker/picker-labels";
-export {
-  TreeSelect,
-  type TreeSelectProps,
-  type TreeSelectOption,
-} from "./patterns/TreeSelect/TreeSelect";
+export { TreeSelect, type TreeSelectProps, type TreeSelectOption } from "./patterns/TreeSelect/TreeSelect";
 export { joinPhone, readInternationalPhone, splitPhone } from "./patterns/PhoneField/phone-value";
 
 // The form fields, controlled: `value` + `onValueChange` (or `checked` + `onCheckedChange`), with the validation
@@ -114,11 +114,7 @@ export { TextAreaField, type TextAreaFieldProps } from "./patterns/FormField/Tex
 export { SelectField, type SelectFieldProps, type SelectOption } from "./patterns/FormField/SelectField";
 export { CheckboxField, type CheckboxFieldProps } from "./patterns/FormField/CheckboxField";
 export { SwitchField, type SwitchFieldProps } from "./patterns/FormField/SwitchField";
-export {
-  RadioGroupField,
-  type RadioGroupFieldProps,
-  type RadioOption,
-} from "./patterns/FormField/RadioGroupField";
+export { RadioGroupField, type RadioGroupFieldProps, type RadioOption } from "./patterns/FormField/RadioGroupField";
 export {
   PhoneField,
   type PhoneFieldProps,
@@ -130,11 +126,7 @@ export {
 // a message and a hint. The `Form*Field` of each, bound to react-hook-form, is in the forms entry.
 export { Combobox, type ComboboxOption, type ComboboxProps } from "./patterns/Combobox/Combobox";
 export { Autocomplete, type AutocompleteProps } from "./patterns/Combobox/Autocomplete";
-export {
-  MultiSelect,
-  type MultiSelectLabels,
-  type MultiSelectProps,
-} from "./patterns/Combobox/MultiSelect";
+export { MultiSelect, type MultiSelectLabels, type MultiSelectProps } from "./patterns/Combobox/MultiSelect";
 export { TagsInput, type TagsInputLabels, type TagsInputProps } from "./patterns/TagsInput/TagsInput";
 export { Slider, type SliderProps } from "./components/Slider/Slider";
 export { NumberField, type NumberFieldLabels, type NumberFieldProps } from "./patterns/NumberField/NumberField";
@@ -245,17 +237,8 @@ export {
   type TransferListLabels,
   type TransferListProps,
 } from "./patterns/TransferList/TransferList";
-export {
-  Cascader,
-  type CascaderLabels,
-  type CascaderOption,
-  type CascaderProps,
-} from "./patterns/Cascader/Cascader";
-export {
-  MentionsInput,
-  type MentionSuggestion,
-  type MentionsInputProps,
-} from "./patterns/MentionsInput/MentionsInput";
+export { Cascader, type CascaderLabels, type CascaderOption, type CascaderProps } from "./patterns/Cascader/Cascader";
+export { MentionsInput, type MentionSuggestion, type MentionsInputProps } from "./patterns/MentionsInput/MentionsInput";
 export { Tour, type TourLabels, type TourProps, type TourStep } from "./patterns/Tour/Tour";
 export {
   FloatingActionButton,

@@ -69,7 +69,7 @@ export const ToggleGroup = ({
         // ring is not hidden under the next item.
         className={cn(
           toggleVariants({ size, iconOnly: item.hideLabel === true }),
-          "rounded-none first:rounded-s-md last:rounded-e-md not-first:-ms-px data-pressed:z-1 focus-visible:z-2",
+          "rounded-none not-first:-ms-px first:rounded-s-md last:rounded-e-md focus-visible:z-2 data-pressed:z-1",
         )}
       >
         {item.icon}

@@ -28,11 +28,17 @@ jobs:
 
       - run: npm ci
 
+      - name: Format check
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck (library, stories, tests, site, MCP server)
+        run: npm run typecheck
+
       # The story, server-render and hydration tests drive Chromium.
       - run: npx playwright install --with-deps chromium
-
-      - name: Typecheck (library, stories, tests, MCP server)
-        run: npm run typecheck
 
       # Also fails on stale generated files (docs, llms.txt, token names) and broken documentation links.
       - name: Unit tests

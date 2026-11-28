@@ -62,7 +62,12 @@ describe("addFiles", () => {
   });
 
   it("refuses what breaks `accept`, `maxSize` or `maxFiles`, with the reason", () => {
-    const result = addFiles([], [notes, photo, dot, dash], { accept: "image/*", maxSize: 1024, maxFiles: 1, multiple: true });
+    const result = addFiles([], [notes, photo, dot, dash], {
+      accept: "image/*",
+      maxSize: 1024,
+      maxFiles: 1,
+      multiple: true,
+    });
     expect(result.files).toEqual([dot]);
     expect(result.rejected).toEqual([
       { file: notes, reason: "type" },

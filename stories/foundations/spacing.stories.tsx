@@ -21,26 +21,90 @@ const SPACING: readonly { name: string; px: number; bar: string }[] = [
 ];
 
 const RADIUS: readonly Sample[] = [
-  { name: "rounded-check", note: "4px · checkboxes", shape: <div className="size-16 rounded-check border border-line-strong bg-primary-light" /> },
-  { name: "rounded-sm", note: "6px · tooltips", shape: <div className="size-16 rounded-sm border border-line-strong bg-primary-light" /> },
-  { name: "rounded-md", note: "8px · buttons, inputs", shape: <div className="size-16 rounded-md border border-line-strong bg-primary-light" /> },
-  { name: "rounded-tile", note: "10px · menus, tiles", shape: <div className="size-16 rounded-tile border border-line-strong bg-primary-light" /> },
-  { name: "rounded-lg", note: "12px · cards", shape: <div className="size-16 rounded-lg border border-line-strong bg-primary-light" /> },
-  { name: "rounded-xl", note: "16px · dialogs, panels", shape: <div className="size-16 rounded-xl border border-line-strong bg-primary-light" /> },
-  { name: "rounded-pill", note: "badges, tags", shape: <div className="h-8 w-20 rounded-pill border border-line-strong bg-primary-light" /> },
+  {
+    name: "rounded-check",
+    note: "4px · checkboxes",
+    shape: <div className="size-16 rounded-check border border-line-strong bg-primary-light" />,
+  },
+  {
+    name: "rounded-sm",
+    note: "6px · tooltips",
+    shape: <div className="size-16 rounded-sm border border-line-strong bg-primary-light" />,
+  },
+  {
+    name: "rounded-md",
+    note: "8px · buttons, inputs",
+    shape: <div className="size-16 rounded-md border border-line-strong bg-primary-light" />,
+  },
+  {
+    name: "rounded-tile",
+    note: "10px · menus, tiles",
+    shape: <div className="size-16 rounded-tile border border-line-strong bg-primary-light" />,
+  },
+  {
+    name: "rounded-lg",
+    note: "12px · cards",
+    shape: <div className="size-16 rounded-lg border border-line-strong bg-primary-light" />,
+  },
+  {
+    name: "rounded-xl",
+    note: "16px · dialogs, panels",
+    shape: <div className="size-16 rounded-xl border border-line-strong bg-primary-light" />,
+  },
+  {
+    name: "rounded-pill",
+    note: "badges, tags",
+    shape: <div className="h-8 w-20 rounded-pill border border-line-strong bg-primary-light" />,
+  },
 ];
 
 const SHADOWS: readonly Sample[] = [
-  { name: "shadow-sm", note: "a raised segment", shape: <div className="h-16 w-full rounded-lg bg-surface shadow-sm" /> },
-  { name: "shadow-card", note: "a card on the page", shape: <div className="h-16 w-full rounded-lg bg-surface shadow-card" /> },
-  { name: "shadow-md", note: "menus, selects, popovers", shape: <div className="h-16 w-full rounded-lg bg-surface shadow-md" /> },
-  { name: "shadow-lg", note: "notifications, drawers", shape: <div className="h-16 w-full rounded-lg bg-surface shadow-lg" /> },
+  {
+    name: "shadow-sm",
+    note: "a raised segment",
+    shape: <div className="h-16 w-full rounded-lg bg-surface shadow-sm" />,
+  },
+  {
+    name: "shadow-card",
+    note: "a card on the page",
+    shape: <div className="h-16 w-full rounded-lg bg-surface shadow-card" />,
+  },
+  {
+    name: "shadow-md",
+    note: "menus, selects, popovers",
+    shape: <div className="h-16 w-full rounded-lg bg-surface shadow-md" />,
+  },
+  {
+    name: "shadow-lg",
+    note: "notifications, drawers",
+    shape: <div className="h-16 w-full rounded-lg bg-surface shadow-lg" />,
+  },
   { name: "shadow-modal", note: "dialogs", shape: <div className="h-16 w-full rounded-lg bg-surface shadow-modal" /> },
-  { name: "shadow-up", note: "a bar pinned to the bottom", shape: <div className="h-16 w-full rounded-lg bg-surface shadow-up" /> },
-  { name: "shadow-primary", note: "the primary button", shape: <div className="h-16 w-full rounded-md bg-primary shadow-primary" /> },
-  { name: "shadow-tile", note: "a floating icon tile", shape: <div className="h-16 w-full rounded-tile bg-surface shadow-tile" /> },
-  { name: "shadow-nav", note: "an active navigation icon", shape: <div className="h-16 w-full rounded-tile bg-surface shadow-nav" /> },
-  { name: "shadow-action", note: "an action card on hover", shape: <div className="h-16 w-full rounded-lg bg-primary shadow-action" /> },
+  {
+    name: "shadow-up",
+    note: "a bar pinned to the bottom",
+    shape: <div className="h-16 w-full rounded-lg bg-surface shadow-up" />,
+  },
+  {
+    name: "shadow-primary",
+    note: "the primary button",
+    shape: <div className="h-16 w-full rounded-md bg-primary shadow-primary" />,
+  },
+  {
+    name: "shadow-tile",
+    note: "a floating icon tile",
+    shape: <div className="h-16 w-full rounded-tile bg-surface shadow-tile" />,
+  },
+  {
+    name: "shadow-nav",
+    note: "an active navigation icon",
+    shape: <div className="h-16 w-full rounded-tile bg-surface shadow-nav" />,
+  },
+  {
+    name: "shadow-action",
+    note: "an action card on hover",
+    shape: <div className="h-16 w-full rounded-lg bg-primary shadow-action" />,
+  },
 ];
 
 const Heading = ({ children }: { children: ReactNode }) => (

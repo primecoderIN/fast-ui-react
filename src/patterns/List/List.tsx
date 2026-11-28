@@ -53,12 +53,22 @@ const content = (item: ListItem): ReactNode => (
   </>
 );
 
+const EMPTY_VALUES: readonly string[] = [];
+
 /**
  * Rows of text with an icon or avatar at the start and something at the end: contacts, files, notifications. A
  * row can be a link, or a choice (one, or several, with the arrow keys or Tab and Space). Plain, it is a list a
  * screen reader counts. For many records with columns, see DataTable.
  */
-export const List = ({ items, selection = "none", value = [], onValueChange, dividers = true, "aria-label": ariaLabel, className }: ListProps) => {
+export const List = ({
+  items,
+  selection = "none",
+  value = EMPTY_VALUES,
+  onValueChange,
+  dividers = true,
+  "aria-label": ariaLabel,
+  className,
+}: ListProps) => {
   const itemClass = cn("flex items-center", dividers && "border-b border-line last:border-b-0");
 
   if (selection === "single") {
@@ -67,7 +77,7 @@ export const List = ({ items, selection = "none", value = [], onValueChange, div
         aria-label={ariaLabel}
         value={value[0] ?? ""}
         onValueChange={(next) => {
-          onValueChange?.([String(next)]);
+          onValueChange?.([next]);
         }}
         className={cn("m-0 flex flex-col p-0", className)}
       >
@@ -99,7 +109,9 @@ export const List = ({ items, selection = "none", value = [], onValueChange, div
       {items.map((item) => (
         <li key={item.id} className={itemClass}>
           {selection === "multiple" ? (
-            <label className={cn(ROW, "cursor-pointer hover:bg-subtle", item.disabled && "cursor-not-allowed opacity-48")}>
+            <label
+              className={cn(ROW, "cursor-pointer hover:bg-subtle", item.disabled && "cursor-not-allowed opacity-48")}
+            >
               <CheckboxBox
                 checked={value.includes(item.id)}
                 disabled={item.disabled ?? false}

@@ -41,9 +41,27 @@ export const States: Story = {
     <div className="flex flex-col gap-4">
       <OtpInput value="" onValueChange={fn()} label="Empty" getDigitLabel={(p, t) => `Empty ${p}/${t}`} />
       <OtpInput value="4821" onValueChange={fn()} label="Partly filled" getDigitLabel={(p, t) => `Partly ${p}/${t}`} />
-      <OtpInput value="482193" invalid onValueChange={fn()} label="Rejected" getDigitLabel={(p, t) => `Rejected ${p}/${t}`} />
-      <OtpInput value="482193" readOnly onValueChange={fn()} label="Read only" getDigitLabel={(p, t) => `Read only ${p}/${t}`} />
-      <OtpInput value="482193" disabled onValueChange={fn()} label="Disabled" getDigitLabel={(p, t) => `Disabled ${p}/${t}`} />
+      <OtpInput
+        value="482193"
+        invalid
+        onValueChange={fn()}
+        label="Rejected"
+        getDigitLabel={(p, t) => `Rejected ${p}/${t}`}
+      />
+      <OtpInput
+        value="482193"
+        readOnly
+        onValueChange={fn()}
+        label="Read only"
+        getDigitLabel={(p, t) => `Read only ${p}/${t}`}
+      />
+      <OtpInput
+        value="482193"
+        disabled
+        onValueChange={fn()}
+        label="Disabled"
+        getDigitLabel={(p, t) => `Disabled ${p}/${t}`}
+      />
     </div>
   ),
 };

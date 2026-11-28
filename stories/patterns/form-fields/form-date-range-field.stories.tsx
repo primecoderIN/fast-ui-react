@@ -22,7 +22,9 @@ const meta = {
   title: "Patterns/Form fields/FormDateRangeField",
   component: FormDateRangeField as ComponentType<Args>,
   render: function Render({ error, ...args }: Args) {
-    const { control, setError, clearErrors } = useForm<Values>({ defaultValues: { value: { start: "2026-10-05", end: "2026-10-12" } } });
+    const { control, setError, clearErrors } = useForm<Values>({
+      defaultValues: { value: { start: "2026-10-05", end: "2026-10-12" } },
+    });
     const value = useWatch({ control, name: "value" });
     useEffect(() => {
       if (typeof error === "string") setError("value", { message: error });
@@ -37,7 +39,10 @@ const meta = {
   },
   args: { label: "Stay" },
   argTypes: {
-    error: { control: "text", description: "Story only: a validation message, set on the field as react-hook-form sets it." },
+    error: {
+      control: "text",
+      description: "Story only: a validation message, set on the field as react-hook-form sets it.",
+    },
   },
   parameters: { controls: { exclude: ["control", "name"] } },
   decorators: [

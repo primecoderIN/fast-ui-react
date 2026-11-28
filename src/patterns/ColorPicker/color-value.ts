@@ -18,7 +18,13 @@ export const parseHex = (text: string): string | null => {
   const match = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text.trim());
   const digits = match?.[1];
   if (!digits) return null;
-  const full = digits.length === 3 ? [...digits].map((digit) => digit + digit).join("") : digits;
+  const full =
+    digits.length === 3
+      ? digits
+          .split("")
+          .map((digit) => digit + digit)
+          .join("")
+      : digits;
   return `#${full.toLowerCase()}`;
 };
 
@@ -54,7 +60,20 @@ export const hsvToHex = ({ h, s, v }: Hsv): string => {
   const m = value - chroma;
   const sector = Math.floor(hue / 60);
   const [r, g, b] =
-    sector === 0 ? [chroma, x, 0] : sector === 1 ? [x, chroma, 0] : sector === 2 ? [0, chroma, x] : sector === 3 ? [0, x, chroma] : sector === 4 ? [x, 0, chroma] : [chroma, 0, x];
-  const channel = (n: number): string => Math.round((n + m) * 255).toString(16).padStart(2, "0");
+    sector === 0
+      ? [chroma, x, 0]
+      : sector === 1
+        ? [x, chroma, 0]
+        : sector === 2
+          ? [0, chroma, x]
+          : sector === 3
+            ? [0, x, chroma]
+            : sector === 4
+              ? [x, 0, chroma]
+              : [chroma, 0, x];
+  const channel = (n: number): string =>
+    Math.round((n + m) * 255)
+      .toString(16)
+      .padStart(2, "0");
   return `#${channel(r ?? 0)}${channel(g ?? 0)}${channel(b ?? 0)}`;
 };

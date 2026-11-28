@@ -5,7 +5,11 @@ import { keyboardFocus } from "../keyboard";
 
 const COLOURS = ["bg-primary-light", "bg-info-tint", "bg-success-tint", "bg-warning-tint"];
 const slide = (index: number) => (
-  <div className={`mx-1 flex h-32 items-center justify-center rounded-md text-body font-semibold text-fg ${COLOURS[index] ?? ""}`}>Slide {index + 1}</div>
+  <div
+    className={`mx-1 flex h-32 items-center justify-center rounded-md text-body font-semibold text-fg ${COLOURS[index] ?? ""}`}
+  >
+    Slide {index + 1}
+  </div>
 );
 
 const meta = {
@@ -22,7 +26,13 @@ const meta = {
     },
     children: [0, 1, 2, 3].map((index) => <div key={index}>{slide(index)}</div>),
   },
-  decorators: [(Story) => <div className="w-80"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="w-80">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof Carousel>;
 
 export default meta;
@@ -58,12 +68,21 @@ export const Interactions: Story = {
   tags: ["!autodocs"],
   play: async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Next slide" }));
-    await waitFor(() => expect(canvas.getByRole("button", { name: "Go to slide 2" })).toHaveAttribute("aria-current", "true"), { timeout: 4000 });
+    await waitFor(
+      () => expect(canvas.getByRole("button", { name: "Go to slide 2" })).toHaveAttribute("aria-current", "true"),
+      { timeout: 4000 },
+    );
     await waitFor(() => expect(args.onIndexChange).toHaveBeenLastCalledWith(1));
     await userEvent.click(canvas.getByRole("button", { name: "Go to slide 4" }));
-    await waitFor(() => expect(canvas.getByRole("button", { name: "Next slide" })).toHaveAttribute("aria-disabled", "true"), { timeout: 4000 });
+    await waitFor(
+      () => expect(canvas.getByRole("button", { name: "Next slide" })).toHaveAttribute("aria-disabled", "true"),
+      { timeout: 4000 },
+    );
     await userEvent.click(canvas.getByRole("button", { name: "Previous slide" }));
-    await waitFor(() => expect(canvas.getByRole("button", { name: "Go to slide 3" })).toHaveAttribute("aria-current", "true"), { timeout: 4000 });
+    await waitFor(
+      () => expect(canvas.getByRole("button", { name: "Go to slide 3" })).toHaveAttribute("aria-current", "true"),
+      { timeout: 4000 },
+    );
   },
 };
 

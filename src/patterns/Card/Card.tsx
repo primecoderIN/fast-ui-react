@@ -19,29 +19,24 @@ export type CardVariant = "standard" | "info" | "action";
 export type CardPadding = "none" | "medium" | "large";
 
 /** The foundation's cards rest on a border; elevation appears on hover. */
-const cardVariants = cva(
-  "flex flex-col gap-3 rounded-lg border transition-shadow duration-150 ease-standard",
-  {
-    variants: {
-      variant: {
-        standard: "border-line bg-surface text-fg",
-        info: "border-primary-light bg-primary-pale text-primary-text",
-        action: "border-transparent bg-primary text-on-primary hover:shadow-action",
-      },
-      padding: {
-        medium: "p-5",
-        large: "p-6",
-        // Edge-to-edge content wants neither padding nor the gap between children.
-        none: "gap-0 overflow-hidden p-0",
-      },
-      interactive: { true: "cursor-pointer", false: "" },
+const cardVariants = cva("flex flex-col gap-3 rounded-lg border transition-shadow duration-150 ease-standard", {
+  variants: {
+    variant: {
+      standard: "border-line bg-surface text-fg",
+      info: "border-primary-light bg-primary-pale text-primary-text",
+      action: "border-transparent bg-primary text-on-primary hover:shadow-action",
     },
-    compoundVariants: [
-      { variant: ["standard", "info"], interactive: true, className: "hover:shadow-md" },
-    ],
-    defaultVariants: { variant: "standard", padding: "medium", interactive: false },
+    padding: {
+      medium: "p-5",
+      large: "p-6",
+      // Edge-to-edge content wants neither padding nor the gap between children.
+      none: "gap-0 overflow-hidden p-0",
+    },
+    interactive: { true: "cursor-pointer", false: "" },
   },
-);
+  compoundVariants: [{ variant: ["standard", "info"], interactive: true, className: "hover:shadow-md" }],
+  defaultVariants: { variant: "standard", padding: "medium", interactive: false },
+});
 
 export interface CardProps extends ComponentPropsWithoutRef<"div"> {
   variant?: CardVariant | undefined;

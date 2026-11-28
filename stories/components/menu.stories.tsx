@@ -119,15 +119,14 @@ export const Interactions: Story = {
     await waitFor(() => expect(trigger).toHaveFocus());
 
     // Focus follows the highlight a moment after an arrow key, so each check waits for it.
-    const item = (name: string) => screen.getByRole("menuitem", { name });
     await userEvent.keyboard("{Enter}");
-    await waitFor(() => expect(item("Edit")).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole("menuitem", { name: "Edit" })).toHaveFocus());
     await userEvent.keyboard("{ArrowUp}");
-    await waitFor(() => expect(item("Delete")).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole("menuitem", { name: "Delete" })).toHaveFocus());
     await userEvent.keyboard("{ArrowDown}");
-    await waitFor(() => expect(item("Edit")).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole("menuitem", { name: "Edit" })).toHaveFocus());
     await userEvent.keyboard("{ArrowDown}");
-    await waitFor(() => expect(item("Duplicate")).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole("menuitem", { name: "Duplicate" })).toHaveFocus());
     await userEvent.keyboard("{Enter}");
     await expect(onDuplicate).toHaveBeenCalledOnce();
     await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
@@ -209,8 +208,12 @@ export const CheckboxLinkAndGroup: Story = {
     children: (
       <>
         <MenuGroup label="View">
-          <MenuCheckboxItem checked onCheckedChange={() => undefined}>Show grid</MenuCheckboxItem>
-          <MenuCheckboxItem checked={false} onCheckedChange={() => undefined}>Word wrap</MenuCheckboxItem>
+          <MenuCheckboxItem checked onCheckedChange={() => undefined}>
+            Show grid
+          </MenuCheckboxItem>
+          <MenuCheckboxItem checked={false} onCheckedChange={() => undefined}>
+            Word wrap
+          </MenuCheckboxItem>
         </MenuGroup>
         <MenuSeparator />
         <MenuLinkItem href="#settings">Settings</MenuLinkItem>
@@ -221,8 +224,14 @@ export const CheckboxLinkAndGroup: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Row actions" }));
     const menu = await findOpenPopup("menu");
-    await expect(within(menu).getByRole("menuitemcheckbox", { name: "Show grid" })).toHaveAttribute("aria-checked", "true");
-    await expect(within(menu).getByRole("menuitemcheckbox", { name: "Word wrap" })).toHaveAttribute("aria-checked", "false");
+    await expect(within(menu).getByRole("menuitemcheckbox", { name: "Show grid" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    await expect(within(menu).getByRole("menuitemcheckbox", { name: "Word wrap" })).toHaveAttribute(
+      "aria-checked",
+      "false",
+    );
     await expect(within(menu).getByRole("menuitem", { name: "Settings" })).toHaveAttribute("href", "#settings");
   },
 };

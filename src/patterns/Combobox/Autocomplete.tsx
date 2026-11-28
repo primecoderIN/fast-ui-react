@@ -82,11 +82,7 @@ export const Autocomplete = ({
     {...(name ? { name } : {})}
     disabled={disabled}
   >
-    <div
-      className={fieldControl({ size })}
-      data-invalid={invalid || undefined}
-      data-disabled={disabled || undefined}
-    >
+    <div className={fieldControl({ size })} data-invalid={invalid || undefined} data-disabled={disabled || undefined}>
       {contentBefore}
       <BaseAutocomplete.Input
         ref={inputRef}

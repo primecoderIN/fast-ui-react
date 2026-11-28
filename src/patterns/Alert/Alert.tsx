@@ -73,27 +73,17 @@ export type AlertProps = {
  * announced at all. For a message that must be heard as it happens (a save that worked), keep the Alert on the
  * page and change its text, or say it in another region that is already there.
  */
-export const Alert = ({
-  tone,
-  title,
-  description,
-  action,
-  onClose,
-  closeLabel,
-  className,
-}: AlertProps) => (
+export const Alert = ({ tone, title, description, action, onClose, closeLabel, className }: AlertProps) => (
   <div role={tone === "error" ? "alert" : "status"} className={cn(alertVariants({ tone }), className)}>
     <span className={cn("inline-flex shrink-0 text-[18px]", ICON_TONE[tone])}>{ICONS[tone]}</span>
     <div className="flex min-w-0 flex-1 flex-col items-start">
       <span className="text-body-sm font-semibold text-fg">{title}</span>
-      {description ? (
-        <span className="mt-0.5 text-caption font-normal text-fg-secondary">{description}</span>
-      ) : null}
+      {description ? <span className="mt-0.5 text-caption font-normal text-fg-secondary">{description}</span> : null}
       {action ? (
         <button
           type="button"
           className={cn(
-            "mt-2 rounded-sm border-0 bg-transparent p-0 text-tiny font-semibold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
+            "mt-2 rounded-sm border-0 bg-transparent p-0 text-tiny font-semibold underline focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none",
             ACTION_TONE[tone],
           )}
           onClick={action.onClick}
@@ -106,7 +96,7 @@ export const Alert = ({
       <button
         type="button"
         aria-label={closeLabel}
-        className="-m-1 inline-flex shrink-0 self-start rounded-sm border-0 bg-transparent p-1 text-fg-secondary transition-colors duration-150 ease-standard hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+        className="-m-1 inline-flex shrink-0 self-start rounded-sm border-0 bg-transparent p-1 text-fg-secondary transition-colors duration-150 ease-standard hover:text-fg focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
         onClick={onClose}
       >
         <X aria-hidden="true" className="size-3.5" />

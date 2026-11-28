@@ -28,7 +28,10 @@ const meta = {
   },
   args: { label: "Notes", placeholder: "Anything the team should know…", rows: 4 },
   argTypes: {
-    error: { control: "text", description: "Story only: a validation message, set on the field as react-hook-form sets it." },
+    error: {
+      control: "text",
+      description: "Story only: a validation message, set on the field as react-hook-form sets it.",
+    },
   },
   parameters: { controls: { exclude: ["control", "name"] } },
   decorators: [

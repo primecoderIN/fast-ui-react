@@ -1,6 +1,4 @@
-export type PageItem =
-  | { type: "page"; page: number }
-  | { type: "gap"; key: string };
+export type PageItem = { type: "page"; page: number } | { type: "gap"; key: string };
 
 /**
  * The page buttons to show: always the first and last page and the current one
@@ -15,7 +13,7 @@ export type PageItem =
 export const getPageItems = (current: number, pageCount: number): PageItem[] => {
   const wanted = [...new Set([1, current - 1, current, current + 1, pageCount])]
     .filter((page) => page >= 1 && page <= pageCount)
-    .sort((a, b) => a - b);
+    .toSorted((a, b) => a - b);
 
   const items: PageItem[] = [];
   wanted.forEach((page, index) => {

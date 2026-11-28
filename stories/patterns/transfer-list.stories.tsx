@@ -24,7 +24,14 @@ const ITEMS = [
 const meta = {
   title: "Patterns/TransferList",
   component: TransferList,
-  args: { items: ITEMS, value: ["read"], labels: LABELS, "aria-label": "Permissions", listHeight: 160, onValueChange: fn() },
+  args: {
+    items: ITEMS,
+    value: ["read"],
+    labels: LABELS,
+    "aria-label": "Permissions",
+    listHeight: 160,
+    onValueChange: fn(),
+  },
   render: function Render({ value: initial, onValueChange, ...args }) {
     const [value, setValue] = useState<readonly string[]>(initial);
     return (
@@ -41,7 +48,13 @@ const meta = {
       </div>
     );
   },
-  decorators: [(Story) => <div className="max-w-140"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="max-w-140">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof TransferList>;
 
 export default meta;

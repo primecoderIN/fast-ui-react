@@ -78,7 +78,7 @@ export const Disabled: Story = {
 
 /** Tab reaches the calling code first, then the number. */
 export const Keyboard: Story = {
-  ...keyboardFocus('input[aria-labelledby]'),
+  ...keyboardFocus("input[aria-labelledby]"),
 };
 
 /** Typed digits join the calling code; letters are dropped. Picking another country changes the code. */

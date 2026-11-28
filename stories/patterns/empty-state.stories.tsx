@@ -33,7 +33,13 @@ export const WithAction: Story = {
 
 /** `announce="assertive"` with the error tone, for a failure: it is an alert, announced when it appears. */
 export const Failure: Story = {
-  args: { title: "The projects could not be loaded", description: undefined, tone: "error", icon: <CircleAlert />, announce: "assertive" },
+  args: {
+    title: "The projects could not be loaded",
+    description: undefined,
+    tone: "error",
+    icon: <CircleAlert />,
+    announce: "assertive",
+  },
 };
 
 /** A state is a status region (a change to its text is announced at the next pause); a failure is an alert. */

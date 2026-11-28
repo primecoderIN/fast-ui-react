@@ -15,7 +15,13 @@ const meta = {
       { value: "gift", title: "Gift cards", content: "Not available in this region.", disabled: true },
     ],
   },
-  decorators: [(Story) => <div className="max-w-120"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="max-w-120">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof Accordion>;
 
 export default meta;

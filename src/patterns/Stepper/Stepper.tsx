@@ -74,7 +74,13 @@ export const Stepper = ({
         const statusText = status === "complete" ? labels.completed : status === "error" ? labels.error : undefined;
         const text = (
           <span className="flex min-w-0 flex-col text-start">
-            <span className={cn("text-body-sm", status === "upcoming" ? "text-fg-secondary" : "font-medium text-fg", status === "error" && "text-error-text")}>
+            <span
+              className={cn(
+                "text-body-sm",
+                status === "upcoming" ? "text-fg-secondary" : "font-medium text-fg",
+                status === "error" && "text-error-text",
+              )}
+            >
               {step.label}
               {statusText ? <span className="sr-only">{`. ${statusText}`}</span> : null}
             </span>
@@ -84,7 +90,10 @@ export const Stepper = ({
         const indicator = (
           <span
             aria-hidden="true"
-            className={cn("box-border inline-flex size-7 shrink-0 items-center justify-center rounded-full text-caption font-semibold [&_svg]:size-3.5", INDICATOR[status])}
+            className={cn(
+              "box-border inline-flex size-7 shrink-0 items-center justify-center rounded-full text-caption font-semibold [&_svg]:size-3.5",
+              INDICATOR[status],
+            )}
           >
             {status === "complete" ? <Check /> : status === "error" ? <CircleAlert /> : index + 1}
           </span>
@@ -119,9 +128,15 @@ export const Stepper = ({
               <span className="flex min-w-0 items-start gap-3">{content}</span>
             )}
             {isLast ? null : isVertical ? (
-              <span aria-hidden="true" className={cn("absolute start-[13.5px] top-8 bottom-1 w-px", isDone ? "bg-primary" : "bg-line")} />
+              <span
+                aria-hidden="true"
+                className={cn("absolute start-[13.5px] top-8 bottom-1 w-px", isDone ? "bg-primary" : "bg-line")}
+              />
             ) : (
-              <span aria-hidden="true" className={cn("mt-3.5 h-px min-w-6 flex-1", isDone ? "bg-primary" : "bg-line")} />
+              <span
+                aria-hidden="true"
+                className={cn("mt-3.5 h-px min-w-6 flex-1", isDone ? "bg-primary" : "bg-line")}
+              />
             )}
           </li>
         );

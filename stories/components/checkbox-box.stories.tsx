@@ -49,7 +49,7 @@ export const States: Story = {
 
 /** Tab moves to the box and Space toggles it. Give a box with no visible label an `aria-label`. */
 export const Keyboard: Story = {
-  ...keyboardFocus("[role=\"checkbox\"]"),
+  ...keyboardFocus('[role="checkbox"]'),
 };
 
 /** A click checks the box and Space unchecks it; each change reaches `onCheckedChange`. */

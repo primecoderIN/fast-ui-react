@@ -24,9 +24,9 @@ import { Spinner } from "../Spinner/Spinner";
  */
 const buttonVariants = cva(
   [
-    "inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-md border border-transparent font-semibold",
+    "inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-transparent font-semibold whitespace-nowrap select-none",
     "transition-[color,background-color,border-color,box-shadow,translate] duration-200 ease-standard",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-page",
+    "focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:outline-none",
     "data-disabled:cursor-not-allowed data-disabled:shadow-none data-disabled:not-data-loading:opacity-48",
     // A busy button keeps its look and only stops responding.
     "data-loading:cursor-progress",
@@ -92,7 +92,8 @@ export type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>["var
  * uses. Links are built with a router Link, not by turning this into an anchor.
  */
 export interface ButtonProps
-  extends Omit<ComponentPropsWithoutRef<"button">, "color">,
+  extends
+    Omit<ComponentPropsWithoutRef<"button">, "color">,
     Pick<VariantProps<typeof buttonVariants>, "variant" | "size"> {
   /** An icon sized by the button's size. Decorative: give an icon-only button an `aria-label`. */
   icon?: ReactNode | undefined;

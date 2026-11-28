@@ -6,7 +6,9 @@ const meta = {
   title: "Components/Container",
   component: Container,
   parameters: { layout: "fullscreen" },
-  args: { children: <div className="rounded-md bg-primary-light p-4 text-body-sm text-primary-text">Page content</div> },
+  args: {
+    children: <div className="rounded-md bg-primary-light p-4 text-body-sm text-primary-text">Page content</div>,
+  },
 } satisfies Meta<typeof Container>;
 
 export default meta;

@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  Controller,
-  type Control,
-  type ControllerProps,
-  type FieldPath,
-  type FieldValues,
-} from "react-hook-form";
+import { Controller, type Control, type ControllerProps, type FieldPath, type FieldValues } from "react-hook-form";
 import { toErrorText } from "../FormField/error-message";
 import { FieldFrame } from "../FormField/FieldFrame";
 import type { FieldOrientation } from "../FormField/field-types";
@@ -15,8 +9,10 @@ import { TransferList, type TransferListProps } from "./TransferList";
 
 export type { TransferListLabels } from "./TransferList";
 
-export interface FormTransferListFieldProps<TValues extends FieldValues>
-  extends Omit<TransferListProps, "value" | "onValueChange" | "aria-label" | "aria-labelledby" | "aria-describedby" | "className"> {
+export interface FormTransferListFieldProps<TValues extends FieldValues> extends Omit<
+  TransferListProps,
+  "value" | "onValueChange" | "aria-label" | "aria-labelledby" | "aria-describedby" | "className"
+> {
   control: Control<TValues>;
   name: FieldPath<TValues>;
   label: string;

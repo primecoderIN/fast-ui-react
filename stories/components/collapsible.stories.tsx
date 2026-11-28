@@ -11,7 +11,13 @@ const meta = {
     onOpenChange: fn(),
     children: "These settings change how the report is built. Most people never need them.",
   },
-  decorators: [(Story) => <div className="max-w-90"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="max-w-90">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof Collapsible>;
 
 export default meta;

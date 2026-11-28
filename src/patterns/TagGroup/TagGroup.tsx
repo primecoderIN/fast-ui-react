@@ -95,7 +95,7 @@ export const TagGroup = ({
           <li key={item.id}>
             <button
               type="button"
-              className="inline-flex min-h-8 items-center gap-1.25 rounded-pill border-0 bg-primary-light ps-2.75 pe-2.25 text-caption whitespace-nowrap text-primary-text transition-colors duration-150 ease-standard hover:text-primary-text-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              className="inline-flex min-h-8 items-center gap-1.25 rounded-pill border-0 bg-primary-light ps-2.75 pe-2.25 text-caption whitespace-nowrap text-primary-text transition-colors duration-150 ease-standard hover:text-primary-text-hover focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
               aria-label={labels.remove(item.label)}
               onClick={(event) => {
                 holdFocus(event.currentTarget, index);
@@ -111,7 +111,7 @@ export const TagGroup = ({
       {onClearAll && labels.clearAll ? (
         <button
           type="button"
-          className="rounded-sm border-0 bg-transparent p-0 text-caption text-fg-secondary transition-colors duration-150 ease-standard hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          className="rounded-sm border-0 bg-transparent p-0 text-caption text-fg-secondary transition-colors duration-150 ease-standard hover:text-destructive focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
           onClick={(event) => {
             holdFocus(event.currentTarget, 0);
             onClearAll();

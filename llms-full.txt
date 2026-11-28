@@ -20,13 +20,13 @@ The package needs React 19 in the app (`react` and `react-dom`, which a React ap
 Base UI included, comes with it. Three features live in their own entries, so an app that does not use them never
 installs, downloads or bundles what they need:
 
-| You use | Import from | Also install |
-| --- | --- | --- |
-| Components, patterns, theming | `@primecoderin/fast-ui-react` | nothing |
-| Form fields bound to react-hook-form (Forms (the "Forms" section)) | `@primecoderin/fast-ui-react/forms` | `react-hook-form` 7.91 or later 7.x |
-| Charts (Charts (the "Charts" section)) | `@primecoderin/fast-ui-react/charts` | `recharts` 3.11 or later 3.x |
-| The rich text editor (Advanced components (the "Advanced components" section)) | `@primecoderin/fast-ui-react/editor` | `@tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit`, 3.35 or later 3.x |
-| The rich text editor as a form field | `@primecoderin/fast-ui-react/editor-forms` | the TipTap packages and `react-hook-form` |
+| You use                                                                        | Import from                                | Also install                                                                   |
+| ------------------------------------------------------------------------------ | ------------------------------------------ | ------------------------------------------------------------------------------ |
+| Components, patterns, theming                                                  | `@primecoderin/fast-ui-react`              | nothing                                                                        |
+| Form fields bound to react-hook-form (Forms (the "Forms" section))                       | `@primecoderin/fast-ui-react/forms`        | `react-hook-form` 7.91 or later 7.x                                            |
+| Charts (Charts (the "Charts" section))                                                   | `@primecoderin/fast-ui-react/charts`       | `recharts` 3.11 or later 3.x                                                   |
+| The rich text editor (Advanced components (the "Advanced components" section)) | `@primecoderin/fast-ui-react/editor`       | `@tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit`, 3.35 or later 3.x |
+| The rich text editor as a form field                                           | `@primecoderin/fast-ui-react/editor-forms` | the TipTap packages and `react-hook-form`                                      |
 
 These are optional peer dependencies with those ranges (`peerDependencies` in `package.json`): an app on Recharts 2
 or TipTap 2 gets a peer-dependency warning from npm and must upgrade to use that entry.
@@ -145,6 +145,7 @@ could leave its declaration (see Theme, branding and tokens (the "Theme, brandin
 Content-Security-Policy, give the `<style>` the same `nonce` as the provider. For `themeMode="system"`, the server
 cannot know the system's setting; a small inline script in `<head>` (with the nonce) can set `data-theme` from
 `matchMedia("(prefers-color-scheme: dark)")` before the first paint.
+
 - **In the Pages Router**, import the stylesheet and wrap the app in the provider in `pages/_app.tsx`.
 
 ---
@@ -153,14 +154,14 @@ cannot know the system's setting; a small inline script in `<head>` (with the no
 
 `DesignSystemProvider` takes these props:
 
-| Prop | Type | What it does |
-| --- | --- | --- |
-| `themeMode` | `"light"` \| `"dark"` \| `"system"` | The colour theme. `"system"` follows the operating system's setting and changes with it. The app keeps a user's own choice; the provider stores nothing. |
-| `direction` | `"ltr"` \| `"rtl"` | The text direction (`dir` on `<html>`). |
-| `theme` | `Theme` | A theme made with `createTheme` (below): the primary colour and any other design token. |
-| `branding` | `TenantBranding` | Only the primary colour, with the shades derived from it. `createTheme`'s `branding` is the same object; use one of the two. |
-| `toastLabels` | `ToastLabelsInput` | The toasts' titles and dismiss text, in the user's language. Any left out are in English. |
-| `nonce` | `string` | The page's Content-Security-Policy nonce (below). |
+| Prop          | Type                                | What it does                                                                                                                                             |
+| ------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `themeMode`   | `"light"` \| `"dark"` \| `"system"` | The colour theme. `"system"` follows the operating system's setting and changes with it. The app keeps a user's own choice; the provider stores nothing. |
+| `direction`   | `"ltr"` \| `"rtl"`                  | The text direction (`dir` on `<html>`).                                                                                                                  |
+| `theme`       | `Theme`                             | A theme made with `createTheme` (below): the primary colour and any other design token.                                                                  |
+| `branding`    | `TenantBranding`                    | Only the primary colour, with the shades derived from it. `createTheme`'s `branding` is the same object; use one of the two.                             |
+| `toastLabels` | `ToastLabelsInput`                  | The toasts' titles and dismiss text, in the user's language. Any left out are in English.                                                                |
+| `nonce`       | `string`                            | The page's Content-Security-Policy nonce (below).                                                                                                        |
 
 **`createTheme`** sets the primary colour and any design token, for both themes or for one. Make the theme
 once, at module level, and pass it to the provider:
@@ -170,9 +171,9 @@ import { createTheme, DesignSystemProvider } from "@primecoderin/fast-ui-react";
 
 const theme = createTheme({
   branding: { primary: "#6d28d9", onPrimary: "#fff" }, // the primary colour; its shades are derived
-  tokens: { "font-family": "Georgia, serif" },         // both themes
-  light: { surface: "#faf8ff" },                       // the light theme only
-  dark: { surface: "#17122b" },                        // the dark theme only
+  tokens: { "font-family": "Georgia, serif" }, // both themes
+  light: { surface: "#faf8ff" }, // the light theme only
+  dark: { surface: "#17122b" }, // the dark theme only
 });
 
 export const App = () => (
@@ -274,14 +275,14 @@ as the ready-made stylesheet), which the app's bundler copies from the package l
 
 Every component follows the same few rules, so one you have not used yet works like the ones you have:
 
-| What | Props | Examples |
-| --- | --- | --- |
-| A value the user picks | `value` + `onValueChange` | `Tabs`, `SegmentedControl`, `TextField`, `SelectField`, `RadioGroupField`, `PhoneField`, `Combobox`, `MultiSelect`, `Slider`, `NumberField`, `Rating`, `ColorPicker`, `DateTimePicker`, `SearchInput`, `TreeSelect`, `MenuRadioGroup`, `OtpInput` |
-| On or off | `checked` + `onCheckedChange` | `CheckboxBox`, `CheckboxField`, `SwitchField`, `FormCheckboxField`, `FormSwitchField` |
-| Pressed or not | `pressed` + `onPressedChange` (a group: `value` + `onValueChange`, an array) | `ToggleButton`, `ToggleGroup` |
-| A popup's state | `open` + `onOpenChange` | `Dialog`, `Drawer` |
-| The accessible name, where there is no visible label | `aria-label` | `Tabs`, `SegmentedControl`, `DataTable`, `Popover`, `StatGroup` |
-| Text the user reads | a prop (`label`, `labels`, `title`), never built in | every component |
+| What                                                 | Props                                                                        | Examples                                                                                                                                                                                                                                          |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A value the user picks                               | `value` + `onValueChange`                                                    | `Tabs`, `SegmentedControl`, `TextField`, `SelectField`, `RadioGroupField`, `PhoneField`, `Combobox`, `MultiSelect`, `Slider`, `NumberField`, `Rating`, `ColorPicker`, `DateTimePicker`, `SearchInput`, `TreeSelect`, `MenuRadioGroup`, `OtpInput` |
+| On or off                                            | `checked` + `onCheckedChange`                                                | `CheckboxBox`, `CheckboxField`, `SwitchField`, `FormCheckboxField`, `FormSwitchField`                                                                                                                                                             |
+| Pressed or not                                       | `pressed` + `onPressedChange` (a group: `value` + `onValueChange`, an array) | `ToggleButton`, `ToggleGroup`                                                                                                                                                                                                                     |
+| A popup's state                                      | `open` + `onOpenChange`                                                      | `Dialog`, `Drawer`                                                                                                                                                                                                                                |
+| The accessible name, where there is no visible label | `aria-label`                                                                 | `Tabs`, `SegmentedControl`, `DataTable`, `Popover`, `StatGroup`                                                                                                                                                                                   |
+| Text the user reads                                  | a prop (`label`, `labels`, `title`), never built in                          | every component                                                                                                                                                                                                                                   |
 
 **Controlled or not.** A component with a `value` (or `checked`, `open`) is controlled: you hold the state and update it
 in the handler. Where a component can also keep its own state, it takes a `defaultValue` (or `defaultOpen`) instead:
@@ -386,7 +387,9 @@ A component that draws a single surface (`Button`, `Card`, `Avatar`, `Stat` ...)
 last, with `cn()` (clsx and tailwind-merge), so your class wins over the component's own:
 
 ```tsx
-<Button variant="primary" className="w-full">Save</Button>
+<Button variant="primary" className="w-full">
+  Save
+</Button>
 ```
 
 - **Use the design system's utilities.** Tailwind's own palette, type, radius and shadow scales are switched off, so
@@ -550,37 +553,37 @@ react-hook-form `control` and a `name` instead; it renders the plain field. An a
 react-hook-form never loads it.
 
 | Plain field (main entry) | Bound to react-hook-form (`/forms`) |
-| --- | --- |
-| `TextField` | `FormTextField` |
-| `TextAreaField` | `FormTextAreaField` |
-| `SelectField` | `FormSelectField` |
-| `CheckboxField` | `FormCheckboxField` |
-| `SwitchField` | `FormSwitchField` |
-| `RadioGroupField` | `FormRadioGroupField` |
-| `PhoneField` | `FormPhoneField` |
-| `DateTimePicker` | `FormDateTimeField` |
-| `TreeSelect` | `FormTreeSelectField` |
+| ------------------------ | ----------------------------------- |
+| `TextField`              | `FormTextField`                     |
+| `TextAreaField`          | `FormTextAreaField`                 |
+| `SelectField`            | `FormSelectField`                   |
+| `CheckboxField`          | `FormCheckboxField`                 |
+| `SwitchField`            | `FormSwitchField`                   |
+| `RadioGroupField`        | `FormRadioGroupField`               |
+| `PhoneField`             | `FormPhoneField`                    |
+| `DateTimePicker`         | `FormDateTimeField`                 |
+| `TreeSelect`             | `FormTreeSelectField`               |
 
 These inputs are **bare controls**, like `DateTimePicker` and `TreeSelect`: the box alone, without a label,
 hint or message. Each has a bound field in `/forms` that adds them.
 
-| Bare control (main entry) | Bound to react-hook-form (`/forms`) | The value |
-| --- | --- | --- |
-| `Combobox` | `FormComboboxField` | the chosen option's `value`, or `""` |
-| `Autocomplete` | `FormAutocompleteField` | the text |
-| `MultiSelect` | `FormMultiSelectField` | an array of the chosen options' `value`s |
-| `TagsInput` | `FormTagsInputField` | an array of the tags |
-| `NumberField` | `FormNumberField` | a number, or `null` while empty |
-| `Slider` | `FormSliderField` | a number, or an array of numbers for a range |
-| `Rating` | `FormRatingField` | a number from 0 (none) to the number of stars |
-| `ColorPicker` | `FormColorField` | the colour as `"#rrggbb"`, or `""` |
-| `DateRangePicker` | `FormDateRangeField` | `{ start, end }`, `"yyyy-MM-dd"` each |
-| `FileUpload` | `FormFileUploadField` | an array of `File`s |
-| `TransferList` | `FormTransferListField` | an array of the chosen items' `id`s |
-| `Cascader` | `FormCascaderField` | the path: an array of the `value` of each step |
-| `MentionsInput` | `FormMentionsField` | the text, with each mention written into it |
-| `RichTextEditor` (`/editor`) | `FormRichTextField` (`/editor-forms`) | the text as HTML |
-| `ToggleButton`, `ToggleGroup` | none | pressed or not; an array of the pressed items' `value`s |
+| Bare control (main entry)     | Bound to react-hook-form (`/forms`)   | The value                                               |
+| ----------------------------- | ------------------------------------- | ------------------------------------------------------- |
+| `Combobox`                    | `FormComboboxField`                   | the chosen option's `value`, or `""`                    |
+| `Autocomplete`                | `FormAutocompleteField`               | the text                                                |
+| `MultiSelect`                 | `FormMultiSelectField`                | an array of the chosen options' `value`s                |
+| `TagsInput`                   | `FormTagsInputField`                  | an array of the tags                                    |
+| `NumberField`                 | `FormNumberField`                     | a number, or `null` while empty                         |
+| `Slider`                      | `FormSliderField`                     | a number, or an array of numbers for a range            |
+| `Rating`                      | `FormRatingField`                     | a number from 0 (none) to the number of stars           |
+| `ColorPicker`                 | `FormColorField`                      | the colour as `"#rrggbb"`, or `""`                      |
+| `DateRangePicker`             | `FormDateRangeField`                  | `{ start, end }`, `"yyyy-MM-dd"` each                   |
+| `FileUpload`                  | `FormFileUploadField`                 | an array of `File`s                                     |
+| `TransferList`                | `FormTransferListField`               | an array of the chosen items' `id`s                     |
+| `Cascader`                    | `FormCascaderField`                   | the path: an array of the `value` of each step          |
+| `MentionsInput`               | `FormMentionsField`                   | the text, with each mention written into it             |
+| `RichTextEditor` (`/editor`)  | `FormRichTextField` (`/editor-forms`) | the text as HTML                                        |
+| `ToggleButton`, `ToggleGroup` | none                                  | pressed or not; an array of the pressed items' `value`s |
 
 Without react-hook-form, put a bare control in `FieldFrame` for its label, message and hint, and give the control
 the label's id so it is named by it:
@@ -617,9 +620,16 @@ export function MemberForm({ roles, save }: { roles: { value: string; label: str
   const [role, setRole] = useState("");
   return (
     <form onSubmit={save}>
-      <TextField label="Name" value={name} onValueChange={setName} errorMessage={name === "" ? "Enter a name" : undefined} />
+      <TextField
+        label="Name"
+        value={name}
+        onValueChange={setName}
+        errorMessage={name === "" ? "Enter a name" : undefined}
+      />
       <SelectField label="Role" value={role} onValueChange={setRole} options={roles} />
-      <Button type="submit" variant="primary">Save</Button>
+      <Button type="submit" variant="primary">
+        Save
+      </Button>
     </form>
   );
 }
@@ -632,13 +642,27 @@ import { useForm } from "react-hook-form";
 import { Button } from "@primecoderin/fast-ui-react";
 import { FormTextField, FormSelectField } from "@primecoderin/fast-ui-react/forms";
 
-export function MemberForm({ roles, save }: { roles: { value: string; label: string }[]; save: (values: { name: string; role: string }) => void }) {
+export function MemberForm({
+  roles,
+  save,
+}: {
+  roles: { value: string; label: string }[];
+  save: (values: { name: string; role: string }) => void;
+}) {
   const { control, handleSubmit } = useForm({ defaultValues: { name: "", role: "" } });
   return (
     <form onSubmit={handleSubmit(save)}>
       <FormTextField control={control} name="name" label="Name" rules={{ required: "Enter a name" }} />
-      <FormSelectField control={control} name="role" label="Role" options={roles} rules={{ required: "Choose a role" }} />
-      <Button type="submit" variant="primary">Save</Button>
+      <FormSelectField
+        control={control}
+        name="role"
+        label="Role"
+        options={roles}
+        rules={{ required: "Choose a role" }}
+      />
+      <Button type="submit" variant="primary">
+        Save
+      </Button>
     </form>
   );
 }
@@ -660,17 +684,17 @@ main entry.
 
 # Dates, files and data
 
-| For | Use |
-| --- | --- |
-| A month of days always on show, to pick a day or a range | `Calendar` (`mode="range"` for a range) |
-| A start and an end day in one field | `DateRangePicker` |
-| Choosing files, by button or by drop | `FileUpload` (`accept`, `maxSize`, `maxFiles`, progress and errors by file) |
-| Rows of text with an avatar and actions, optionally chosen | `List` |
-| A hierarchy that opens and closes, with the full keyboard | `TreeView` |
-| One record's details as term and value pairs | `DescriptionList` |
-| Events in order, joined by a line | `Timeline` |
-| Slides that scroll and snap | `Carousel` |
-| A keyboard key, code or a command | `Kbd`, `CodeSnippet` (a copy button) |
+| For                                                        | Use                                                                         |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------- |
+| A month of days always on show, to pick a day or a range   | `Calendar` (`mode="range"` for a range)                                     |
+| A start and an end day in one field                        | `DateRangePicker`                                                           |
+| Choosing files, by button or by drop                       | `FileUpload` (`accept`, `maxSize`, `maxFiles`, progress and errors by file) |
+| Rows of text with an avatar and actions, optionally chosen | `List`                                                                      |
+| A hierarchy that opens and closes, with the full keyboard  | `TreeView`                                                                  |
+| One record's details as term and value pairs               | `DescriptionList`                                                           |
+| Events in order, joined by a line                          | `Timeline`                                                                  |
+| Slides that scroll and snap                                | `Carousel`                                                                  |
+| A keyboard key, code or a command                          | `Kbd`, `CodeSnippet` (a copy button)                                        |
 
 `Calendar` and `DateRangePicker` hold days as text, `"2026-10-24"`, like `DateTimePicker`, with no time zone. A day's
 button is named with its weekday and its number, "Saturday 24 October 2026", so the name contains what the button
@@ -738,14 +762,14 @@ const data = [
 />;
 ```
 
-| Chart | For |
-| --- | --- |
-| `LineChart` | a trend over time, a few measures side by side |
-| `AreaChart` | a volume over time; `stacked` for how a total divides into parts |
-| `BarChart` | a comparison between categories; `stacked` for parts of each total |
-| `DonutChart` | how a whole splits into five parts or fewer |
+| Chart        | For                                                                                                                            |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `LineChart`  | a trend over time, a few measures side by side                                                                                 |
+| `AreaChart`  | a volume over time; `stacked` for how a total divides into parts                                                               |
+| `BarChart`   | a comparison between categories; `stacked` for parts of each total                                                             |
+| `DonutChart` | how a whole splits into five parts or fewer                                                                                    |
 | `GaugeChart` | one value in a range (load, quota used, a score); `bands` turn it green, amber, red as it climbs (a plain SVG, `role="meter"`) |
-| `Sparkline` | a tiny trend, with no axes, in a card or a table row (a plain SVG, not Recharts) |
+| `Sparkline`  | a tiny trend, with no axes, in a card or a table row (a plain SVG, not Recharts)                                               |
 
 - **SVG, themed.** The charts draw SVG, so they read CSS variables: the series take the `--fast-chart-1` to
   `--fast-chart-5` tokens in order (the first follows the primary colour, so a tenant's branding reaches the
@@ -770,17 +794,17 @@ const data = [
 
 # Advanced components
 
-| For | Use |
-| --- | --- |
-| A search over commands, opened from a shortcut | `CommandPalette` (the app opens it, usually on Ctrl or Cmd and K) |
-| Panels with draggable, keyboard-operable dividers | `ResizablePanels` |
-| Moving items between two lists | `TransferList` |
-| Choosing through levels (country, region, city) | `Cascader` |
-| A text area that suggests people after "@" | `MentionsInput` |
-| A guided walk through the page | `Tour` (a ring and a card for each step) |
-| The page's main action in a corner | `FloatingActionButton` (with `actions`, it opens a menu) |
-| A QR code for a link | `QRCode` (SVG, black on white whatever the theme) |
-| Formatted text | `RichTextEditor`, from [its own entry](#rich-text) |
+| For                                               | Use                                                               |
+| ------------------------------------------------- | ----------------------------------------------------------------- |
+| A search over commands, opened from a shortcut    | `CommandPalette` (the app opens it, usually on Ctrl or Cmd and K) |
+| Panels with draggable, keyboard-operable dividers | `ResizablePanels`                                                 |
+| Moving items between two lists                    | `TransferList`                                                    |
+| Choosing through levels (country, region, city)   | `Cascader`                                                        |
+| A text area that suggests people after "@"        | `MentionsInput`                                                   |
+| A guided walk through the page                    | `Tour` (a ring and a card for each step)                          |
+| The page's main action in a corner                | `FloatingActionButton` (with `actions`, it opens a menu)          |
+| A QR code for a link                              | `QRCode` (SVG, black on white whatever the theme)                 |
+| Formatted text                                    | `RichTextEditor`, from [its own entry](#rich-text)                |
 
 `QRCode` always draws dark on light, because a code with its colours inverted is not read by every scanner. It is an
 image to a screen reader, named by `aria-label`: put the address in text beside it.
@@ -813,22 +837,22 @@ nonce. Every text (the toolbar's names, the link field's buttons) comes through 
 
 An app that imports `styles.css` has no Tailwind of its own, so the package lays pages out too:
 
-| For | Use |
-| --- | --- |
-| Children in a row or a column, with a gap | `Stack` (`direction`, `gap`, `align`, `justify`, `wrap`) |
-| Equal columns, or as many as fit | `Grid` (`columns`, or `minColumnWidth` for cards that wrap by themselves) |
-| A page's content, centred and no wider than a limit | `Container` (`size`: `narrow`, `default`, `wide`, `full`) |
-| A rule between groups | `Separator` |
-| Text that goes somewhere | `Link` (`render` takes the app's router link) |
-| The path to the current page | `Breadcrumbs` |
-| Sections that open and close | `Accordion` (several), `Collapsible` (one) |
-| A scrolling region with slim scrollbars | `ScrollArea` |
-| A row of controls that is one Tab stop | `Toolbar`, `ToolbarButton`, `ToolbarSeparator` |
-| Menus | `Menu`, `ContextMenu` (a right click), `Menubar` and `MenubarMenu`; items: `MenuItem`, `MenuCheckboxItem`, `MenuRadioItem`, `MenuLinkItem`, `MenuSubmenu`, `MenuGroup`, `MenuSeparator` |
-| The top navigation of a site | `NavigationMenu` |
-| The navigation down the side of an app | `SideNav` (sections, groups, a collapsed form of icons) |
-| The frame of an app | `AppShell` (a sticky header, the navigation beside the page, the page as `<main>`) |
-| The steps of a process | `Stepper` |
+| For                                                 | Use                                                                                                                                                                                     |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Children in a row or a column, with a gap           | `Stack` (`direction`, `gap`, `align`, `justify`, `wrap`)                                                                                                                                |
+| Equal columns, or as many as fit                    | `Grid` (`columns`, or `minColumnWidth` for cards that wrap by themselves)                                                                                                               |
+| A page's content, centred and no wider than a limit | `Container` (`size`: `narrow`, `default`, `wide`, `full`)                                                                                                                               |
+| A rule between groups                               | `Separator`                                                                                                                                                                             |
+| Text that goes somewhere                            | `Link` (`render` takes the app's router link)                                                                                                                                           |
+| The path to the current page                        | `Breadcrumbs`                                                                                                                                                                           |
+| Sections that open and close                        | `Accordion` (several), `Collapsible` (one)                                                                                                                                              |
+| A scrolling region with slim scrollbars             | `ScrollArea`                                                                                                                                                                            |
+| A row of controls that is one Tab stop              | `Toolbar`, `ToolbarButton`, `ToolbarSeparator`                                                                                                                                          |
+| Menus                                               | `Menu`, `ContextMenu` (a right click), `Menubar` and `MenubarMenu`; items: `MenuItem`, `MenuCheckboxItem`, `MenuRadioItem`, `MenuLinkItem`, `MenuSubmenu`, `MenuGroup`, `MenuSeparator` |
+| The top navigation of a site                        | `NavigationMenu`                                                                                                                                                                        |
+| The navigation down the side of an app              | `SideNav` (sections, groups, a collapsed form of icons)                                                                                                                                 |
+| The frame of an app                                 | `AppShell` (a sticky header, the navigation beside the page, the page as `<main>`)                                                                                                      |
+| The steps of a process                              | `Stepper`                                                                                                                                                                               |
 
 `Stack`, `Grid` and `Container` take a gap in steps of 4px (`gap={4}` is 16px) rather than a class, so they work
 with the ready-made stylesheet. A link in any of the navigation components takes `href`, or `render` for the app's
@@ -843,7 +867,12 @@ export function Layout({ sections }: { sections: SideNavProps["sections"] }) {
   const [navOpen, setNavOpen] = useState(false);
   return (
     <AppShell
-      labels={{ navigation: "Main navigation", openNavigation: "Open menu", closeNavigation: "Close menu", skipToContent: "Skip to content" }}
+      labels={{
+        navigation: "Main navigation",
+        openNavigation: "Open menu",
+        closeNavigation: "Close menu",
+        skipToContent: "Skip to content",
+      }}
       navOpen={navOpen}
       onNavOpenChange={setNavOpen}
       header={<strong>Acme</strong>}
@@ -1242,11 +1271,11 @@ An accessibility defect in a component is treated as a bug.
 The package targets current evergreen browsers. The floor comes from **Tailwind CSS 4**, whose stylesheet uses
 `@property`, `color-mix()` and cascade layers:
 
-| Browser | Minimum |
-| --- | --- |
-| Chrome and Edge | 111 |
-| Safari and iOS Safari | 16.4 |
-| Firefox | 128 |
+| Browser               | Minimum |
+| --------------------- | ------- |
+| Chrome and Edge       | 111     |
+| Safari and iOS Safari | 16.4    |
+| Firefox               | 128     |
 
 These are the minimums Tailwind 4 documents, not a list this project has verified one by one.
 
@@ -1276,20 +1305,20 @@ How the package is put together: what is in the repository, how it is built and 
 
 ## The repository
 
-| Folder | Content |
-| --- | --- |
-| `src/components/` | Single controls and marks: `Button`, `Menu`, `Tooltip`, `Tabs` and the like |
-| `src/patterns/` | Compositions of components: form fields, pickers, dialogs, tables, charts, the editor |
-| `src/provider/` | `DesignSystemProvider` |
-| `src/theme/` | `createTheme`, tenant branding, theme switching, the generated token names |
-| `src/styles/` | The CSS: `tokens.css` (the `--fast-*` variables), `theme.css` (Tailwind's mappings), `global.css`, `fonts.css` and the generated font files |
-| `src/hooks/`, `src/utils/`, `src/types/`, `src/icons/` | Hooks, `cn()`, shared types, the icon set |
-| `src/index.ts`, `forms.ts`, `charts.ts`, `editor.ts`, `editor-forms.ts` | The five entries. The package exports only what these export |
-| `stories/` | The Storybook documentation (the components, and `guides/`, which renders `docs/`), and the tests that run on it |
-| `tests/unit/` | Pure logic, tested in Node |
-| `mcp/` | The MCP server for coding assistants (`@primecoderin/fast-ui-react-mcp`) |
-| `scripts/` | Generators: token names, fonts, the MCP catalogue, the component reference, `llms.txt` |
-| `docs/` | These guides |
+| Folder                                                                  | Content                                                                                                                                     |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/components/`                                                       | Single controls and marks: `Button`, `Menu`, `Tooltip`, `Tabs` and the like                                                                 |
+| `src/patterns/`                                                         | Compositions of components: form fields, pickers, dialogs, tables, charts, the editor                                                       |
+| `src/provider/`                                                         | `DesignSystemProvider`                                                                                                                      |
+| `src/theme/`                                                            | `createTheme`, tenant branding, theme switching, the generated token names                                                                  |
+| `src/styles/`                                                           | The CSS: `tokens.css` (the `--fast-*` variables), `theme.css` (Tailwind's mappings), `global.css`, `fonts.css` and the generated font files |
+| `src/hooks/`, `src/utils/`, `src/types/`, `src/icons/`                  | Hooks, `cn()`, shared types, the icon set                                                                                                   |
+| `src/index.ts`, `forms.ts`, `charts.ts`, `editor.ts`, `editor-forms.ts` | The five entries. The package exports only what these export                                                                                |
+| `stories/`                                                              | The Storybook documentation (the components, and `guides/`, which renders `docs/`), and the tests that run on it                            |
+| `tests/unit/`                                                           | Pure logic, tested in Node                                                                                                                  |
+| `mcp/`                                                                  | The MCP server for coding assistants (`@primecoderin/fast-ui-react-mcp`)                                                                    |
+| `scripts/`                                                              | Generators: token names, fonts, the MCP catalogue, the component reference, `llms.txt`                                                      |
+| `docs/`                                                                 | These guides                                                                                                                                |
 
 ## The layers
 
@@ -1313,13 +1342,13 @@ the main entry starts importing one.
 
 ## What the build produces
 
-| File | Made by | Content |
-| --- | --- | --- |
-| `dist/index.js`, `dist/**/*.js` | Vite (library mode) | one ES module per source file, `index.js` re-exporting them, so an app's bundler keeps only what it imports. Dependencies stay imports. Component modules start with `"use client"`; the pure helpers (`createTheme`, `cn`, the token names) do not, so a Server Component can call them. The React Compiler runs on it, so it imports `react/compiler-runtime` (React 19) |
-| `dist/**/*.d.ts` | `tsc` | the type declarations |
-| `dist/styles.css` | Tailwind CLI | the ready-made, minified stylesheet, with the font's `@font-face` rules |
-| `dist/foundation.css`, `fonts.css`, `tokens.css`, `theme.css`, `global.css` | copied | the unprocessed foundation for apps with their own Tailwind (see Theme, branding and tokens (the "Theme, branding and tokens" section)) |
-| `dist/fonts/` | copied | Inter's variable WOFF2 files, one per character set, and the font's licence; both stylesheets point to them |
+| File                                                                        | Made by             | Content                                                                                                                                                                                                                                                                                                                                                                    |
+| --------------------------------------------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dist/index.js`, `dist/**/*.js`                                             | Vite (library mode) | one ES module per source file, `index.js` re-exporting them, so an app's bundler keeps only what it imports. Dependencies stay imports. Component modules start with `"use client"`; the pure helpers (`createTheme`, `cn`, the token names) do not, so a Server Component can call them. The React Compiler runs on it, so it imports `react/compiler-runtime` (React 19) |
+| `dist/**/*.d.ts`                                                            | `tsc`               | the type declarations                                                                                                                                                                                                                                                                                                                                                      |
+| `dist/styles.css`                                                           | Tailwind CLI        | the ready-made, minified stylesheet, with the font's `@font-face` rules                                                                                                                                                                                                                                                                                                    |
+| `dist/foundation.css`, `fonts.css`, `tokens.css`, `theme.css`, `global.css` | copied              | the unprocessed foundation for apps with their own Tailwind (see Theme, branding and tokens (the "Theme, branding and tokens" section))                                                                                                                                                                                                                                                                 |
+| `dist/fonts/`                                                               | copied              | Inter's variable WOFF2 files, one per character set, and the font's licence; both stylesheets point to them                                                                                                                                                                                                                                                                |
 
 The package also ships `CHANGELOG.md`, `LICENSE`, `llms.txt` and `llms-full.txt` (see AI coding assistants (the "AI coding assistants" section)).
 
@@ -1327,12 +1356,12 @@ The package also ships `CHANGELOG.md`, `LICENSE`, `llms.txt` and `llms-full.txt`
 
 Do not edit these by hand; the command regenerates them.
 
-| File | Command | From |
-| --- | --- | --- |
-| `src/theme/token-names.ts` | `npm run tokens` (the build runs it) | `src/styles/tokens.css` |
-| `src/styles/fonts.css`, `src/styles/fonts/` | `npm run fonts` (the build runs it) | the `@fontsource-variable/inter` devDependency |
-| `mcp/catalog.json` | `npm run mcp:build` (the tests run it) | the source, the stories and `docs/` |
-| `docs/components.md`, `docs/testing.md`, `docs/design-principles.md`, `llms.txt`, `llms-full.txt` | `npm run docs` | the catalogue, the doc comments, `docs/`, `stories/testing.mdx` and `stories/introduction.mdx` |
+| File                                                                                              | Command                                | From                                                                                           |
+| ------------------------------------------------------------------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `src/theme/token-names.ts`                                                                        | `npm run tokens` (the build runs it)   | `src/styles/tokens.css`                                                                        |
+| `src/styles/fonts.css`, `src/styles/fonts/`                                                       | `npm run fonts` (the build runs it)    | the `@fontsource-variable/inter` devDependency                                                 |
+| `mcp/catalog.json`                                                                                | `npm run mcp:build` (the tests run it) | the source, the stories and `docs/`                                                            |
+| `docs/components.md`, `docs/testing.md`, `docs/design-principles.md`, `llms.txt`, `llms-full.txt` | `npm run docs`                         | the catalogue, the doc comments, `docs/`, `stories/testing.mdx` and `stories/introduction.mdx` |
 
 A unit test fails while a generated file differs from what its command produces.
 
@@ -1448,11 +1477,11 @@ Other clients, and what it offers: [the MCP server's README](https://github.com/
 
 ## Which one
 
-| | llms.txt | MCP server |
-| --- | --- | --- |
-| Setup | none: a file in `node_modules` | one command, and `npx` at run time |
-| Cost | the file's tokens whenever it is loaded (`llms-full.txt` is large) | only the answer to each question |
-| Best for | a rule in the project's instructions; tools without MCP | looking up one component's props or an example while coding |
+|          | llms.txt                                                           | MCP server                                                  |
+| -------- | ------------------------------------------------------------------ | ----------------------------------------------------------- |
+| Setup    | none: a file in `node_modules`                                     | one command, and `npx` at run time                          |
+| Cost     | the file's tokens whenever it is loaded (`llms-full.txt` is large) | only the answer to each question                            |
+| Best for | a rule in the project's instructions; tools without MCP            | looking up one component's props or an example while coding |
 
 ---
 
@@ -1463,11 +1492,11 @@ its own schedule: a token or prop that is renamed without a major version breaks
 
 ## What counts as which
 
-| Change | Version |
-| --- | --- |
-| A fix that changes no export, prop or token | patch |
-| A new component, prop, token or entry | minor |
-| A removed or renamed export, prop or token; a changed default; a raised peer dependency range | major |
+| Change                                                                                        | Version |
+| --------------------------------------------------------------------------------------------- | ------- |
+| A fix that changes no export, prop or token                                                   | patch   |
+| A new component, prop, token or entry                                                         | minor   |
+| A removed or renamed export, prop or token; a changed default; a raised peer dependency range | major   |
 
 ## Steps
 
@@ -2969,7 +2998,7 @@ import { EmptyState } from "@primecoderin/fast-ui-react";
 | --- | --- | --- | --- |
 | `title` * | `string` |  | What the view has none of, e.g. "No projects yet". |
 | `description` | `string` |  | A line under the title: why, or what to do next. |
-| `icon` | `ReactNode` | `<Search />` | The glyph on the disc or tile. Default a magnifying glass. |
+| `icon` | `ReactNode` | `DEFAULT_ICON` | The glyph on the disc or tile. Default a magnifying glass. |
 | `tone` | `ToneName` | `"neutral"` | The disc's colour, for `variant="page"`. Default neutral. |
 | `action` | `ReactNode` |  | An optional call to action, e.g. a "Clear filters" button. |
 | `announce` | `"polite" \| "assertive"` | `"polite"` | The live region it is. "polite" (default) is a status region (`role="status"`): a change to its text while it is shown is announced at the next pause, but one that appears with its text is often not announced at all. "assertive", for a failure, is an alert (`role="alert"`), which is announced when it appears. |
@@ -3055,7 +3084,7 @@ import { List } from "@primecoderin/fast-ui-react";
 | `items` * | `readonly ListItem[]` |  |  |
 | `aria-label` * | `string` |  | Accessible name of the list (of the group, when rows can be chosen). |
 | `selection` | `"none" \| "multiple" \| "single"` | `"none"` | Whether rows can be chosen: none (default), one (a choice, like radio buttons), or several (like checkboxes). |
-| `value` | `readonly string[]` | `[]` | The `id`s of the chosen rows. For `single` it holds one at most. |
+| `value` | `readonly string[]` | `EMPTY_VALUES` | The `id`s of the chosen rows. For `single` it holds one at most. |
 | `onValueChange` | `((value: string[]) => void)` |  | Called with the `id`s of the chosen rows. |
 | `dividers` | `boolean` | `true` | A rule between the rows. |
 | `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
@@ -3486,7 +3515,7 @@ import { TagsInput } from "@primecoderin/fast-ui-react";
 | `value` * | `readonly string[]` |  | The tags, in the order they were added. |
 | `onValueChange` * | `(value: string[]) => void` |  | Called with the new list of tags. |
 | `labels` * | `TagsInputLabels` |  | Every text it shows or announces, in the user's language (the library has no built-in text). |
-| `separators` | `readonly string[]` | `[","]` | The characters that end a tag as they are typed or pasted, besides Enter. Default `[","]`. Pasted text is split at them, so pasting "a, b, c" adds three tags. |
+| `separators` | `readonly string[]` | `DEFAULT_SEPARATORS` | The characters that end a tag as they are typed or pasted, besides Enter. Default `[","]`. Pasted text is split at them, so pasting "a, b, c" adds three tags. |
 | `allowDuplicates` | `boolean` | `false` | Let the same tag be added twice. By default a tag already in the list is not added again. |
 | `maxTags` | `number` |  | The most tags the list takes; the input stops adding past it. |
 | `isValidTag` | `((tag: string) => boolean)` |  | Returns false for a tag that must not be added (an email address that is not one); the text stays in the input. |
@@ -3711,7 +3740,7 @@ import { TreeView } from "@primecoderin/fast-ui-react";
 | `selected` | `string \| null` | `null` | The `id` of the chosen item, or null for none. |
 | `onSelectedChange` | `((id: string) => void)` |  | Called with the `id` of the item the person chooses. |
 | `expanded` | `readonly string[]` |  | The `id`s of the open branches. Leave it out to let the tree keep its own. |
-| `defaultExpanded` | `readonly string[]` | `[]` | The `id`s of the branches that start open, when the tree keeps its own. |
+| `defaultExpanded` | `readonly string[]` | `EMPTY_EXPANDED` | The `id`s of the branches that start open, when the tree keeps its own. |
 | `onExpandedChange` | `((expanded: string[]) => void)` |  | Called with the `id`s of the open branches. |
 | `className` | `string` |  | Extra classes for the tree. Merged last. |
 

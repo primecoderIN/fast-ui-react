@@ -22,8 +22,15 @@ export const Playground: Story = {
 export const InText: Story = {
   render: () => (
     <p className="max-w-90 text-body-sm text-fg-body">
-      Your invoice is ready. <Link href="#invoice" underline="always">Download it</Link> or{" "}
-      <Link href="#help" tone="inherit" underline="always">ask for help</Link>.
+      Your invoice is ready.{" "}
+      <Link href="#invoice" underline="always">
+        Download it
+      </Link>{" "}
+      or{" "}
+      <Link href="#help" tone="inherit" underline="always">
+        ask for help
+      </Link>
+      .
     </p>
   ),
 };
@@ -33,6 +40,7 @@ export const InText: Story = {
  * `href` (here a plain `<a>` stands in for a router's `<Link to>`).
  */
 export const WithRouterLink: Story = {
+  // oxlint-disable-next-line jsx-a11y/anchor-has-content -- Base UI render prop injects link children at runtime
   args: { render: <a href="#router" data-router="true" /> },
   play: async ({ canvas }) => {
     const link = canvas.getByRole("link", { name: "View all orders" });

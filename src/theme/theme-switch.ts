@@ -19,7 +19,7 @@ const setThemeWithoutTransitions = (root: HTMLElement, theme: string | null, non
   document.head.append(override);
   if (theme === null) root.removeAttribute("data-theme");
   else root.setAttribute("data-theme", theme);
-  void window.getComputedStyle(root).color;
+  window.getComputedStyle(root).getPropertyValue("color");
   requestAnimationFrame(() => {
     override.remove();
   });

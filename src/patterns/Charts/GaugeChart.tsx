@@ -84,7 +84,13 @@ export const GaugeChart = ({
       className={cn("relative inline-flex flex-col items-center", className)}
       style={{ width: size }}
     >
-      <svg aria-hidden="true" viewBox="0 0 200 112" width={size} height={(size * 112) / 200} className="block overflow-visible">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 200 112"
+        width={size}
+        height={(size * 112) / 200}
+        className="block overflow-visible"
+      >
         <path d={ARC} fill="none" stroke="var(--fast-chart-grid)" strokeWidth={16} strokeLinecap="round" />
         {/* pathLength makes the dash a percentage of the arc, whatever its drawn length. */}
         <path
@@ -101,13 +107,16 @@ export const GaugeChart = ({
         />
       </svg>
       <div aria-hidden="true" dir={direction} className="absolute inset-x-0 bottom-0 flex flex-col items-center">
-        <span className="text-h3 leading-[1.1] font-semibold tabular-nums text-fg">{write(value)}</span>
+        <span className="text-h3 leading-[1.1] font-semibold text-fg tabular-nums">{write(value)}</span>
         {label ? <span className="text-caption text-fg-secondary">{label}</span> : null}
       </div>
       {showRange ? (
         // The minimum stays under the left end and the maximum under the right, as the arc runs; each is written in
         // the page's direction.
-        <div aria-hidden="true" className="mt-1 flex w-full justify-between px-0.5 text-caption text-fg-secondary tabular-nums">
+        <div
+          aria-hidden="true"
+          className="mt-1 flex w-full justify-between px-0.5 text-caption text-fg-secondary tabular-nums"
+        >
           <span dir={direction}>{write(min)}</span>
           <span dir={direction}>{write(max)}</span>
         </div>

@@ -38,7 +38,11 @@ export const ComboboxPopup = ({ noMatchesLabel, resultsLabel, naming, children }
     <BaseCombobox.Positioner className={popup.positioner} sideOffset={4}>
       <BaseCombobox.Popup
         // With no text for "no match" an empty list has nothing to show: hide the box instead of drawing it empty.
-        className={cn(popup.popup, "min-w-(--anchor-width)", noMatchesLabel === undefined && "has-[[data-empty]]:hidden")}
+        className={cn(
+          popup.popup,
+          "min-w-(--anchor-width)",
+          noMatchesLabel === undefined && "has-[[data-empty]]:hidden",
+        )}
       >
         {resultsLabel === undefined ? null : <ResultCount label={resultsLabel} />}
         {noMatchesLabel === undefined ? null : (

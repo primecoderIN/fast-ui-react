@@ -35,7 +35,14 @@ export interface SegmentedControlProps {
  * once (All, Active, Inactive); the arrow keys move and choose, like a radio
  * group, which it is.
  */
-export const SegmentedControl = ({ items, value, onValueChange: onChange, "aria-label": ariaLabel, fill = false, className }: SegmentedControlProps) => {
+export const SegmentedControl = ({
+  items,
+  value,
+  onValueChange: onChange,
+  "aria-label": ariaLabel,
+  fill = false,
+  className,
+}: SegmentedControlProps) => {
   const id = useId();
   // By position, not value: aria-describedby is a space-separated list, so a value with a space would break it.
   const descriptionId = (index: number) => `${id}-${String(index)}-description`;

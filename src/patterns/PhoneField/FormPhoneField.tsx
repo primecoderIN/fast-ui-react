@@ -1,19 +1,15 @@
 "use client";
 
-import {
-  Controller,
-  type Control,
-  type ControllerProps,
-  type FieldPath,
-  type FieldValues,
-} from "react-hook-form";
+import { Controller, type Control, type ControllerProps, type FieldPath, type FieldValues } from "react-hook-form";
 import { toErrorText } from "../FormField/error-message";
 import { PhoneField, type PhoneFieldProps } from "./PhoneField";
 
 export type { PhoneCountry, PhoneFieldLabels } from "./PhoneField";
 
-export interface FormPhoneFieldProps<TValues extends FieldValues>
-  extends Omit<PhoneFieldProps, "name" | "value" | "onValueChange" | "onBlur" | "errorMessage" | "invalid" | "inputRef"> {
+export interface FormPhoneFieldProps<TValues extends FieldValues> extends Omit<
+  PhoneFieldProps,
+  "name" | "value" | "onValueChange" | "onBlur" | "errorMessage" | "invalid" | "inputRef"
+> {
   control: Control<TValues>;
   name: FieldPath<TValues>;
   /**

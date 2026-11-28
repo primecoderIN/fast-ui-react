@@ -35,7 +35,7 @@ import { TimeSliders } from "./TimeSliders";
 
 /** A day of the calendar (Figma draws none): a teal border and wash on hover, solid teal when chosen, faded when it cannot be picked. */
 const DAY_BUTTON = cn(
-  "flex h-6 w-full cursor-pointer items-center justify-center rounded-check border border-transparent text-body-sm font-normal text-fg outline-none transition-colors",
+  "flex h-6 w-full cursor-pointer items-center justify-center rounded-check border border-transparent text-body-sm font-normal text-fg transition-colors outline-none",
   "hover:border-primary hover:bg-primary-light focus-visible:ring-2 focus-visible:ring-focus",
   "aria-disabled:cursor-not-allowed aria-disabled:opacity-25 aria-disabled:hover:border-transparent aria-disabled:hover:bg-transparent",
   "data-today:font-semibold data-today:text-primary-text",
@@ -104,7 +104,9 @@ export const DateTimePanel = ({
     const target = focusNext.current;
     if (target === null) return;
     focusNext.current = null;
-    (target === "day" ? gridRef.current : monthListRef.current)?.querySelector<HTMLElement>("[data-focus-target]")?.focus();
+    (target === "day" ? gridRef.current : monthListRef.current)
+      ?.querySelector<HTMLElement>("[data-focus-target]")
+      ?.focus();
   });
 
   const send = (next: PickerParts) => {
@@ -126,7 +128,9 @@ export const DateTimePanel = ({
   const pickNow = () => {
     const now = currentParts();
     const time = roundTime(now.time ?? "00:00:00", withSeconds);
-    send(kind === "date" ? { day: now.day, time: null } : kind === "time" ? { day: null, time } : { day: now.day, time });
+    send(
+      kind === "date" ? { day: now.day, time: null } : kind === "time" ? { day: null, time } : { day: now.day, time },
+    );
     onDone();
   };
 
@@ -303,7 +307,7 @@ export const DateTimePanel = ({
               }}
             />
           </div>
-          <div ref={monthListRef} className="grid grid-cols-3 gap-1 px-3 pb-3 pt-1">
+          <div ref={monthListRef} className="grid grid-cols-3 gap-1 px-3 pt-1 pb-3">
             {monthNames(locale).map((name, index) => {
               const month = shiftMonth(`${yearOf(viewMonth)}-01`, index);
               return (
@@ -341,7 +345,7 @@ export const DateTimePanel = ({
         />
       ) : null}
 
-      <div className="flex items-center justify-between gap-2 px-3 pb-3 pt-2">
+      <div className="flex items-center justify-between gap-2 px-3 pt-2 pb-3">
         <span className="flex items-center gap-2">
           {showNow ? (
             <Button variant="primary" size="small" className="shadow-none" disabled={!isNowAllowed} onClick={pickNow}>

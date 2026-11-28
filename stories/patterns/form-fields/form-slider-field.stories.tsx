@@ -33,7 +33,10 @@ const meta = {
   },
   args: { label: "Volume" },
   argTypes: {
-    error: { control: "text", description: "Story only: a validation message, set on the field as react-hook-form sets it." },
+    error: {
+      control: "text",
+      description: "Story only: a validation message, set on the field as react-hook-form sets it.",
+    },
     initial: { control: "object", description: "Story only: the value the form starts with; an array makes a range." },
   },
   parameters: { controls: { exclude: ["control", "name"] } },

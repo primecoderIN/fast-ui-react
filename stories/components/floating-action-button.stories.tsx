@@ -12,7 +12,14 @@ const meta = {
   component: FloatingActionButton,
   parameters: { layout: "fullscreen" },
   args: { icon: <Plus />, "aria-label": "New order", onClick: onNew },
-  decorators: [(Story) => <div className="h-72 p-6 text-body-sm text-fg-secondary"><p>The button is fixed to the corner of the window.</p><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="h-72 p-6 text-body-sm text-fg-secondary">
+        <p>The button is fixed to the corner of the window.</p>
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof FloatingActionButton>;
 
 export default meta;

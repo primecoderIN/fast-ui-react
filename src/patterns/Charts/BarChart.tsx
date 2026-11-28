@@ -48,16 +48,52 @@ export const BarChart = ({
       height={height}
       fontProbe={font.probe}
       {...(className ? { className } : {})}
-      legend={hideLegend ? null : <ChartLegend items={series.map((item, index) => ({ label: item.label, color: seriesColor(index, item.color) }))} />}
-      table={<ChartDataTable caption={ariaLabel} data={data} xKey={xKey} xLabel={xLabel} series={series} formatX={formatX} formatValue={formatValue} />}
+      legend={
+        hideLegend ? null : (
+          <ChartLegend
+            items={series.map((item, index) => ({ label: item.label, color: seriesColor(index, item.color) }))}
+          />
+        )
+      }
+      table={
+        <ChartDataTable
+          caption={ariaLabel}
+          data={data}
+          xKey={xKey}
+          xLabel={xLabel}
+          series={series}
+          formatX={formatX}
+          formatValue={formatValue}
+        />
+      }
     >
       <ResponsiveContainer width="100%" height="100%">
         {/* A new font draws the chart again, so the value axis is measured in it; only the first drawing grows. */}
-        <RechartsBarChart key={font.version} data={[...data]} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} accessibilityLayer={false}>
+        <RechartsBarChart
+          key={font.version}
+          data={[...data]}
+          margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
+          accessibilityLayer={false}
+        >
           {hideGrid ? null : <CartesianGrid vertical={false} stroke={GRID_STROKE} />}
-          <XAxis dataKey={xKey} tickLine={false} axisLine={AXIS_LINE} tick={AXIS_TICK} {...(formatX ? { tickFormatter: formatX } : {})} />
-          <YAxis width="auto" tickLine={false} axisLine={false} tick={AXIS_TICK} {...(formatValue ? { tickFormatter: formatValue } : {})} />
-          <Tooltip cursor={{ fill: "var(--fast-chart-grid)", fillOpacity: 0.6 }} content={(props) => <ChartTooltip {...props} formatLabel={formatX} formatValue={formatValue} />} />
+          <XAxis
+            dataKey={xKey}
+            tickLine={false}
+            axisLine={AXIS_LINE}
+            tick={AXIS_TICK}
+            {...(formatX ? { tickFormatter: formatX } : {})}
+          />
+          <YAxis
+            width="auto"
+            tickLine={false}
+            axisLine={false}
+            tick={AXIS_TICK}
+            {...(formatValue ? { tickFormatter: formatValue } : {})}
+          />
+          <Tooltip
+            cursor={{ fill: "var(--fast-chart-grid)", fillOpacity: 0.6 }}
+            content={(props) => <ChartTooltip {...props} formatLabel={formatX} formatValue={formatValue} />}
+          />
           {series.map((item, index) => (
             <Bar
               key={item.key}

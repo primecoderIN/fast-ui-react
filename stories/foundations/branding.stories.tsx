@@ -81,7 +81,9 @@ type Story = StoryObj<typeof meta>;
 export const LightPrimary: Story = {
   parameters: { branding: { primary: "lightskyblue" } },
   play: async ({ canvasElement }) => {
-    await expect(getComputedStyle(document.documentElement).getPropertyValue("--fast-primary").trim()).toBe("lightskyblue");
+    await expect(getComputedStyle(document.documentElement).getPropertyValue("--fast-primary").trim()).toBe(
+      "lightskyblue",
+    );
     await expect(canvasElement).toBeInTheDocument();
   },
 };

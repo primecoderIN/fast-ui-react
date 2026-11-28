@@ -1,19 +1,15 @@
 "use client";
 
-import {
-  Controller,
-  type Control,
-  type ControllerProps,
-  type FieldPath,
-  type FieldValues,
-} from "react-hook-form";
+import { Controller, type Control, type ControllerProps, type FieldPath, type FieldValues } from "react-hook-form";
 import { toErrorText } from "./error-message";
 import { RadioGroupField, type RadioGroupFieldProps } from "./RadioGroupField";
 
 export type { RadioOption } from "./RadioGroupField";
 
-export interface FormRadioGroupFieldProps<TValues extends FieldValues>
-  extends Omit<RadioGroupFieldProps, "name" | "value" | "onValueChange" | "onBlur" | "errorMessage" | "invalid" | "inputRef"> {
+export interface FormRadioGroupFieldProps<TValues extends FieldValues> extends Omit<
+  RadioGroupFieldProps,
+  "name" | "value" | "onValueChange" | "onBlur" | "errorMessage" | "invalid" | "inputRef"
+> {
   control: Control<TValues>;
   name: FieldPath<TValues>;
   /**

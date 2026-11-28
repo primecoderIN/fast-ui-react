@@ -40,15 +40,15 @@ Then ask your assistant, for example: "Add a filter drawer with a status select 
 
 ## What it offers
 
-| Tool | Answers |
-| --- | --- |
-| `get_overview` | What the library is, how to install and set it up, and how to use these tools. |
-| `list_exports` | Every component, hook, function, type and constant, and where to import it from. |
-| `get_export` | One export in full: for a component, every prop with its type, whether it is required, its default and its doc, and the types it uses. |
-| `get_examples` | Tested usage of a component (the library's stories, which run light, dark and right to left with an accessibility check). |
-| `list_tokens` | The design tokens with light, dark and right-to-left values and the Tailwind utility of each. |
-| `list_guides`, `get_guide` | Getting started, Next.js, theming and white label, CSP nonce, forms, prop conventions, testing. |
-| `search_docs` | Keyword search across exports, guides and tokens. |
+| Tool                       | Answers                                                                                                                                |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `get_overview`             | What the library is, how to install and set it up, and how to use these tools.                                                         |
+| `list_exports`             | Every component, hook, function, type and constant, and where to import it from.                                                       |
+| `get_export`               | One export in full: for a component, every prop with its type, whether it is required, its default and its doc, and the types it uses. |
+| `get_examples`             | Tested usage of a component (the library's stories, which run light, dark and right to left with an accessibility check).              |
+| `list_tokens`              | The design tokens with light, dark and right-to-left values and the Tailwind utility of each.                                          |
+| `list_guides`, `get_guide` | Getting started, Next.js, theming and white label, CSP nonce, forms, prop conventions, testing.                                        |
+| `search_docs`              | Keyword search across exports, guides and tokens.                                                                                      |
 
 Every tool is read-only and works offline. The guides are also served as resources (`fast-ui://guides/<topic>`).
 

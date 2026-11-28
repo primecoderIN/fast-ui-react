@@ -54,6 +54,7 @@ export const Group: Story = {
       <readings.Host />
       {MEASURES.map((measure, index) => (
         <readings.Trigger key={measure} content={measure}>
+          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- focusable tooltip trigger demo */}
           <span tabIndex={0} className="rounded-sm text-body-sm text-fg tabular-nums">
             {(index * 7.3).toFixed(1)}
           </span>

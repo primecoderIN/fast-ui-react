@@ -8,13 +8,13 @@ The package needs React 19 in the app (`react` and `react-dom`, which a React ap
 Base UI included, comes with it. Three features live in their own entries, so an app that does not use them never
 installs, downloads or bundles what they need:
 
-| You use | Import from | Also install |
-| --- | --- | --- |
-| Components, patterns, theming | `@primecoderin/fast-ui-react` | nothing |
-| Form fields bound to react-hook-form ([Forms](forms.md)) | `@primecoderin/fast-ui-react/forms` | `react-hook-form` 7.91 or later 7.x |
-| Charts ([Charts](charts.md)) | `@primecoderin/fast-ui-react/charts` | `recharts` 3.11 or later 3.x |
-| The rich text editor ([Advanced components](advanced-components.md#rich-text)) | `@primecoderin/fast-ui-react/editor` | `@tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit`, 3.35 or later 3.x |
-| The rich text editor as a form field | `@primecoderin/fast-ui-react/editor-forms` | the TipTap packages and `react-hook-form` |
+| You use                                                                        | Import from                                | Also install                                                                   |
+| ------------------------------------------------------------------------------ | ------------------------------------------ | ------------------------------------------------------------------------------ |
+| Components, patterns, theming                                                  | `@primecoderin/fast-ui-react`              | nothing                                                                        |
+| Form fields bound to react-hook-form ([Forms](forms.md))                       | `@primecoderin/fast-ui-react/forms`        | `react-hook-form` 7.91 or later 7.x                                            |
+| Charts ([Charts](charts.md))                                                   | `@primecoderin/fast-ui-react/charts`       | `recharts` 3.11 or later 3.x                                                   |
+| The rich text editor ([Advanced components](advanced-components.md#rich-text)) | `@primecoderin/fast-ui-react/editor`       | `@tiptap/core @tiptap/pm @tiptap/react @tiptap/starter-kit`, 3.35 or later 3.x |
+| The rich text editor as a form field                                           | `@primecoderin/fast-ui-react/editor-forms` | the TipTap packages and `react-hook-form`                                      |
 
 These are optional peer dependencies with those ranges (`peerDependencies` in `package.json`): an app on Recharts 2
 or TipTap 2 gets a peer-dependency warning from npm and must upgrade to use that entry.

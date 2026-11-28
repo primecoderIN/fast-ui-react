@@ -12,7 +12,13 @@ const meta = {
     labels: { copy: "Copy code", copied: "Copied" },
     copiedDuration: 400,
   },
-  decorators: [(Story) => <div className="max-w-120"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="max-w-120">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof CodeSnippet>;
 
 export default meta;

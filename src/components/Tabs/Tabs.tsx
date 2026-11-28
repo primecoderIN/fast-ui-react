@@ -24,7 +24,7 @@ const tabVariants = cva(
     "text-fg-secondary not-data-disabled:hover:bg-surface-hover",
     "data-active:border-primary data-active:text-primary-text",
     "data-disabled:cursor-not-allowed data-disabled:text-fg-disabled",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus",
+    "focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none focus-visible:ring-inset",
   ],
   {
     variants: {
@@ -75,12 +75,7 @@ export const Tabs = ({
   >
     <BaseTabs.List aria-label={ariaLabel} className={cn("flex gap-1 border-b border-line", className)}>
       {items.map((item) => (
-        <BaseTabs.Tab
-          key={item.value}
-          value={item.value}
-          disabled={item.disabled}
-          className={tabVariants({ size })}
-        >
+        <BaseTabs.Tab key={item.value} value={item.value} disabled={item.disabled} className={tabVariants({ size })}>
           {item.icon}
           {item.label}
         </BaseTabs.Tab>
@@ -89,7 +84,10 @@ export const Tabs = ({
     {/* The panel takes focus from the tab row with Tab, so it shows a focus ring of its own. */}
     <BaseTabs.Panel
       value={value}
-      className={cn("outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset", panelClassName)}
+      className={cn(
+        "outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset",
+        panelClassName,
+      )}
     >
       {children}
     </BaseTabs.Panel>

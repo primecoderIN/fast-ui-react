@@ -130,20 +130,45 @@ export const Tour = ({ steps, open, onOpenChange, step, onStepChange, labels }: 
         }}
       >
         <Popover.Portal>
-          <Popover.Positioner anchor={anchor} side="bottom" align="center" sideOffset={14} collisionPadding={12} className={popup.positioner}>
-            <Popover.Popup initialFocus={next} className={cn(popup.popup, "flex w-80 max-w-(--available-width) flex-col gap-3 p-4")}>
+          <Popover.Positioner
+            anchor={anchor}
+            side="bottom"
+            align="center"
+            sideOffset={14}
+            collisionPadding={12}
+            className={popup.positioner}
+          >
+            <Popover.Popup
+              initialFocus={next}
+              className={cn(popup.popup, "flex w-80 max-w-(--available-width) flex-col gap-3 p-4")}
+            >
               <div className="flex items-start justify-between gap-3">
                 <Popover.Title ref={title} tabIndex={-1} className="m-0 text-body font-semibold text-fg outline-none">
                   {current.title}
                 </Popover.Title>
-                <Button variant="subtle" size="small" aria-label={labels.close} icon={<X />} className="-me-1.5 -mt-1" onClick={() => { onOpenChange(false); }} />
+                <Button
+                  variant="subtle"
+                  size="small"
+                  aria-label={labels.close}
+                  icon={<X />}
+                  className="-me-1.5 -mt-1"
+                  onClick={() => {
+                    onOpenChange(false);
+                  }}
+                />
               </div>
               <div className="text-body-sm text-fg-body">{current.content}</div>
               <div className="flex items-center justify-between gap-3">
                 <span className="text-caption text-fg-secondary">{labels.progress(step + 1, steps.length)}</span>
                 <div className="flex items-center gap-2">
                   {isFirst ? null : (
-                    <Button variant="secondary" size="small" onClick={() => { onStepChange(step - 1); }}>
+                    <Button
+                      variant="secondary"
+                      size="small"
+                      onClick={() => {
+                        onStepChange(step - 1);
+                      }}
+                    >
                       {labels.previous}
                     </Button>
                   )}

@@ -36,15 +36,32 @@ const meta = {
     label: "Location",
     labels: { choose: "Choose a location", column: (level: number) => `Level ${String(level)}` },
     options: [
-      { value: "europe", label: "Europe", children: [{ value: "france", label: "France", children: [{ value: "paris", label: "Paris" }] }] },
-      { value: "asia", label: "Asia", children: [{ value: "japan", label: "Japan", children: [{ value: "tokyo", label: "Tokyo" }] }] },
+      {
+        value: "europe",
+        label: "Europe",
+        children: [{ value: "france", label: "France", children: [{ value: "paris", label: "Paris" }] }],
+      },
+      {
+        value: "asia",
+        label: "Asia",
+        children: [{ value: "japan", label: "Japan", children: [{ value: "tokyo", label: "Tokyo" }] }],
+      },
     ],
   },
   argTypes: {
-    error: { control: "text", description: "Story only: a validation message, set on the field as react-hook-form sets it." },
+    error: {
+      control: "text",
+      description: "Story only: a validation message, set on the field as react-hook-form sets it.",
+    },
   },
   parameters: { controls: { exclude: ["control", "name"] } },
-  decorators: [(Story) => <div className="max-w-90 pb-80"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="max-w-90 pb-80">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<Args>;
 
 export default meta;

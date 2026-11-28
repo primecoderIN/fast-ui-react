@@ -37,9 +37,16 @@ describe("the MCP server over stdio", () => {
 
   it("offers the tools, all read-only, and the guides as resources", async () => {
     const { tools } = await client.listTools();
-    expect(tools.map((tool) => tool.name).sort()).toEqual(
-      ["get_examples", "get_export", "get_guide", "get_overview", "list_exports", "list_guides", "list_tokens", "search_docs"],
-    );
+    expect(tools.map((tool) => tool.name).toSorted()).toEqual([
+      "get_examples",
+      "get_export",
+      "get_guide",
+      "get_overview",
+      "list_exports",
+      "list_guides",
+      "list_tokens",
+      "search_docs",
+    ]);
     for (const tool of tools) expect(tool.annotations?.readOnlyHint, tool.name).toBe(true);
     const { resources } = await client.listResources();
     expect(resources.map((resource) => resource.uri)).toContain("fast-ui://guides/getting-started");

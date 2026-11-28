@@ -24,6 +24,10 @@ npm test                 # every test: unit, then every story light, dark and ri
 npm run test:unit        # the pure logic (theming, helpers) in Node, in about a second
 npm run test:stories     # every story as authored (light, left to right), with the accessibility check
 npm run test:a11y        # every story again in the dark theme and right to left
+npm run lint             # Oxlint (type-aware, React, JSX-a11y, Vitest, Import)
+npm run lint:fix         # auto-fix lint issues where safe
+npm run format           # Prettier (including Tailwind CSS class sorting)
+npm run format:check     # check formatting without writing files
 npm run typecheck        # the library, the stories, the tests and the MCP server
 npm run build            # dist/: one module per source file, types, styles.css, foundation.css, fonts
 npm run mcp:build        # the MCP server (mcp/): its catalogue from the source, then the server

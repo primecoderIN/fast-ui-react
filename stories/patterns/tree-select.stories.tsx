@@ -142,12 +142,20 @@ export const FilterInteractions: Story = {
     await userEvent.click(input);
     await userEvent.keyboard("acme");
     let list = within(await findOpenPopup("listbox"));
-    await expect(list.getAllByRole("option").map((option) => option.textContent)).toEqual(["Acme Inc", "Acme North", "Acme South"]);
+    await expect(list.getAllByRole("option").map((option) => option.textContent)).toEqual([
+      "Acme Inc",
+      "Acme North",
+      "Acme South",
+    ]);
 
     await userEvent.clear(input);
     await userEvent.keyboard("labs");
     list = within(await findOpenPopup("listbox"));
-    await expect(list.getAllByRole("option").map((option) => option.textContent)).toEqual(["Globex", "Globex Labs", "Umbrella Labs"]);
+    await expect(list.getAllByRole("option").map((option) => option.textContent)).toEqual([
+      "Globex",
+      "Globex Labs",
+      "Umbrella Labs",
+    ]);
 
     await userEvent.clear(input);
     await userEvent.keyboard("zzz");

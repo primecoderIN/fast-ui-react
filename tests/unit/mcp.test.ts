@@ -18,13 +18,19 @@ const exportedNames = (source: string): string[] => {
   const names: string[] = [];
   for (const match of source.matchAll(/export\s+(?:type\s+)?\{([^}]*)\}\s+from/g)) {
     for (const part of (match[1] ?? "").split(",")) {
-      const name = part.replace(/^\s*type\s+/, "").trim().split(/\s+as\s+/).pop();
+      const name = part
+        .replace(/^\s*type\s+/, "")
+        .trim()
+        .split(/\s+as\s+/)
+        .pop();
       if (name) names.push(name);
     }
   }
   for (const match of source.matchAll(/export\s+\*\s+as\s+(\w+)\s+from/g)) if (match[1]) names.push(match[1]);
   return names;
 };
+
+const findExport = (name: string) => catalog.exports.find((item) => item.name === name);
 
 describe("the catalog", () => {
   it("covers every export of both entries, and nothing else", () => {
@@ -34,8 +40,8 @@ describe("the catalog", () => {
       ...exportedNames(chartsSource),
       ...exportedNames(editorSource),
       ...exportedNames(editorFormsSource),
-    ].sort();
-    expect(catalog.exports.map((item) => item.name).sort()).toEqual(expected);
+    ].toSorted();
+    expect(catalog.exports.map((item) => item.name).toSorted()).toEqual(expected);
   });
 
   it("lists each export under the entry that exports it, and the react-hook-form fields and the charts under their own entries only", () => {
@@ -49,10 +55,14 @@ describe("the catalog", () => {
     for (const item of catalog.exports) {
       // A type two entries export (`SelectOption`) is listed once for each, each with its own import line.
       expect(entries[item.entry], `${item.name} (${item.entry})`).toContain(item.name);
-      expect(item.import, item.name).toContain(item.entry === "main" ? '"@primecoderin/fast-ui-react"' : `@primecoderin/fast-ui-react/${item.entry}"`);
+      expect(item.import, item.name).toContain(
+        item.entry === "main" ? '"@primecoderin/fast-ui-react"' : `@primecoderin/fast-ui-react/${item.entry}"`,
+      );
     }
-    for (const name of entries.forms.filter((n) => /^Form[A-Z]/.test(n))) expect(entries.main, name).not.toContain(name);
-    for (const name of [...entries.charts, ...entries.editor, ...entries["editor-forms"]]) expect(entries.main, name).not.toContain(name);
+    for (const name of entries.forms.filter((n) => /^Form[A-Z]/.test(n)))
+      expect(entries.main, name).not.toContain(name);
+    for (const name of [...entries.charts, ...entries.editor, ...entries["editor-forms"]])
+      expect(entries.main, name).not.toContain(name);
   });
 
   it("lists every component's props, and marks components as Client Components", () => {
@@ -60,9 +70,12 @@ describe("the catalog", () => {
     const TAKES_NO_PROPS = new Set(["MenuSeparator", "ToolbarSeparator"]);
     const components = catalog.exports.filter((item) => item.kind === "component");
     expect(components.length).toBeGreaterThan(30);
-    for (const component of components) {
-      if (TAKES_NO_PROPS.has(component.name)) expect(component.props, component.name).toEqual([]);
-      else expect(component.props?.length, component.name).toBeGreaterThan(0);
+    for (const component of components.filter((item) => TAKES_NO_PROPS.has(item.name))) {
+      expect(component.props, component.name).toEqual([]);
+      expect(component.client, component.name).toBe(true);
+    }
+    for (const component of components.filter((item) => !TAKES_NO_PROPS.has(item.name))) {
+      expect(component.props?.length, component.name).toBeGreaterThan(0);
       expect(component.client, component.name).toBe(true);
     }
   });
@@ -80,10 +93,9 @@ describe("the catalog", () => {
   });
 
   it("says which components need a Client Component parent, and why", () => {
-    const find = (name: string) => catalog.exports.find((item) => item.name === name);
-    expect(find("Dialog")?.clientParent).toContain("onOpenChange");
-    expect(find("FormTextField")?.clientParent).toContain("control");
-    expect(find("Typography")?.clientParent).toBeUndefined();
+    expect(findExport("Dialog")?.clientParent).toContain("onOpenChange");
+    expect(findExport("FormTextField")?.clientParent).toContain("control");
+    expect(findExport("Typography")?.clientParent).toBeUndefined();
     expect(tools.getExport("Dialog")).toContain("Render it from a Client Component");
   });
 
@@ -106,7 +118,17 @@ describe("the tools", () => {
   });
 
   it("get_guide answers the topics and their aliases", () => {
-    for (const topic of ["getting-started", "setup", "nextjs", "theming", "white-label", "csp", "forms", "conventions", "testing"]) {
+    for (const topic of [
+      "getting-started",
+      "setup",
+      "nextjs",
+      "theming",
+      "white-label",
+      "csp",
+      "forms",
+      "conventions",
+      "testing",
+    ]) {
       expect(tools.getGuide(topic), topic).not.toContain("No guide named");
     }
     expect(tools.getGuide("nextjs")).toContain("App Router");

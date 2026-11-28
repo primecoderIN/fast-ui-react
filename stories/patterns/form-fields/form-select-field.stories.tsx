@@ -45,7 +45,10 @@ const meta = {
     ],
   },
   argTypes: {
-    error: { control: "text", description: "Story only: a validation message, set on the field as react-hook-form sets it." },
+    error: {
+      control: "text",
+      description: "Story only: a validation message, set on the field as react-hook-form sets it.",
+    },
   },
   parameters: { controls: { exclude: ["control", "name"] } },
   decorators: [
@@ -95,7 +98,7 @@ export const Disabled: Story = {
 
 /** Enter, Space or the arrow keys open the list. The arrow keys move through the options, typing jumps to a matching one, Enter chooses, and Escape closes the list without changing the value. */
 export const Keyboard: Story = {
-  ...keyboardFocus("[role=\"combobox\"]"),
+  ...keyboardFocus('[role="combobox"]'),
 };
 
 /**
@@ -131,7 +134,9 @@ export const Interactions: Story = {
     const fromKeyboard = await findOpenPopup("listbox");
     await waitFor(() => expect(fromKeyboard.contains(document.activeElement)).toBe(true));
     await userEvent.keyboard("m");
-    await waitFor(() => expect(within(fromKeyboard).getByRole("option", { name: "Medium" })).toHaveAttribute("data-highlighted"));
+    await waitFor(() =>
+      expect(within(fromKeyboard).getByRole("option", { name: "Medium" })).toHaveAttribute("data-highlighted"),
+    );
     await userEvent.keyboard("{Enter}");
     await expect(canvas.getByText('value: "medium"')).toBeVisible();
     await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());

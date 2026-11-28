@@ -1,20 +1,13 @@
 "use client";
 
-import {
-  Controller,
-  type Control,
-  type ControllerProps,
-  type FieldPath,
-  type FieldValues,
-} from "react-hook-form";
+import { Controller, type Control, type ControllerProps, type FieldPath, type FieldValues } from "react-hook-form";
 import { toErrorText } from "./error-message";
 import { CheckboxField, type CheckboxFieldProps } from "./CheckboxField";
 
-export interface FormCheckboxFieldProps<TValues extends FieldValues>
-  extends Omit<
-    CheckboxFieldProps,
-    "name" | "checked" | "onCheckedChange" | "onBlur" | "errorMessage" | "invalid" | "inputRef"
-  > {
+export interface FormCheckboxFieldProps<TValues extends FieldValues> extends Omit<
+  CheckboxFieldProps,
+  "name" | "checked" | "onCheckedChange" | "onBlur" | "errorMessage" | "invalid" | "inputRef"
+> {
   control: Control<TValues>;
   name: FieldPath<TValues>;
   /**

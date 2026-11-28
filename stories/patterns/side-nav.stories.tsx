@@ -31,7 +31,16 @@ const SECTIONS: readonly SideNavSection[] = [
 ];
 
 /** A link that goes nowhere: a click in a story must not change the page's address, as a router's link would not reload it. */
-const stay = (href: string | undefined) => (href ? <a href={href} onClick={(event) => { event.preventDefault(); }} /> : undefined);
+const stay = (href: string | undefined) =>
+  href ? (
+    // oxlint-disable-next-line jsx-a11y/anchor-has-content -- Base UI render prop injects link children at runtime
+    <a
+      href={href}
+      onClick={(event) => {
+        event.preventDefault();
+      }}
+    />
+  ) : undefined;
 
 // Controlled: the story keeps the current page, as an app's router would.
 const meta = {
@@ -41,7 +50,10 @@ const meta = {
   render: function Render({ current: initial, ...args }) {
     const [current, setCurrent] = useState(initial);
     return (
-      <div className="h-120 w-(--fast-size-sidenav) border-e border-line bg-surface data-[collapsed]:w-(--fast-size-sidenav-collapsed)" {...(args.collapsed ? { "data-collapsed": "" } : {})}>
+      <div
+        className="h-120 w-(--fast-size-sidenav) border-e border-line bg-surface data-[collapsed]:w-(--fast-size-sidenav-collapsed)"
+        {...(args.collapsed ? { "data-collapsed": "" } : {})}
+      >
         <SideNav
           {...args}
           current={current}
@@ -49,8 +61,23 @@ const meta = {
             ...section,
             items: section.items.map((item) => ({
               ...item,
-              ...(item.href ? { href: undefined, render: stay(item.href), onSelect: () => { setCurrent(item.id); } } : {}),
-              children: item.children?.map((child) => ({ ...child, href: undefined, render: stay(child.href), onSelect: () => { setCurrent(child.id); } })),
+              ...(item.href
+                ? {
+                    href: undefined,
+                    render: stay(item.href),
+                    onSelect: () => {
+                      setCurrent(item.id);
+                    },
+                  }
+                : {}),
+              children: item.children?.map((child) => ({
+                ...child,
+                href: undefined,
+                render: stay(child.href),
+                onSelect: () => {
+                  setCurrent(child.id);
+                },
+              })),
             })),
           }))}
         />

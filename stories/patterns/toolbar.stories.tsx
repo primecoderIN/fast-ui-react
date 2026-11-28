@@ -17,12 +17,28 @@ const meta = {
     const [italic, setItalic] = useState(false);
     return (
       <Toolbar {...args}>
-        <ToolbarButton icon={<Bold />} aria-label="Bold" pressed={bold} onClick={() => { setBold(!bold); }} />
-        <ToolbarButton icon={<Italic />} aria-label="Italic" pressed={italic} onClick={() => { setItalic(!italic); }} />
+        <ToolbarButton
+          icon={<Bold />}
+          aria-label="Bold"
+          pressed={bold}
+          onClick={() => {
+            setBold(!bold);
+          }}
+        />
+        <ToolbarButton
+          icon={<Italic />}
+          aria-label="Italic"
+          pressed={italic}
+          onClick={() => {
+            setItalic(!italic);
+          }}
+        />
         <ToolbarButton icon={<Underline />} aria-label="Underline" pressed={false} disabled />
         <ToolbarSeparator />
         <ToolbarButton icon={<AlignLeft />} aria-label="Align left" />
-        <ToolbarButton icon={<Link2 />} onClick={onLink}>Link</ToolbarButton>
+        <ToolbarButton icon={<Link2 />} onClick={onLink}>
+          Link
+        </ToolbarButton>
       </Toolbar>
     );
   },

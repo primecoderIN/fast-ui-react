@@ -82,7 +82,7 @@ export const Padding: Story = {
 
 /** With `onClick` the card is a button: Tab reaches it and Enter or Space clicks it. Without `onClick` it is not focusable. */
 export const Keyboard: Story = {
-  ...keyboardFocus("[role=\"button\"]"),
+  ...keyboardFocus('[role="button"]'),
   args: { onClick: fn(), children: CLICKABLE_CONTENT },
 };
 

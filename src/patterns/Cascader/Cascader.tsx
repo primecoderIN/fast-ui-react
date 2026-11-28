@@ -57,7 +57,10 @@ export interface CascaderProps {
 }
 
 /** The options of each column of the open path: the first column, then the children of each step taken. */
-const columnsOf = (options: readonly CascaderOption[], path: readonly string[]): readonly (readonly CascaderOption[])[] => {
+const columnsOf = (
+  options: readonly CascaderOption[],
+  path: readonly string[],
+): readonly (readonly CascaderOption[])[] => {
   const columns: (readonly CascaderOption[])[] = [options];
   let level: readonly CascaderOption[] = options;
   for (const step of path) {
@@ -249,10 +252,11 @@ const Columns = ({ options, value, labels, onChoose }: ColumnsProps) => {
   };
 
   return (
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- delegates keyboard navigation across child roving-tabindex listbox columns
     <div ref={root} className="flex divide-x divide-line" onKeyDown={onKeyDown}>
       {columns.map((column, level) => (
         <ul
-          key={level}
+          key={`level-${String(level)}`}
           role="listbox"
           aria-label={labels.column(level + 1)}
           className="m-0 max-h-64 min-w-44 list-none overflow-y-auto p-1.5"
@@ -261,6 +265,7 @@ const Columns = ({ options, value, labels, onChoose }: ColumnsProps) => {
             const inPath = path[level] === option.value;
             const isTab = level === tabLevel && option.value === tabValue;
             return (
+              // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- keyboard navigation is handled on the parent columns container
               <li
                 key={option.value}
                 role="option"
@@ -271,13 +276,20 @@ const Columns = ({ options, value, labels, onChoose }: ColumnsProps) => {
                 tabIndex={isTab ? 0 : -1}
                 {...(isTab ? { "data-tab-stop": "" } : {})}
                 {...(inPath ? { "data-highlighted": "" } : {})}
-                className={cn(popup.item, "cursor-pointer justify-between", inPath && "font-medium", option.disabled && "cursor-not-allowed opacity-48")}
+                className={cn(
+                  popup.item,
+                  "cursor-pointer justify-between",
+                  inPath && "font-medium",
+                  option.disabled && "cursor-not-allowed opacity-48",
+                )}
                 onClick={() => {
                   choose(level, option);
                 }}
               >
                 <span className="min-w-0 truncate">{option.label}</span>
-                {option.children ? <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-fg-secondary rtl:rotate-180" /> : null}
+                {option.children ? (
+                  <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-fg-secondary rtl:rotate-180" />
+                ) : null}
               </li>
             );
           })}

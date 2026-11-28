@@ -121,8 +121,7 @@ export const DateTimePicker = ({
   });
   const shown = text === "" ? (placeholder ?? labels.select) : text;
 
-  const panelLabel =
-    mode === "date" ? labels.chooseDate : mode === "time" ? labels.chooseTime : labels.chooseDateTime;
+  const panelLabel = mode === "date" ? labels.chooseDate : mode === "time" ? labels.chooseTime : labels.chooseDateTime;
   // The value is the button's text, so a label alone would hide it from a screen reader: name it with both.
   const nameProps = ariaLabelledBy
     ? { "aria-labelledby": `${ariaLabelledBy} ${valueId}` }

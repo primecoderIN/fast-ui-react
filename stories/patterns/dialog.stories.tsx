@@ -21,9 +21,7 @@ const meta = {
     size: "narrow",
     modalType: "modal",
     children: (
-      <p className="text-body-sm text-fg-secondary">
-        The project keeps its members and tasks; only its name changes.
-      </p>
+      <p className="text-body-sm text-fg-secondary">The project keeps its members and tasks; only its name changes.</p>
     ),
   },
   // Controlled: the story opens it from a button and closes it from the footer.
@@ -157,9 +155,7 @@ export const Alert: Story = {
     icon: <Trash2 />,
     closeLabel: undefined,
     children: (
-      <p className="text-body-sm text-fg-secondary">
-        Its 12 tasks are deleted with it. This cannot be undone.
-      </p>
+      <p className="text-body-sm text-fg-secondary">Its 12 tasks are deleted with it. This cannot be undone.</p>
     ),
   },
 };

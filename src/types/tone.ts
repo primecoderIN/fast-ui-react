@@ -4,11 +4,4 @@
  * utilities such as `bg-success-tint` and `text-success-text`; a component maps
  * its `tone` prop to them with a CVA variant.
  */
-export type ToneName =
-  | "success"
-  | "warning"
-  | "error"
-  | "info"
-  | "neutral"
-  | "pending"
-  | "reserved";
+export type ToneName = "success" | "warning" | "error" | "info" | "neutral" | "pending" | "reserved";

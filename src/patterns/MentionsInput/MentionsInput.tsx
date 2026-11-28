@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type Ref } from "react";
+import { assignRef } from "../../utils/assign-ref";
 import { cn } from "../../utils/cn";
 import * as popup from "../../utils/popup";
 import type { FieldSize } from "../FormField/field-types";
@@ -97,7 +98,10 @@ export const MentionsInput = ({
   const query = mention?.query.toLowerCase() ?? "";
   const matches = mention
     ? suggestions
-        .filter((item) => item.label.toLowerCase().includes(query) || (item.description?.toLowerCase().includes(query) ?? false))
+        .filter(
+          (item) =>
+            item.label.toLowerCase().includes(query) || (item.description?.toLowerCase().includes(query) ?? false),
+        )
         .slice(0, maxSuggestions)
     : [];
   const isOpen = focused && mention !== null && matches.length > 0 && dismissed !== mention.start;
@@ -123,8 +127,7 @@ export const MentionsInput = ({
       <textarea
         ref={(element) => {
           area.current = element;
-          if (typeof inputRef === "function") inputRef(element);
-          else if (inputRef) inputRef.current = element;
+          assignRef(inputRef, element);
         }}
         {...(id ? { id } : {})}
         {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
@@ -146,7 +149,8 @@ export const MentionsInput = ({
         onChange={(event) => {
           const nextCaret = event.target.selectionStart;
           // A list closed with Escape opens again once that mention is gone or another one is being typed.
-          if (dismissed !== null && findMention(event.target.value, nextCaret, trigger)?.start !== dismissed) setDismissed(null);
+          if (dismissed !== null && findMention(event.target.value, nextCaret, trigger)?.start !== dismissed)
+            setDismissed(null);
           setCaret(nextCaret);
           setActive(0);
           onValueChange(event.target.value);
@@ -189,7 +193,7 @@ export const MentionsInput = ({
         // Named like the text area: by its label when it has one, else by its `aria-label`.
         {...(ariaLabelledBy ? { "aria-labelledby": ariaLabelledBy } : ariaLabel ? { "aria-label": ariaLabel } : {})}
         hidden={!isOpen}
-        className={cn(popup.popup, "absolute inset-x-0 top-full z-1200 mt-1 m-0 list-none", !isOpen && "hidden")}
+        className={cn(popup.popup, "absolute inset-x-0 top-full z-1200 m-0 mt-1 list-none", !isOpen && "hidden")}
         // The text area keeps the focus: a press on the list must not blur it, or the list would close before the
         // click that chooses.
         onMouseDown={(event) => {
@@ -197,6 +201,7 @@ export const MentionsInput = ({
         }}
       >
         {matches.map((item, index) => (
+          // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- keyboard selection is owned by the textarea via aria-activedescendant
           <li
             key={item.id}
             id={optionId(index)}

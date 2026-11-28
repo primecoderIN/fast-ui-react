@@ -43,7 +43,8 @@ export interface CartesianChartProps {
 }
 
 /** The colour of the series at `index`: its own, or the chart token for its place (the first five, then round again). */
-export const seriesColor = (index: number, color?: string): string => color ?? `var(--fast-chart-${String((index % 5) + 1)})`;
+export const seriesColor = (index: number, color?: string): string =>
+  color ?? `var(--fast-chart-${String((index % 5) + 1)})`;
 
 // Solid, dashes, dots, dash-dot, dash-dot-dot: one for each chart token, so lines differ by more than colour.
 const DASHES = [undefined, "8 4", "2 3", "8 3 2 3", "8 3 2 3 2 3"] as const;
@@ -129,7 +130,15 @@ export const ChartLegend = ({ items }: { items: readonly LegendItem[] }) => (
       <li key={item.label} className="inline-flex items-center gap-1.5">
         {item.line ? (
           <svg width="24" height="8" viewBox="0 0 24 8" className="shrink-0">
-            <line x1="0" y1="4" x2="24" y2="4" stroke={item.color} strokeWidth={2} {...(item.line.dash ? { strokeDasharray: item.line.dash } : {})} />
+            <line
+              x1="0"
+              y1="4"
+              x2="24"
+              y2="4"
+              stroke={item.color}
+              strokeWidth={2}
+              {...(item.line.dash ? { strokeDasharray: item.line.dash } : {})}
+            />
           </svg>
         ) : (
           <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: item.color }} />
@@ -165,16 +174,27 @@ interface ChartTooltipProps {
 export const ChartTooltip = ({ active, payload, label, formatLabel, formatValue }: ChartTooltipProps) => {
   const direction = useDirection();
   if (!active || !payload || payload.length === 0) return null;
-  const heading = typeof label === "string" || typeof label === "number" ? (formatLabel ? formatLabel(label) : String(label)) : null;
+  const heading =
+    typeof label === "string" || typeof label === "number" ? (formatLabel ? formatLabel(label) : String(label)) : null;
   return (
-    <div dir={direction} className="box-border min-w-32 rounded-md border border-line bg-surface px-3 py-2 text-caption text-fg shadow-md">
+    <div
+      dir={direction}
+      className="box-border min-w-32 rounded-md border border-line bg-surface px-3 py-2 text-caption text-fg shadow-md"
+    >
       {heading ? <p className="m-0 mb-1 font-semibold">{heading}</p> : null}
       {payload.map((row, index) => (
         <p key={`${String(row.name)}-${String(index)}`} className="m-0 flex items-center gap-2">
-          <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: row.color ?? row.stroke ?? row.fill }} />
+          <span
+            className="size-2 shrink-0 rounded-full"
+            style={{ backgroundColor: row.color ?? row.stroke ?? row.fill }}
+          />
           <span className="flex-1 text-fg-secondary">{String(row.name)}</span>
           <span className="font-medium tabular-nums">
-            {typeof row.value === "number" ? (formatValue ? formatValue(row.value) : String(row.value)) : String(row.value)}
+            {typeof row.value === "number"
+              ? formatValue
+                ? formatValue(row.value)
+                : String(row.value)
+              : String(row.value)}
           </span>
         </p>
       ))}
@@ -200,11 +220,22 @@ interface ChartFrameProps {
  * way in a right-to-left language too), the legend under it, and the data as a table that only a screen reader
  * sees. The drawing is for the eyes; the table carries the same numbers for everyone else.
  */
-export const ChartFrame = ({ children, height, legend, table, "aria-label": ariaLabel, fontProbe, className }: ChartFrameProps) => (
+export const ChartFrame = ({
+  children,
+  height,
+  legend,
+  table,
+  "aria-label": ariaLabel,
+  fontProbe,
+  className,
+}: ChartFrameProps) => (
   <div role="group" aria-label={ariaLabel} className={cn("flex w-full min-w-0 flex-col gap-3", className)}>
     <div dir="ltr" aria-hidden="true" className="relative w-full min-w-0" style={{ height }}>
       {fontProbe ? (
-        <span ref={fontProbe} className="pointer-events-none invisible absolute start-0 top-0 text-caption whitespace-nowrap">
+        <span
+          ref={fontProbe}
+          className="pointer-events-none invisible absolute start-0 top-0 text-caption whitespace-nowrap"
+        >
           {FONT_SAMPLE}
         </span>
       ) : null}
@@ -247,7 +278,11 @@ export const ChartDataTable = ({ caption, data, xKey, xLabel, series, formatX, f
             <th scope="row">{x === null || x === undefined ? "" : formatX ? formatX(x) : String(x)}</th>
             {series.map((item) => {
               const value = row[item.key];
-              return <td key={item.key}>{typeof value === "number" ? (formatValue ? formatValue(value) : String(value)) : ""}</td>;
+              return (
+                <td key={item.key}>
+                  {typeof value === "number" ? (formatValue ? formatValue(value) : String(value)) : ""}
+                </td>
+              );
             })}
           </tr>
         );

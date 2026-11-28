@@ -9,7 +9,10 @@ import { readingKeys } from "../keyboard";
 const dayOf = (day: number, month = "October") => new RegExp(`^[A-Za-z]+ ${String(day)} ${month} 2026$`);
 
 /** What a story sets: either mode's props, with `value` as where it starts. The story holds the value. */
-type Args = { mode?: "single" | "range"; value?: string | DateRangeValue } & Omit<CalendarProps, "mode" | "value" | "onValueChange"> & {
+type Args = { mode?: "single" | "range"; value?: string | DateRangeValue } & Omit<
+  CalendarProps,
+  "mode" | "value" | "onValueChange"
+> & {
     onValueChange: (value: string | DateRangeValue) => void;
   };
 
@@ -19,7 +22,9 @@ const meta = {
   title: "Patterns/Calendar",
   component: Calendar as unknown as ComponentType<Args>,
   render: function Render({ value: initial, onValueChange, mode = "single", ...args }: Args) {
-    const [value, setValue] = useState<string | DateRangeValue>(initial ?? (mode === "range" ? { start: "", end: "" } : ""));
+    const [value, setValue] = useState<string | DateRangeValue>(
+      initial ?? (mode === "range" ? { start: "", end: "" } : ""),
+    );
     return (
       <div className="flex flex-col gap-3">
         {mode === "range" ? (
@@ -59,7 +64,10 @@ export const Playground: Story = {
     await userEvent.click(canvas.getByRole("button", { name: dayOf(24) }));
     await expect(args.onValueChange).toHaveBeenLastCalledWith("2026-10-24");
     await expect(canvas.getByText('value: "2026-10-24"')).toBeVisible();
-    await expect(canvas.getByRole("button", { name: dayOf(24) }).closest("td")).toHaveAttribute("aria-selected", "true");
+    await expect(canvas.getByRole("button", { name: dayOf(24) }).closest("td")).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
   },
 };
 

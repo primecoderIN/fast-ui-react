@@ -15,7 +15,8 @@ it("renders every story on the server", () => {
   const problems: string[] = [];
   const original = console.error;
   let current = "";
-  console.error = (...args: unknown[]) => problems.push(`${current}: console.error ${args.map(String).join(" ").slice(0, 300)}`);
+  console.error = (...args: unknown[]) =>
+    problems.push(`${current}: console.error ${args.map(String).join(" ").slice(0, 300)}`);
   try {
     for (const { key, Story } of allStories) {
       current = key;

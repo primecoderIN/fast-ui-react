@@ -1,17 +1,13 @@
 "use client";
 
-import {
-  Controller,
-  type Control,
-  type ControllerProps,
-  type FieldPath,
-  type FieldValues,
-} from "react-hook-form";
+import { Controller, type Control, type ControllerProps, type FieldPath, type FieldValues } from "react-hook-form";
 import { toErrorText } from "./error-message";
 import { TextAreaField, type TextAreaFieldProps } from "./TextAreaField";
 
-export interface FormTextAreaFieldProps<TValues extends FieldValues>
-  extends Omit<TextAreaFieldProps, "name" | "value" | "onValueChange" | "onBlur" | "errorMessage" | "invalid" | "inputRef"> {
+export interface FormTextAreaFieldProps<TValues extends FieldValues> extends Omit<
+  TextAreaFieldProps,
+  "name" | "value" | "onValueChange" | "onBlur" | "errorMessage" | "invalid" | "inputRef"
+> {
   control: Control<TValues>;
   name: FieldPath<TValues>;
   /** react-hook-form validation rules, for forms that do not use a schema resolver. */

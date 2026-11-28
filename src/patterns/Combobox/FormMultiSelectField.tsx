@@ -1,13 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import {
-  Controller,
-  type Control,
-  type ControllerProps,
-  type FieldPath,
-  type FieldValues,
-} from "react-hook-form";
+import { Controller, type Control, type ControllerProps, type FieldPath, type FieldValues } from "react-hook-form";
 import { toErrorText } from "../FormField/error-message";
 import { FieldFrame } from "../FormField/FieldFrame";
 import type { FieldOrientation } from "../FormField/field-types";
@@ -15,11 +9,10 @@ import { MultiSelect, type MultiSelectProps } from "./MultiSelect";
 
 export type { MultiSelectLabels } from "./MultiSelect";
 
-export interface FormMultiSelectFieldProps<TValues extends FieldValues>
-  extends Omit<
-    MultiSelectProps,
-    "name" | "value" | "onValueChange" | "onBlur" | "invalid" | "inputRef" | "id" | "aria-label" | "aria-labelledby"
-  > {
+export interface FormMultiSelectFieldProps<TValues extends FieldValues> extends Omit<
+  MultiSelectProps,
+  "name" | "value" | "onValueChange" | "onBlur" | "invalid" | "inputRef" | "id" | "aria-label" | "aria-labelledby"
+> {
   control: Control<TValues>;
   name: FieldPath<TValues>;
   label: string;

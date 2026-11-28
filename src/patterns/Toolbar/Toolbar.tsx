@@ -46,7 +46,14 @@ export interface ToolbarButtonProps {
 }
 
 /** A button in a Toolbar. */
-export const ToolbarButton = ({ children, icon, onClick, pressed, disabled, "aria-label": ariaLabel }: ToolbarButtonProps) => (
+export const ToolbarButton = ({
+  children,
+  icon,
+  onClick,
+  pressed,
+  disabled,
+  "aria-label": ariaLabel,
+}: ToolbarButtonProps) => (
   <BaseToolbar.Button
     {...(disabled === undefined ? {} : { disabled })}
     {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
@@ -71,4 +78,6 @@ export const ToolbarButton = ({ children, icon, onClick, pressed, disabled, "ari
 );
 
 /** A thin rule between groups of buttons in a Toolbar. */
-export const ToolbarSeparator = () => <BaseToolbar.Separator className="mx-0.5 h-5 w-px self-center bg-line data-[orientation=horizontal]:my-0.5 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-5" />;
+export const ToolbarSeparator = () => (
+  <BaseToolbar.Separator className="mx-0.5 h-5 w-px self-center bg-line data-[orientation=horizontal]:my-0.5 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-5" />
+);

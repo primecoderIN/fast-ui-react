@@ -14,15 +14,31 @@ const meta = {
     "aria-label": "Project card",
     menu: (
       <>
-        <MenuItem icon={<Pencil />} onClick={onEdit}>Edit</MenuItem>
-        <MenuItem icon={<Copy />} onClick={onCopy}>Copy link</MenuItem>
+        <MenuItem icon={<Pencil />} onClick={onEdit}>
+          Edit
+        </MenuItem>
+        <MenuItem icon={<Copy />} onClick={onCopy}>
+          Copy link
+        </MenuItem>
         <MenuSeparator />
-        <MenuItem icon={<Trash2 />} tone="danger">Delete</MenuItem>
+        <MenuItem icon={<Trash2 />} tone="danger">
+          Delete
+        </MenuItem>
       </>
     ),
-    children: <div className="flex h-32 w-72 items-center justify-center rounded-md border border-dashed border-line-strong bg-surface text-body-sm text-fg-secondary">Right-click here</div>,
+    children: (
+      <div className="flex h-32 w-72 items-center justify-center rounded-md border border-dashed border-line-strong bg-surface text-body-sm text-fg-secondary">
+        Right-click here
+      </div>
+    ),
   },
-  decorators: [(Story) => <div className="pb-60"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="pb-60">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof ContextMenu>;
 
 export default meta;
@@ -47,9 +63,13 @@ export const Keyboard: Story = {
     await userEvent.tab();
     await expect(area).toHaveFocus();
     const box = area.getBoundingClientRect();
-    area.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: box.left, clientY: box.bottom }));
+    area.dispatchEvent(
+      new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: box.left, clientY: box.bottom }),
+    );
     const menu = await findOpenPopup("menu");
-    await waitFor(() => expect(menu).toContainElement(document.activeElement instanceof HTMLElement ? document.activeElement : null));
+    await waitFor(() =>
+      expect(menu).toContainElement(document.activeElement instanceof HTMLElement ? document.activeElement : null),
+    );
     await userEvent.keyboard("{ArrowDown}");
     await waitFor(() => expect(within(menu).getByRole("menuitem", { name: "Edit" })).toHaveFocus());
     await userEvent.keyboard("{Escape}");

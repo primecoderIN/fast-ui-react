@@ -77,7 +77,11 @@ const firstSentence = (text: string): string => {
 };
 
 /** Text safe inside a Markdown table cell. */
-const cell = (text: string | undefined): string => (text ?? "").replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ").trim();
+const cell = (text: string | undefined): string =>
+  (text ?? "")
+    .replace(/\|/g, "\\|")
+    .replace(/\s*\n\s*/g, " ")
+    .trim();
 
 const levenshtein = (a: string, b: string): number => {
   const row = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -97,9 +101,15 @@ const levenshtein = (a: string, b: string): number => {
 const suggest = (wanted: string, names: readonly string[]): string[] => {
   const lower = wanted.toLowerCase();
   return names
-    .map((name) => ({ name, score: name.toLowerCase().includes(lower) || lower.includes(name.toLowerCase()) ? 0 : levenshtein(lower, name.toLowerCase()) }))
+    .map((name) => ({
+      name,
+      score:
+        name.toLowerCase().includes(lower) || lower.includes(name.toLowerCase())
+          ? 0
+          : levenshtein(lower, name.toLowerCase()),
+    }))
     .filter((entry) => entry.score <= Math.max(2, Math.floor(wanted.length / 3)))
-    .sort((a, b) => a.score - b.score || a.name.localeCompare(b.name))
+    .toSorted((a, b) => a.score - b.score || a.name.localeCompare(b.name))
     .slice(0, 5)
     .map((entry) => entry.name);
 };
@@ -132,7 +142,9 @@ export const createTools = (catalog: Catalog) => {
     const peers = Object.entries(catalog.peerDependencies)
       .filter(([name]) => !catalog.optionalPeerDependencies.includes(name))
       .map(([name]) => name);
-    const counts = EXPORT_KINDS.map((kind) => `${catalog.exports.filter((e) => e.kind === kind).length} ${kind}s`).join(", ");
+    const counts = EXPORT_KINDS.map((kind) => `${catalog.exports.filter((e) => e.kind === kind).length} ${kind}s`).join(
+      ", ",
+    );
     return [
       `# ${catalog.package} ${catalog.version}`,
       "",
@@ -148,7 +160,7 @@ export const createTools = (catalog: Catalog) => {
       "",
       "## Set up (once per app)",
       `1. Import the stylesheet at the app's entry: \`import "${catalog.package}/styles.css";\` It brings the tokens, every class the components use and the Inter font (self-hosted; no <link> to add).`,
-      "2. Wrap the app in `<DesignSystemProvider themeMode=\"light\" direction=\"ltr\">` (theme, direction, tenant theme, toasts, CSP nonce).",
+      '2. Wrap the app in `<DesignSystemProvider themeMode="light" direction="ltr">` (theme, direction, tenant theme, toasts, CSP nonce).',
       "Details: `get_guide` with topic `getting-started`, `nextjs`, `theming`, `csp`, `forms` or `conventions`.",
       "",
       "## Entries",
@@ -165,7 +177,10 @@ export const createTools = (catalog: Catalog) => {
     ].join("\n");
   };
 
-  const listExports = (filter: { kind?: ExportKind | undefined; entry?: "main" | "forms" | "charts" | "editor" | "editor-forms" | undefined }): string => {
+  const listExports = (filter: {
+    kind?: ExportKind | undefined;
+    entry?: "main" | "forms" | "charts" | "editor" | "editor-forms" | undefined;
+  }): string => {
     const items = catalog.exports.filter(
       (item) => (!filter.kind || item.kind === filter.kind) && (!filter.entry || item.entry === filter.entry),
     );
@@ -202,22 +217,29 @@ export const createTools = (catalog: Catalog) => {
     if (item.client !== undefined) {
       lines.push(
         item.client
-          ? "Client Component (\"use client\"): render it anywhere; in Next.js, pass it only serializable props from a Server Component (no functions)."
+          ? 'Client Component ("use client"): render it anywhere; in Next.js, pass it only serializable props from a Server Component (no functions).'
           : "Not a Client Component: it can run on the server, e.g. in a Next.js Server Component.",
         "",
       );
     }
     if (item.clientParent && item.clientParent.length > 0) {
-      const names = item.clientParent.map((name) => `\`${name}\``).join(", ");
+      const names = item.clientParent.map((propName) => `\`${propName}\``).join(", ");
       lines.push(
         `Render it from a Client Component: its required ${names} cannot be passed from a Server Component (functions and react-hook-form's \`control\` are not serializable).`,
         "",
       );
     }
     if (item.kind === "component" && item.props) {
-      lines.push("## Props", "", "| Prop | Type | Required | Default | Description |", "| --- | --- | --- | --- | --- |");
+      lines.push(
+        "## Props",
+        "",
+        "| Prop | Type | Required | Default | Description |",
+        "| --- | --- | --- | --- | --- |",
+      );
       for (const prop of item.props) {
-        lines.push(`| \`${prop.name}\` | \`${cell(prop.type)}\` | ${prop.required ? "yes" : "no"} | ${prop.default ? `\`${cell(prop.default)}\`` : ""} | ${cell(prop.description)} |`);
+        lines.push(
+          `| \`${prop.name}\` | \`${cell(prop.type)}\` | ${prop.required ? "yes" : "no"} | ${prop.default ? `\`${cell(prop.default)}\`` : ""} | ${cell(prop.description)} |`,
+        );
       }
       lines.push("", "Only these props exist; anything else is a type error.");
       if (item.relatedTypes && item.relatedTypes.length > 0) {
@@ -225,10 +247,17 @@ export const createTools = (catalog: Catalog) => {
       }
       const examples = examplesFor(item.name);
       if (examples.length > 0) {
-        lines.push("", `## Examples\n${examples.length} tested example file(s): ${examples.slice(0, 5).map((e) => `\`${e.file}\``).join(", ")}. Call \`get_examples\` with this name to read them.`);
+        lines.push(
+          "",
+          `## Examples\n${examples.length} tested example file(s): ${examples
+            .slice(0, 5)
+            .map((e) => `\`${e.file}\``)
+            .join(", ")}. Call \`get_examples\` with this name to read them.`,
+        );
       }
     }
-    if (item.signatures) lines.push("## Signature", "", "```ts", ...item.signatures.map((s) => `${item.name}${s}`), "```");
+    if (item.signatures)
+      lines.push("## Signature", "", "```ts", ...item.signatures.map((s) => `${item.name}${s}`), "```");
     if (item.declaration) lines.push("## Declaration", "", "```ts", item.declaration, "```");
     if (item.type) lines.push("## Type", "", "```ts", item.type, "```");
     if (item.members) lines.push("## Members", "", item.members.map((m) => `\`${m}\``).join(", "));
@@ -244,7 +273,14 @@ export const createTools = (catalog: Catalog) => {
     return [
       `Tested examples of \`${item.name}\`: the library's Storybook stories, which run in a browser in light, dark and right-to-left with an accessibility check.`,
       "In app code, leave out the test plumbing: `fn()` from storybook/test is a stand-in for your handler, and `play` functions are the tests.",
-      ...examples.flatMap((example) => ["", `## ${example.title} (\`${example.file}\`)`, "", "```tsx", example.source, "```"]),
+      ...examples.flatMap((example) => [
+        "",
+        `## ${example.title} (\`${example.file}\`)`,
+        "",
+        "```tsx",
+        example.source,
+        "```",
+      ]),
     ].join("\n");
   };
 
@@ -282,7 +318,12 @@ export const createTools = (catalog: Catalog) => {
   const getGuide = (topic: string): string => {
     const guide = findGuide(topic);
     if (!guide) {
-      return notFound("guide", topic, [...catalog.guides.map((g) => g.topic), ...Object.keys(TOPIC_ALIASES)], "list_guides");
+      return notFound(
+        "guide",
+        topic,
+        [...catalog.guides.map((g) => g.topic), ...Object.keys(TOPIC_ALIASES)],
+        "list_guides",
+      );
     }
     return `# ${guide.title}\n\n${guide.content}`;
   };
@@ -290,14 +331,19 @@ export const createTools = (catalog: Catalog) => {
   const search = (query: string, limit = 12): string => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     if (words.length === 0) return "Give a word or two to search for.";
-    const score = (text: string, weight: number) => words.reduce((sum, word) => sum + (text.toLowerCase().includes(word) ? weight : 0), 0);
+    const score = (text: string, weight: number) =>
+      words.reduce((sum, word) => sum + (text.toLowerCase().includes(word) ? weight : 0), 0);
     const hits: { score: number; line: string }[] = [];
     for (const item of catalog.exports) {
       const value =
         score(item.name, 6) +
         score(item.description, 2) +
         (item.props ?? []).reduce((sum, prop) => sum + score(`${prop.name} ${prop.description}`, 1), 0);
-      if (value > 0) hits.push({ score: value + (item.kind === "component" ? 1 : 0), line: `- ${item.kind} \`${item.name}\`: ${firstSentence(item.description) || "(no description)"} → \`get_export\`` });
+      if (value > 0)
+        hits.push({
+          score: value + (item.kind === "component" ? 1 : 0),
+          line: `- ${item.kind} \`${item.name}\`: ${firstSentence(item.description) || "(no description)"} → \`get_export\``,
+        });
     }
     for (const guide of catalog.guides) {
       const value = score(guide.title, 4) + score(guide.content, 1);
@@ -305,10 +351,21 @@ export const createTools = (catalog: Catalog) => {
     }
     for (const token of catalog.tokens) {
       const value = score(token.name, 3) + score(`${token.group} ${token.description ?? ""}`, 1);
-      if (value > 0) hits.push({ score: value, line: `- token \`${token.name}\` (${token.utilities.join(", ") || token.cssVariable}) → \`list_tokens\`` });
+      if (value > 0)
+        hits.push({
+          score: value,
+          line: `- token \`${token.name}\` (${token.utilities.join(", ") || token.cssVariable}) → \`list_tokens\``,
+        });
     }
     if (hits.length === 0) return `Nothing found for "${query}". Try \`list_exports\` or \`list_guides\`.`;
-    return [`Results for "${query}":`, "", ...hits.sort((a, b) => b.score - a.score).slice(0, limit).map((hit) => hit.line)].join("\n");
+    return [
+      `Results for "${query}":`,
+      "",
+      ...hits
+        .toSorted((a, b) => b.score - a.score)
+        .slice(0, limit)
+        .map((hit) => hit.line),
+    ].join("\n");
   };
 
   return { overview, listExports, getExport, getExamples, listTokens, listGuides, getGuide, search };

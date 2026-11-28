@@ -52,10 +52,19 @@ const meta = {
     },
   },
   argTypes: {
-    error: { control: "text", description: "Story only: a validation message, set on the field as react-hook-form sets it." },
+    error: {
+      control: "text",
+      description: "Story only: a validation message, set on the field as react-hook-form sets it.",
+    },
   },
   parameters: { controls: { exclude: ["control", "name"] } },
-  decorators: [(Story) => <div className="max-w-140"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="max-w-140">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<Args>;
 
 export default meta;
@@ -114,7 +123,11 @@ export const InFormInteractions: Story = {
     await userEvent.keyboard("{Control>}a{/Control}");
     await userEvent.click(canvas.getByRole("button", { name: "Link" }));
     await userEvent.type(canvas.getByRole("textbox", { name: "Link address" }), "/docs{Enter}");
-    await waitFor(() => expect(canvas.getByText('html: "<p><a rel=\\"noopener noreferrer nofollow\\" href=\\"/docs\\">Read the docs</a></p>"')).toBeVisible());
+    await waitFor(() =>
+      expect(
+        canvas.getByText('html: "<p><a rel=\\"noopener noreferrer nofollow\\" href=\\"/docs\\">Read the docs</a></p>"'),
+      ).toBeVisible(),
+    );
     await expect(onSubmit).not.toHaveBeenCalled();
 
     // The Apply button does not submit the app's form either.

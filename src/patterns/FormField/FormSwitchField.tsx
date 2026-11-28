@@ -1,16 +1,12 @@
 "use client";
 
-import {
-  Controller,
-  type Control,
-  type ControllerProps,
-  type FieldPath,
-  type FieldValues,
-} from "react-hook-form";
+import { Controller, type Control, type ControllerProps, type FieldPath, type FieldValues } from "react-hook-form";
 import { SwitchField, type SwitchFieldProps } from "./SwitchField";
 
-export interface FormSwitchFieldProps<TValues extends FieldValues>
-  extends Omit<SwitchFieldProps, "name" | "checked" | "onCheckedChange" | "onBlur" | "invalid" | "inputRef"> {
+export interface FormSwitchFieldProps<TValues extends FieldValues> extends Omit<
+  SwitchFieldProps,
+  "name" | "checked" | "onCheckedChange" | "onBlur" | "invalid" | "inputRef"
+> {
   control: Control<TValues>;
   name: FieldPath<TValues>;
   /**

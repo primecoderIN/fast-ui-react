@@ -40,10 +40,19 @@ const meta = {
     ],
   },
   argTypes: {
-    error: { control: "text", description: "Story only: a validation message, set on the field as react-hook-form sets it." },
+    error: {
+      control: "text",
+      description: "Story only: a validation message, set on the field as react-hook-form sets it.",
+    },
   },
   parameters: { controls: { exclude: ["control", "name"] } },
-  decorators: [(Story) => <div className="max-w-110"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="max-w-110">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<Args>;
 
 export default meta;
@@ -55,7 +64,9 @@ export const Playground: Story = {};
 export const Invalid: Story = {
   args: { required: true, hint: "Type @ to mention someone.", error: "Write a comment" },
   play: async ({ canvas, canvasElement }) => {
-    await expectFieldError(canvasElement, canvas.getByRole("textbox", { name: /Comment/ }), "Write a comment", { required: true });
+    await expectFieldError(canvasElement, canvas.getByRole("textbox", { name: /Comment/ }), "Write a comment", {
+      required: true,
+    });
   },
 };
 

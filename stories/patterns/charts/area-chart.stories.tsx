@@ -7,7 +7,13 @@ const meta = {
   title: "Patterns/Charts/AreaChart",
   component: AreaChart,
   args: CARTESIAN_ARGS,
-  decorators: [(Story) => <div className="w-full max-w-160"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="w-full max-w-160">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof AreaChart>;
 
 export default meta;
@@ -37,6 +43,8 @@ export const Straight: Story = { args: { curve: "linear" } };
 export const Empty: Story = {
   args: { data: [] },
   play: async ({ canvas }) => {
-    await expect(within(canvas.getByRole("table", { name: "Orders and returns per month" })).getAllByRole("row")).toHaveLength(1);
+    await expect(
+      within(canvas.getByRole("table", { name: "Orders and returns per month" })).getAllByRole("row"),
+    ).toHaveLength(1);
   },
 };

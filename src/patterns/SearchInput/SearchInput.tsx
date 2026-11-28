@@ -46,10 +46,7 @@ export const SearchInput = ({
   const inputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <div
-      className={cn(fieldControl({ size }), "gap-2", className)}
-      data-disabled={disabled || undefined}
-    >
+    <div className={cn(fieldControl({ size }), "gap-2", className)} data-disabled={disabled || undefined}>
       <Search aria-hidden="true" />
       <Input
         ref={inputRef}

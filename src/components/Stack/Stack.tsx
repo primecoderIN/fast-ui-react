@@ -2,7 +2,15 @@
 
 import { createElement, type HTMLAttributes } from "react";
 import { cn } from "../../utils/cn";
-import { ALIGN, GAP, JUSTIFY, type LayoutAlign, type LayoutElement, type LayoutGap, type LayoutJustify } from "../../utils/layout";
+import {
+  ALIGN,
+  GAP,
+  JUSTIFY,
+  type LayoutAlign,
+  type LayoutElement,
+  type LayoutGap,
+  type LayoutJustify,
+} from "../../utils/layout";
 
 export interface StackProps extends HTMLAttributes<HTMLElement> {
   /** A column (default) or a row. */

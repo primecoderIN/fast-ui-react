@@ -37,7 +37,10 @@ const meta = {
     labels: { drop: "Drag files here or", browse: "Browse files", remove: (name: string) => `Remove ${name}` },
   },
   argTypes: {
-    error: { control: "text", description: "Story only: a validation message, set on the field as react-hook-form sets it." },
+    error: {
+      control: "text",
+      description: "Story only: a validation message, set on the field as react-hook-form sets it.",
+    },
   },
   parameters: { controls: { exclude: ["control", "name"] } },
   decorators: [
@@ -64,7 +67,9 @@ export const Invalid: Story = {
   args: { required: true, hint: "PDF or images.", error: "Attach at least one file" },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("alert")).toHaveTextContent("Attach at least one file");
-    await expect(canvas.getByRole("group", { name: /Attachments/ })).toHaveAccessibleDescription(/Attach at least one file/);
+    await expect(canvas.getByRole("group", { name: /Attachments/ })).toHaveAccessibleDescription(
+      /Attach at least one file/,
+    );
     const browse = canvas.getByRole("button", { name: "Browse files" });
     await expect(browse).toHaveAccessibleDescription(/Attach at least one file/);
     await expect(browse).toHaveAccessibleDescription(/PDF or images\./);
@@ -81,7 +86,7 @@ export const Interactions: Story = {
   play: async ({ canvas, canvasElement }) => {
     const input = canvasElement.querySelector<HTMLInputElement>('input[type="file"]');
     if (!input) throw new Error("No file input");
-    fireEvent.change(input, { target: { files: [new File(["hello"], "notes.txt", { type: "text/plain" })] } });
+    await fireEvent.change(input, { target: { files: [new File(["hello"], "notes.txt", { type: "text/plain" })] } });
     await expect(canvas.getByText('value: ["notes.txt"]')).toBeVisible();
   },
 };

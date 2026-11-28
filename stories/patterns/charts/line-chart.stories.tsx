@@ -7,7 +7,13 @@ const meta = {
   title: "Patterns/Charts/LineChart",
   component: LineChart,
   args: CARTESIAN_ARGS,
-  decorators: [(Story) => <div className="w-full max-w-160"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="w-full max-w-160">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof LineChart>;
 
 export default meta;
@@ -28,11 +34,17 @@ export const Playground: Story = {
     const swatches = canvasElement.querySelectorAll("ul line");
     await expect(swatches[0]).not.toHaveAttribute("stroke-dasharray");
     await expect(swatches[1]).toHaveAttribute("stroke-dasharray", "8 4");
-    await waitFor(() => expect(canvasElement.querySelectorAll(".recharts-line-curve")[1]?.getAttribute("stroke-dasharray")).toMatch(/^8(px)?[ ,]+4/));
+    await waitFor(() =>
+      expect(canvasElement.querySelectorAll(".recharts-line-curve")[1]?.getAttribute("stroke-dasharray")).toMatch(
+        /^8(px)?[ ,]+4/,
+      ),
+    );
     // The ticks are the caption size, from its token.
     const tick = canvasElement.querySelector(".recharts-cartesian-axis-tick-value");
     await expect(tick).toHaveAttribute("font-size", "var(--fast-text-caption)");
-    await expect(tick ? getComputedStyle(tick).fontSize : "").toBe(getComputedStyle(document.documentElement).getPropertyValue("--fast-text-caption").trim());
+    await expect(tick ? getComputedStyle(tick).fontSize : "").toBe(
+      getComputedStyle(document.documentElement).getPropertyValue("--fast-text-caption").trim(),
+    );
   },
 };
 
@@ -44,7 +56,9 @@ export const Formatted: Story = {
     formatValue: (value: number) => `$${value.toLocaleString("en")}`,
   },
   play: async ({ canvas }) => {
-    await expect(within(canvas.getByRole("table", { name: "Revenue per month" })).getByRole("cell", { name: "$7,600" })).toBeInTheDocument();
+    await expect(
+      within(canvas.getByRole("table", { name: "Revenue per month" })).getByRole("cell", { name: "$7,600" }),
+    ).toBeInTheDocument();
   },
 };
 
@@ -60,7 +74,11 @@ export const SingleSeries: Story = {
 export const CustomColour: Story = {
   args: { series: [{ key: "orders", label: "Orders", color: "var(--fast-tone-success-solid)" }] },
   play: async ({ canvasElement }) => {
-    await waitFor(() => expect(canvasElement.querySelector(".recharts-line-curve")?.getAttribute("stroke")).toBe("var(--fast-tone-success-solid)"));
+    await waitFor(() =>
+      expect(canvasElement.querySelector(".recharts-line-curve")?.getAttribute("stroke")).toBe(
+        "var(--fast-tone-success-solid)",
+      ),
+    );
   },
 };
 
@@ -70,7 +88,9 @@ export const Short: Story = { args: { height: 140, hideGrid: true } };
 export const Empty: Story = {
   args: { data: [] },
   play: async ({ canvas }) => {
-    await expect(within(canvas.getByRole("table", { name: "Orders and returns per month" })).getAllByRole("row")).toHaveLength(1);
+    await expect(
+      within(canvas.getByRole("table", { name: "Orders and returns per month" })).getAllByRole("row"),
+    ).toHaveLength(1);
   },
 };
 
@@ -100,9 +120,14 @@ export const Interactions: Story = {
     if (!plot) throw new Error("No chart");
     // The pointer is moved to the middle of the plot: the chart reads where it is from the event's position.
     const box = plot.getBoundingClientRect();
-    fireEvent.mouseMove(plot, { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 });
-    await waitFor(() => expect(canvasElement.querySelector(".recharts-tooltip-wrapper")?.textContent).toMatch(/Orders.*Returns/));
+    await fireEvent.mouseMove(plot, { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 });
+    await waitFor(() =>
+      expect(canvasElement.querySelector(".recharts-tooltip-wrapper")?.textContent).toMatch(/Orders.*Returns/),
+    );
     // The plot is always left to right; the tooltip takes the page's direction back for its words.
-    await expect(canvasElement.querySelector(".recharts-tooltip-wrapper > div")).toHaveAttribute("dir", document.documentElement.dir === "rtl" ? "rtl" : "ltr");
+    await expect(canvasElement.querySelector(".recharts-tooltip-wrapper > div")).toHaveAttribute(
+      "dir",
+      document.documentElement.dir === "rtl" ? "rtl" : "ltr",
+    );
   },
 };

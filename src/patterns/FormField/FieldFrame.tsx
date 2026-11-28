@@ -139,7 +139,13 @@ interface FieldMessagesProps {
 }
 
 /** What goes under a control: the validation message, or a confirmation, and the hint. Inside a Field.Root. */
-export const FieldMessages = ({ errorMessage, successMessage, hint, ids, announceSuccess = false }: FieldMessagesProps) => {
+export const FieldMessages = ({
+  errorMessage,
+  successMessage,
+  hint,
+  ids,
+  announceSuccess = false,
+}: FieldMessagesProps) => {
   // A description of the control wherever it is drawn, inside the live region or not.
   const success =
     errorMessage === undefined && successMessage !== undefined ? (

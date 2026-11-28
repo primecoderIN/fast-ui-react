@@ -5,11 +5,11 @@ its own schedule: a token or prop that is renamed without a major version breaks
 
 ## What counts as which
 
-| Change | Version |
-| --- | --- |
-| A fix that changes no export, prop or token | patch |
-| A new component, prop, token or entry | minor |
-| A removed or renamed export, prop or token; a changed default; a raised peer dependency range | major |
+| Change                                                                                        | Version |
+| --------------------------------------------------------------------------------------------- | ------- |
+| A fix that changes no export, prop or token                                                   | patch   |
+| A new component, prop, token or entry                                                         | minor   |
+| A removed or renamed export, prop or token; a changed default; a raised peer dependency range | major   |
 
 ## Steps
 

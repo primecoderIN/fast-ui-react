@@ -12,7 +12,7 @@ import { getPageItems } from "./page-items";
 const paginationButtonVariants = cva(
   [
     "inline-flex items-center justify-center rounded-md border-0 text-tiny transition-colors duration-150 ease-standard",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
+    "focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none",
     // Previous and Next at an end are `aria-disabled`, not `disabled`, so the one that has the focus keeps it.
     "aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled",
   ],
@@ -92,7 +92,7 @@ export const Pagination = ({
       <div className="flex items-center gap-2">
         {onPageSizeChange && pageSizeOptions ? (
           <select
-            className="cursor-pointer rounded-md border border-line bg-surface px-2 py-1 text-tiny text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            className="cursor-pointer rounded-md border border-line bg-surface px-2 py-1 text-tiny text-fg focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
             aria-label={labels.pageSize}
             value={pageSize}
             onChange={(event) => {

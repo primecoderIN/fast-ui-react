@@ -3,11 +3,11 @@
 The package targets current evergreen browsers. The floor comes from **Tailwind CSS 4**, whose stylesheet uses
 `@property`, `color-mix()` and cascade layers:
 
-| Browser | Minimum |
-| --- | --- |
-| Chrome and Edge | 111 |
-| Safari and iOS Safari | 16.4 |
-| Firefox | 128 |
+| Browser               | Minimum |
+| --------------------- | ------- |
+| Chrome and Edge       | 111     |
+| Safari and iOS Safari | 16.4    |
+| Firefox               | 128     |
 
 These are the minimums Tailwind 4 documents, not a list this project has verified one by one.
 

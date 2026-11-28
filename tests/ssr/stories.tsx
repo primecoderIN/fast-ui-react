@@ -20,7 +20,7 @@ setProjectAnnotations({
   ],
 });
 
-const modules = import.meta.glob("../../stories/**/*.stories.tsx", { eager: true }) as Record<string, Record<string, unknown>>;
+const modules = import.meta.glob<Record<string, unknown>>("../../stories/**/*.stories.tsx", { eager: true });
 
 export interface StoryCase {
   /** `components/button.stories.tsx Primary` */

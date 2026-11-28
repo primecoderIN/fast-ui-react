@@ -9,10 +9,7 @@ import packageJson from "./package.json" with { type: "json" };
 // Everything the package depends on stays an import in the output: the consumer's bundler resolves it, so
 // there is one copy of React and Base UI in the app. A package's subpaths (`@base-ui/react/field`,
 // `react/compiler-runtime`) are external too.
-const externalPackages = [
-  ...Object.keys(packageJson.dependencies),
-  ...Object.keys(packageJson.peerDependencies),
-];
+const externalPackages = [...Object.keys(packageJson.dependencies), ...Object.keys(packageJson.peerDependencies)];
 const isExternal = (id) => externalPackages.some((name) => id === name || id.startsWith(`${name}/`));
 
 export default defineConfig({
@@ -27,7 +24,16 @@ export default defineConfig({
     // an app that imports the fields needs react-hook-form, and only one that imports the charts needs recharts. The
     // editor (`./editor`, needs TipTap) and its form field (`./editor-forms`, needs TipTap and react-hook-form) are two
     // more, so an app that wants one does not have to install what the other needs.
-    lib: { entry: { index: "src/index.ts", forms: "src/forms.ts", charts: "src/charts.ts", editor: "src/editor.ts", "editor-forms": "src/editor-forms.ts" }, formats: ["es"] },
+    lib: {
+      entry: {
+        index: "src/index.ts",
+        forms: "src/forms.ts",
+        charts: "src/charts.ts",
+        editor: "src/editor.ts",
+        "editor-forms": "src/editor-forms.ts",
+      },
+      formats: ["es"],
+    },
     // A library stays readable: the consumer's build minifies it with the rest of the app.
     minify: false,
     emptyOutDir: true,

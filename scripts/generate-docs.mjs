@@ -16,26 +16,36 @@ const catalog = JSON.parse(read("mcp/catalog.json"));
 const PACKAGE = catalog.package;
 // Files that do not ship in the package are linked on GitHub, so the links work from node_modules too.
 const PKG = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8"));
-const REPOSITORY = PKG.repository.url
-  .replace(/^git\+/, "")
-  .replace(/\.git$/, "");
+const REPOSITORY = PKG.repository.url.replace(/^git\+/, "").replace(/\.git$/, "");
 const HOMEPAGE = PKG.homepage;
 const onGitHub = (file) => `${REPOSITORY}/blob/master/${file}`;
 
 /** The guides in docs/, in reading order, each with what `llms.txt` says about it. */
 const GUIDES = [
-  ["getting-started", "Install, import the stylesheet and font, wrap the app in the provider; which entries need which packages."],
+  [
+    "getting-started",
+    "Install, import the stylesheet and font, wrap the app in the provider; which entries need which packages.",
+  ],
   ["nextjs", "App Router and Pages Router, Server Components and the `use client` boundary."],
-  ["theming", "Brand colours, fonts, dark mode, white-label tenants, a CSP nonce, and apps that run their own Tailwind 4."],
+  [
+    "theming",
+    "Brand colours, fonts, dark mode, white-label tenants, a CSP nonce, and apps that run their own Tailwind 4.",
+  ],
   ["conventions", "The prop names every component follows: value, checked, open, labels, no built-in text."],
-  ["design-principles", "Tokens not colour values, CVA variants, state as data attributes, presentation only, responsive behaviour."],
+  [
+    "design-principles",
+    "Tokens not colour values, CVA variants, state as data attributes, presentation only, responsive behaviour.",
+  ],
   ["customization", "Styling a component: the theme, a token, a class, variants, state, composing."],
   ["icons", "lucide icons, the `icon` prop, `FAST_ICONS`, and flipping icons in right to left."],
   ["typescript", "Props types, generic form fields, token types and module settings."],
   ["forms", "Plain fields for any form library, and the react-hook-form fields in the `/forms` entry."],
   ["dates-files-data", "Calendar, date range, date and time picker, file upload, tree, carousel and data display."],
   ["charts", "The `/charts` entry: line, area, bar, donut, gauge and sparkline charts."],
-  ["advanced-components", "Command palette, resizable panels, transfer list, cascader, mentions, tour, QR code and the rich text editor."],
+  [
+    "advanced-components",
+    "Command palette, resizable panels, transfer list, cascader, mentions, tour, QR code and the rich text editor.",
+  ],
   ["layout-and-navigation", "Stack, grid, app shell, side navigation, menus, breadcrumbs, accordion, stepper."],
   ["internationalization", "Translating text, right to left, locales for numbers and dates, fonts."],
   ["testing", "Finding every component in Playwright tests by role and name, with examples."],
@@ -99,13 +109,18 @@ const propsTable = (props) => {
   if (rows.length === 0) return "This component takes no props.\n";
   const lines = ["| Prop | Type | Default | Description |", "| --- | --- | --- | --- |"];
   for (const p of rows) {
-    lines.push(`| \`${p.name}\`${p.required ? " *" : ""} | ${code(p.type)} | ${p.default ? code(p.default) : ""} | ${cell(p.description)} |`);
+    lines.push(
+      `| \`${p.name}\`${p.required ? " *" : ""} | ${code(p.type)} | ${p.default ? code(p.default) : ""} | ${cell(p.description)} |`,
+    );
   }
   return `${lines.join("\n")}\n`;
 };
 
 /** The stories that show a component: tested examples, each a file of runnable code. */
-const examplesOf = (name) => catalog.examples.filter((e) => e.component === name || e.uses.includes(name) && e.component === null).map((e) => e.file);
+const examplesOf = (name) =>
+  catalog.examples
+    .filter((e) => e.component === name || (e.uses.includes(name) && e.component === null))
+    .map((e) => e.file);
 
 const componentSection = (c) => {
   const examples = examplesOf(c.name);
@@ -128,7 +143,7 @@ const componentsReference = (heading) => {
     if (inEntry.length === 0) continue;
     parts.push(`${heading} ${ENTRY_TITLES[entry]}`, "");
     for (const category of Object.keys(CATEGORY_TITLES)) {
-      const group = inEntry.filter((c) => c.category === category).sort(byName);
+      const group = inEntry.filter((c) => c.category === category).toSorted(byName);
       if (group.length === 0) continue;
       parts.push(`${heading}# ${CATEGORY_TITLES[category]}`, "");
       parts.push(...group.map(componentSection));
@@ -140,9 +155,14 @@ const componentsReference = (heading) => {
 const index = () => {
   const lines = [];
   for (const { entry } of catalog.entries) {
-    const inEntry = components.filter((c) => c.entry === entry).sort(byName);
+    const inEntry = components.filter((c) => c.entry === entry).toSorted(byName);
     if (inEntry.length === 0) continue;
-    lines.push(`**${ENTRY_TITLES[entry]}**`, "", inEntry.map((c) => `[${c.name}](#${c.name.toLowerCase()})`).join(" · "), "");
+    lines.push(
+      `**${ENTRY_TITLES[entry]}**`,
+      "",
+      inEntry.map((c) => `[${c.name}](#${c.name.toLowerCase()})`).join(" · "),
+      "",
+    );
   }
   return lines.join("\n");
 };
@@ -150,11 +170,15 @@ const index = () => {
 const others = (kinds) =>
   catalog.exports
     .filter((e) => kinds.includes(e.kind))
-    .sort((a, b) => a.entry.localeCompare(b.entry) || a.name.localeCompare(b.name))
+    .toSorted((a, b) => a.entry.localeCompare(b.entry) || a.name.localeCompare(b.name))
     .map((e) => `| \`${e.name}\` | ${e.kind} | \`${e.entry}\` | ${cell(firstSentence(e.description))} |`);
 
 const otherTable = () =>
-  ["| Export | Kind | Entry | What it is |", "| --- | --- | --- | --- |", ...others(["hook", "function", "constant"])].join("\n");
+  [
+    "| Export | Kind | Entry | What it is |",
+    "| --- | --- | --- | --- |",
+    ...others(["hook", "function", "constant"]),
+  ].join("\n");
 
 const refNote = `A star after a prop's name means it is required. Every component that renders an element also accepts \`ref\`, forwarded to it, and the props of the element it renders where its description says so. Text a user reads always arrives through props (see [Prop conventions](conventions.md)).`;
 
@@ -223,9 +247,9 @@ const inline = (markdown) =>
     )
     .replace(/\[([^\]]+)\]\(\.\.\/[^)]+\)/g, "$1");
 
-const catalogGuide = (topic) => catalog.guides.find((g) => g.topic === topic);
 const tokenLines = catalog.tokens.map(
-  (t) => `- \`${t.cssVariable}\` (${t.group})${t.utilities.length > 0 ? `: ${t.utilities.join(", ")}` : ""}${t.light ? `. Light ${t.light}${t.dark ? `, dark ${t.dark}` : ""}` : ""}`,
+  (t) =>
+    `- \`${t.cssVariable}\` (${t.group})${t.utilities.length > 0 ? `: ${t.utilities.join(", ")}` : ""}${t.light ? `. Light ${t.light}${t.dark ? `, dark ${t.dark}` : ""}` : ""}`,
 );
 
 const llmsFull = `# ${PACKAGE} ${catalog.version}: full documentation
@@ -260,8 +284,14 @@ ${otherTable()}
 
 const FILES = [
   ["docs/components.md", componentsMd],
-  ["docs/testing.md", `<!-- Generated by scripts/generate-docs.mjs (npm run docs) from stories/testing.mdx. Do not edit by hand. -->\n\n${testingMarkdown()}`],
-  ["docs/design-principles.md", `<!-- Generated by scripts/generate-docs.mjs (npm run docs) from stories/introduction.mdx. Do not edit by hand. -->\n\n${principlesMarkdown()}`],
+  [
+    "docs/testing.md",
+    `<!-- Generated by scripts/generate-docs.mjs (npm run docs) from stories/testing.mdx. Do not edit by hand. -->\n\n${testingMarkdown()}`,
+  ],
+  [
+    "docs/design-principles.md",
+    `<!-- Generated by scripts/generate-docs.mjs (npm run docs) from stories/introduction.mdx. Do not edit by hand. -->\n\n${principlesMarkdown()}`,
+  ],
   ["llms.txt", llmsTxt],
   ["llms-full.txt", llmsFull],
 ];

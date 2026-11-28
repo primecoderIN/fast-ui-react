@@ -27,7 +27,10 @@ const packagesReachedFrom = (entry: string): Set<string> => {
     for (const match of source.matchAll(/^\s*(?:import|export)\s+(?!type\b)(?:[^"';]*?\sfrom\s+)?["']([^"']+)["']/gm)) {
       const specifier = match[1] ?? "";
       if (specifier.startsWith(".")) visit(resolve(file, specifier));
-      else packages.add(specifier.startsWith("@") ? specifier.split("/").slice(0, 2).join("/") : specifier.split("/")[0] ?? "");
+      else
+        packages.add(
+          specifier.startsWith("@") ? specifier.split("/").slice(0, 2).join("/") : (specifier.split("/")[0] ?? ""),
+        );
     }
   };
   visit(path.join(SRC, entry));
@@ -35,7 +38,14 @@ const packagesReachedFrom = (entry: string): Set<string> => {
 };
 
 describe("the package's entries", () => {
-  const OPTIONAL = ["react-hook-form", "recharts", "@tiptap/react", "@tiptap/starter-kit", "@tiptap/core", "@tiptap/pm"];
+  const OPTIONAL = [
+    "react-hook-form",
+    "recharts",
+    "@tiptap/react",
+    "@tiptap/starter-kit",
+    "@tiptap/core",
+    "@tiptap/pm",
+  ];
 
   it("keeps every optional package out of the main entry", () => {
     const packages = packagesReachedFrom("index.ts");
@@ -48,7 +58,8 @@ describe("the package's entries", () => {
   it("loads react-hook-form from the forms entry, and nothing else that is optional", () => {
     const packages = packagesReachedFrom("forms.ts");
     expect(packages).toContain("react-hook-form");
-    for (const name of OPTIONAL.filter((other) => other !== "react-hook-form")) expect(packages, name).not.toContain(name);
+    for (const name of OPTIONAL.filter((other) => other !== "react-hook-form"))
+      expect(packages, name).not.toContain(name);
   });
 
   it("loads recharts from the charts entry, and nothing else that is optional", () => {

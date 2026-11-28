@@ -21,7 +21,13 @@ const meta = {
       { label: "Docs", href: "#docs", current: true },
     ],
   },
-  decorators: [(Story) => <div className="min-h-60"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="min-h-60">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof NavigationMenu>;
 
 export default meta;

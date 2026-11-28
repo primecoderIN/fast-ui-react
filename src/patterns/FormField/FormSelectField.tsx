@@ -1,19 +1,15 @@
 "use client";
 
-import {
-  Controller,
-  type Control,
-  type ControllerProps,
-  type FieldPath,
-  type FieldValues,
-} from "react-hook-form";
+import { Controller, type Control, type ControllerProps, type FieldPath, type FieldValues } from "react-hook-form";
 import { toErrorText } from "./error-message";
 import { SelectField, type SelectFieldProps } from "./SelectField";
 
 export type { SelectOption } from "./SelectField";
 
-export interface FormSelectFieldProps<TValues extends FieldValues>
-  extends Omit<SelectFieldProps, "name" | "value" | "onValueChange" | "onBlur" | "errorMessage" | "invalid" | "inputRef"> {
+export interface FormSelectFieldProps<TValues extends FieldValues> extends Omit<
+  SelectFieldProps,
+  "name" | "value" | "onValueChange" | "onBlur" | "errorMessage" | "invalid" | "inputRef"
+> {
   control: Control<TValues>;
   name: FieldPath<TValues>;
   /**

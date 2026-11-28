@@ -2,6 +2,7 @@
 
 import { useRef, useState, type Ref } from "react";
 import { X } from "lucide-react";
+import { assignRef } from "../../utils/assign-ref";
 import { cn } from "../../utils/cn";
 import type { FieldSize } from "../FormField/field-types";
 import { fieldChip, fieldChipRemove, fieldChipsBox, fieldControl, fieldInput } from "../FormField/field-styles";
@@ -51,6 +52,8 @@ export interface TagsInputProps {
   inputRef?: Ref<HTMLInputElement> | undefined;
 }
 
+const DEFAULT_SEPARATORS: readonly string[] = [","];
+
 /**
  * An input that turns what is typed into tags: Enter or a separator (a comma) ends a tag, a tag is removed with
  * the button on it or with Backspace in the empty input, and text left in the input when it is left becomes a
@@ -60,7 +63,7 @@ export const TagsInput = ({
   value,
   onValueChange,
   labels,
-  separators = [","],
+  separators = DEFAULT_SEPARATORS,
   allowDuplicates = false,
   maxTags,
   isValidTag,
@@ -81,7 +84,10 @@ export const TagsInput = ({
 
   /** Adds the tags in `text` (split at the separators); returns whether the text was used up. */
   const add = (text: string): boolean => {
-    const parts = separators.reduce<string[]>((pieces, separator) => pieces.flatMap((piece) => piece.split(separator)), [text]);
+    const parts = separators.reduce<string[]>(
+      (pieces, separator) => pieces.flatMap((piece) => piece.split(separator)),
+      [text],
+    );
     const next = [...value];
     let rejected = false;
     for (const part of parts) {
@@ -98,6 +104,7 @@ export const TagsInput = ({
   };
 
   return (
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- clicking empty box area focuses the real <input> inside
     <div
       className={cn(fieldControl({ size }), fieldChipsBox)}
       data-invalid={invalid || undefined}
@@ -127,8 +134,7 @@ export const TagsInput = ({
       <input
         ref={(element) => {
           input.current = element;
-          if (typeof inputRef === "function") inputRef(element);
-          else if (inputRef) inputRef.current = element;
+          assignRef(inputRef, element);
         }}
         type="text"
         {...(id ? { id } : {})}
@@ -146,7 +152,10 @@ export const TagsInput = ({
           const text = event.target.value;
           // A separator typed (or pasted) ends the tag before it; what is left stays in the input.
           if (separators.some((separator) => text.includes(separator))) {
-            const kept = separators.reduce<string[]>((pieces, separator) => pieces.flatMap((piece) => piece.split(separator)), [text]);
+            const kept = separators.reduce<string[]>(
+              (pieces, separator) => pieces.flatMap((piece) => piece.split(separator)),
+              [text],
+            );
             const last = kept[kept.length - 1] ?? "";
             const complete = text.slice(0, text.length - last.length);
             setDraft(add(complete) ? last : text);

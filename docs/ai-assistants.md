@@ -37,8 +37,8 @@ Other clients, and what it offers: [the MCP server's README](https://github.com/
 
 ## Which one
 
-| | llms.txt | MCP server |
-| --- | --- | --- |
-| Setup | none: a file in `node_modules` | one command, and `npx` at run time |
-| Cost | the file's tokens whenever it is loaded (`llms-full.txt` is large) | only the answer to each question |
-| Best for | a rule in the project's instructions; tools without MCP | looking up one component's props or an example while coding |
+|          | llms.txt                                                           | MCP server                                                  |
+| -------- | ------------------------------------------------------------------ | ----------------------------------------------------------- |
+| Setup    | none: a file in `node_modules`                                     | one command, and `npx` at run time                          |
+| Cost     | the file's tokens whenever it is loaded (`llms-full.txt` is large) | only the answer to each question                            |
+| Best for | a rule in the project's instructions; tools without MCP            | looking up one component's props or an example while coding |

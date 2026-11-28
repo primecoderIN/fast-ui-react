@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { dividerRange, normalizeSizes, reconcileSizes, resizeSizes, sameIds } from "../../src/patterns/ResizablePanels/panel-sizes";
+import {
+  dividerRange,
+  normalizeSizes,
+  reconcileSizes,
+  resizeSizes,
+  sameIds,
+} from "../../src/patterns/ResizablePanels/panel-sizes";
 
 const sum = (sizes: readonly number[]) => sizes.reduce((total, size) => total + size, 0);
 

@@ -26,8 +26,14 @@ let updatedFiles = 0;
 for (const file of walk(DIST)) {
   const source = readFileSync(file, "utf8");
   const next = source
-    .replace(/(\bfrom\s+)(["'])(\.[^"']+)\2/g, (_, prefix, quote, spec) => `${prefix}${quote}${withJsExtension(file, spec)}${quote}`)
-    .replace(/(\bimport\s*\(\s*)(["'])(\.[^"']+)\2(\s*\))/g, (_, prefix, quote, spec, suffix) => `${prefix}${quote}${withJsExtension(file, spec)}${quote}${suffix}`);
+    .replace(
+      /(\bfrom\s+)(["'])(\.[^"']+)\2/g,
+      (_, prefix, quote, spec) => `${prefix}${quote}${withJsExtension(file, spec)}${quote}`,
+    )
+    .replace(
+      /(\bimport\s*\(\s*)(["'])(\.[^"']+)\2(\s*\))/g,
+      (_, prefix, quote, spec, suffix) => `${prefix}${quote}${withJsExtension(file, spec)}${quote}${suffix}`,
+    );
   if (next !== source) {
     writeFileSync(file, next);
     updatedFiles += 1;

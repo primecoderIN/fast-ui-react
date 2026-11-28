@@ -45,7 +45,13 @@ export const Row: Story = {
 /** `justify="between"` pushes the first and last apart: the left and right of a toolbar. */
 export const SpaceBetween: Story = {
   args: { direction: "row", justify: "between" },
-  decorators: [(Story) => <div className="w-full max-w-120"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="w-full max-w-120">
+        <Story />
+      </div>
+    ),
+  ],
 };
 
 /** The stack under test, found by its test id (the story's own wrapper is not the stack). */
@@ -54,7 +60,13 @@ const STACK_ID = { "data-testid": "stack" };
 /** A row that `wrap`s onto more lines when it runs out of room. */
 export const Wrapping: Story = {
   args: { direction: "row", wrap: true, gap: 2, ...STACK_ID },
-  decorators: [(Story) => <div className="w-60"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="w-60">
+        <Story />
+      </div>
+    ),
+  ],
   play: async ({ canvas }) => {
     await expect(getComputedStyle(canvas.getByTestId("stack")).flexWrap).toBe("wrap");
   },
@@ -67,8 +79,12 @@ export const AsList: Story = {
     gap: 2,
     children: (
       <>
-        <li><Box>First</Box></li>
-        <li><Box>Second</Box></li>
+        <li>
+          <Box>First</Box>
+        </li>
+        <li>
+          <Box>Second</Box>
+        </li>
       </>
     ),
   },

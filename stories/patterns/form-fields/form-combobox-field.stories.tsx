@@ -44,7 +44,10 @@ const meta = {
     ],
   },
   argTypes: {
-    error: { control: "text", description: "Story only: a validation message, set on the field as react-hook-form sets it." },
+    error: {
+      control: "text",
+      description: "Story only: a validation message, set on the field as react-hook-form sets it.",
+    },
   },
   parameters: { controls: { exclude: ["control", "name"] } },
   decorators: [
@@ -67,7 +70,9 @@ export const WithHint: Story = { args: { hint: "Type to filter the list.", requi
 export const Invalid: Story = {
   args: { required: true, error: "Choose a fruit" },
   play: async ({ canvas, canvasElement }) => {
-    await expectFieldError(canvasElement, canvas.getByRole("combobox", { name: "Fruit" }), "Choose a fruit", { required: true });
+    await expectFieldError(canvasElement, canvas.getByRole("combobox", { name: "Fruit" }), "Choose a fruit", {
+      required: true,
+    });
   },
 };
 

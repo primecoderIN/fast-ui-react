@@ -1,0 +1,96 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "promise", "react", "jsx-a11y"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "warn"
+  },
+  "options": {
+    "typeAware": true,
+    "reportUnusedDisableDirectives": "error"
+  },
+  "env": {
+    "browser": true,
+    "es2024": true
+  },
+  "settings": {
+    "react": {
+      "version": "19.0"
+    }
+  },
+  "rules": {
+    "eqeqeq": ["error", "always", { "null": "ignore" }],
+    "no-debugger": "error",
+    "no-underscore-dangle": "off",
+    "prefer-const": "error",
+    "import/default": "off",
+    "import/no-cycle": "error",
+    "import/no-duplicates": "error",
+    "import/no-self-import": "error",
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
+    "typescript/consistent-return": "off",
+    "typescript/consistent-type-imports": ["error", { "prefer": "type-imports", "fixStyle": "inline-type-imports" }],
+    "typescript/no-explicit-any": "error",
+    "typescript/no-unsafe-class-instance-assignment": "off",
+    "typescript/no-unsafe-type-assertion": "off",
+    "react/react-in-jsx-scope": "off",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/exhaustive-effect-dependencies": "off",
+    "react/jsx-key": "error",
+    "react/no-unstable-nested-components": ["error", { "allowAsProps": true }],
+    "react/self-closing-comp": "error",
+    "jsx-a11y/control-has-associated-label": "off",
+    "jsx-a11y/no-noninteractive-element-to-interactive-role": [
+      "error",
+      {
+        "ul": ["listbox", "menu", "menubar", "radiogroup", "tablist", "tree", "treegrid"],
+        "ol": ["listbox", "menu", "menubar", "radiogroup", "tablist", "tree", "treegrid"],
+        "li": ["menuitem", "option", "row", "tab", "treeitem"],
+        "table": ["grid"],
+        "td": ["gridcell"]
+      }
+    ],
+    "jsx-a11y/prefer-tag-over-role": "off"
+  },
+  "ignorePatterns": [
+    "dist/**",
+    "site-dist/**",
+    "storybook-static/**",
+    "mcp/dist/**",
+    "mcp/catalog.json",
+    "tests/ssr/.output/**",
+    ".vitest/**",
+    "src/theme/token-names.ts"
+  ],
+  "overrides": [
+    {
+      "files": ["scripts/**/*.mjs", "mcp/src/**/*.ts", "*.config.mjs", ".storybook/*.mjs"],
+      "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "promise", "node"],
+      "env": {
+        "node": true
+      },
+      "rules": {
+        "typescript/no-unsafe-enum-assignment": "off"
+      }
+    },
+    {
+      "files": ["tests/**/*.{ts,tsx}"],
+      "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "promise", "react", "vitest", "node"],
+      "env": {
+        "node": true
+      },
+      "rules": {
+        "no-await-in-loop": "off",
+        "vitest/valid-expect": ["error", { "maxArgs": 2 }]
+      }
+    },
+    {
+      "files": ["stories/**/*.{ts,tsx}"],
+      "rules": {
+        "no-await-in-loop": "off"
+      }
+    }
+  ]
+}

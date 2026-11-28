@@ -37,11 +37,7 @@ export const HoverPopover = ({
     <Popover.Trigger render={trigger} nativeButton={nativeButton} openOnHover delay={100} closeDelay={150} />
     <Popover.Portal>
       <Popover.Positioner className={popup.positioner} side={side} align={align} sideOffset={4}>
-        <Popover.Popup
-          aria-label={ariaLabel}
-          initialFocus={false}
-          className={cn(popup.popup, "rounded-lg p-1.5")}
-        >
+        <Popover.Popup aria-label={ariaLabel} initialFocus={false} className={cn(popup.popup, "rounded-lg p-1.5")}>
           {children}
         </Popover.Popup>
       </Popover.Positioner>

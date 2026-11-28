@@ -29,7 +29,10 @@ const meta = {
   },
   args: { label: "Project name", placeholder: "e.g. Website redesign" },
   argTypes: {
-    error: { control: "text", description: "Story only: a validation message, set on the field as react-hook-form sets it." },
+    error: {
+      control: "text",
+      description: "Story only: a validation message, set on the field as react-hook-form sets it.",
+    },
   },
   // The story binds the field to its own form.
   parameters: { controls: { exclude: ["control", "name"] } },
@@ -55,9 +58,14 @@ export const WithHint: Story = {
 export const Invalid: Story = {
   args: { required: true, error: "Project name is required" },
   play: async ({ canvas, canvasElement }) => {
-    await expectFieldError(canvasElement, canvas.getByRole("textbox", { name: "Project name" }), "Project name is required", {
-      required: true,
-    });
+    await expectFieldError(
+      canvasElement,
+      canvas.getByRole("textbox", { name: "Project name" }),
+      "Project name is required",
+      {
+        required: true,
+      },
+    );
   },
 };
 

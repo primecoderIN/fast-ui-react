@@ -22,7 +22,12 @@ export const normalizeSizes = (count: number, given: readonly (number | undefine
  * Moves the divider after panel `index` by `delta` percent (positive grows that panel and shrinks the next), so the
  * two share what they had, neither going under its minimum. The other panels are untouched.
  */
-export const resizeSizes = (sizes: readonly number[], index: number, delta: number, minimums: readonly number[]): number[] => {
+export const resizeSizes = (
+  sizes: readonly number[],
+  index: number,
+  delta: number,
+  minimums: readonly number[],
+): number[] => {
   const before = sizes[index];
   const after = sizes[index + 1];
   if (before === undefined || after === undefined) return [...sizes];
@@ -37,7 +42,11 @@ export const resizeSizes = (sizes: readonly number[], index: number, delta: numb
 };
 
 /** The least and the most the panel before a divider can be, for the divider's `aria-valuemin` and `aria-valuemax`. */
-export const dividerRange = (sizes: readonly number[], index: number, minimums: readonly number[]): { min: number; max: number } => {
+export const dividerRange = (
+  sizes: readonly number[],
+  index: number,
+  minimums: readonly number[],
+): { min: number; max: number } => {
   const pair = (sizes[index] ?? 0) + (sizes[index + 1] ?? 0);
   return { min: minimums[index] ?? 0, max: pair - (minimums[index + 1] ?? 0) };
 };

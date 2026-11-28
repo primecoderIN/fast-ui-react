@@ -69,7 +69,15 @@ const hasCurrent = (item: SideNavItem, current: string | undefined): boolean =>
  * it, and opens again whenever `current` moves to a page in it (a route change), so the current link is never
  * hidden; in between, the person opens and closes it as they like.
  */
-const SideNavGroup = ({ item, current, children }: { item: SideNavItem; current: string | undefined; children: ReactNode }) => {
+const SideNavGroup = ({
+  item,
+  current,
+  children,
+}: {
+  item: SideNavItem;
+  current: string | undefined;
+  children: ReactNode;
+}) => {
   const containsCurrent = hasCurrent(item, current);
   const [open, setOpen] = useState(containsCurrent);
   const [seenCurrent, setSeenCurrent] = useState(current);
@@ -129,7 +137,9 @@ export const SideNav = ({
       <>
         {nested ? null : item.icon}
         <span className={cn("min-w-0 flex-1 truncate", collapsed && "sr-only")}>{item.label}</span>
-        {item.badge && !collapsed ? <span className="shrink-0 text-caption text-fg-secondary">{item.badge}</span> : null}
+        {item.badge && !collapsed ? (
+          <span className="shrink-0 text-caption text-fg-secondary">{item.badge}</span>
+        ) : null}
       </>
     );
     const common = {
@@ -142,7 +152,13 @@ export const SideNav = ({
     };
     const row =
       item.href || item.render ? (
-        <Link tone="inherit" underline="hover" {...(item.href ? { href: item.href } : {})} {...(item.render ? { render: item.render } : {})} {...common}>
+        <Link
+          tone="inherit"
+          underline="hover"
+          {...(item.href ? { href: item.href } : {})}
+          {...(item.render ? { render: item.render } : {})}
+          {...common}
+        >
           {content}
         </Link>
       ) : (
@@ -188,7 +204,7 @@ export const SideNav = ({
     return (
       <li key={item.id}>
         <SideNavGroup item={item} current={current}>
-          <ul className="m-0 mt-0.5 ms-5.5 flex list-none flex-col gap-0.5 border-s border-line p-0 ps-2">
+          <ul className="m-0 ms-5.5 mt-0.5 flex list-none flex-col gap-0.5 border-s border-line p-0 ps-2">
             {item.children.map((child) => (
               <li key={child.id}>{leaf(child, true)}</li>
             ))}
@@ -208,7 +224,9 @@ export const SideNav = ({
               collapsed ? (
                 // The bar is too narrow for the heading: a rule marks where the section starts, and the label
                 // stays the list's name.
-                index > 0 ? <span aria-hidden="true" className="mx-2 h-px bg-line" /> : null
+                index > 0 ? (
+                  <span aria-hidden="true" className="mx-2 h-px bg-line" />
+                ) : null
               ) : (
                 <p id={headingId} className="m-0 px-3 pb-1 text-tiny font-semibold text-fg-tertiary">
                   {section.label}

@@ -60,13 +60,7 @@ export interface StatusBadgeProps {
 }
 
 /** Maps a status to a consistent pill. The caller decides which status gets which tone. */
-export const StatusBadge = ({
-  tone,
-  children,
-  size = "medium",
-  dot = false,
-  className,
-}: StatusBadgeProps) => (
+export const StatusBadge = ({ tone, children, size = "medium", dot = false, className }: StatusBadgeProps) => (
   <span className={cn(statusBadgeVariants({ tone, size }), className)}>
     {dot ? <span aria-hidden="true" className={cn("size-1.5 rounded-full ring-3", DOT[tone])} /> : null}
     {children}

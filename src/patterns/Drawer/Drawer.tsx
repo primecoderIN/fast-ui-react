@@ -77,22 +77,20 @@ export const Drawer = ({
       <div ref={contentRef} className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto", PADDING[padding])}>
         {children}
       </div>
-      {footer ? (
-        <div className="min-h-16.75 shrink-0 border-t border-line-subtle px-5.5 py-3.25">{footer}</div>
-      ) : null}
+      {footer ? <div className="min-h-16.75 shrink-0 border-t border-line-subtle px-5.5 py-3.25">{footer}</div> : null}
     </>
   );
 
   return (
     <BaseDialog.Root open={open} onOpenChange={onOpenChange}>
       <BaseDialog.Portal>
-        <BaseDialog.Backdrop className="fixed inset-0 z-1100 bg-scrim backdrop-blur-[2px] transition-opacity duration-200 ease-standard data-starting-style:opacity-0 data-ending-style:opacity-0" />
+        <BaseDialog.Backdrop className="fixed inset-0 z-1100 bg-scrim backdrop-blur-[2px] transition-opacity duration-200 ease-standard data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <BaseDialog.Popup
           initialFocus={() => findFirstField(contentRef.current) ?? true}
           className={cn(
             "fixed inset-y-0 z-1100 box-border flex w-[min(320px,85vw)] flex-col overflow-hidden",
             "border-line bg-surface text-fg shadow-lg outline-none",
-            "transition-[opacity,translate] duration-200 ease-standard data-starting-style:opacity-0 data-ending-style:opacity-0",
+            "transition-[opacity,translate] duration-200 ease-standard data-ending-style:opacity-0 data-starting-style:opacity-0",
             SIDE[side],
             className,
           )}
@@ -103,9 +101,7 @@ export const Drawer = ({
             <div className="flex min-h-14.5 shrink-0 items-center justify-between gap-3 border-b border-line-subtle px-4.5">
               <div className="flex items-center gap-2.5">
                 {icon ? <span className="inline-flex text-primary-active [&_svg]:size-3.75">{icon}</span> : null}
-                <BaseDialog.Title className="m-0 text-body-lg font-semibold text-fg">
-                  {title}
-                </BaseDialog.Title>
+                <BaseDialog.Title className="m-0 text-body-lg font-semibold text-fg">{title}</BaseDialog.Title>
               </div>
               {headerAction}
             </div>

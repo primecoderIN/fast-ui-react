@@ -107,7 +107,9 @@ export const OrderInteractions: Story = {
     await userEvent.click(within(list).getByRole("option", { name: "Design" }));
     await expect(args.onValueChange).toHaveBeenLastCalledWith(["support", "design"]);
     await expect(canvas.getByText('value: ["support","design"]')).toBeVisible();
-    const removes = canvas.getAllByRole("button", { name: /^Remove / }).map((button) => button.getAttribute("aria-label"));
+    const removes = canvas
+      .getAllByRole("button", { name: /^Remove / })
+      .map((button) => button.getAttribute("aria-label"));
     await expect(removes).toEqual(["Remove Support", "Remove Design"]);
   },
 };

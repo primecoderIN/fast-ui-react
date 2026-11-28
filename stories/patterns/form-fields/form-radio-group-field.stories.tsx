@@ -36,7 +36,10 @@ const meta = {
     ],
   },
   argTypes: {
-    error: { control: "text", description: "Story only: a validation message, set on the field as react-hook-form sets it." },
+    error: {
+      control: "text",
+      description: "Story only: a validation message, set on the field as react-hook-form sets it.",
+    },
   },
   parameters: { controls: { exclude: ["control", "name"] } },
   decorators: [
@@ -94,7 +97,7 @@ export const Horizontal: Story = {
 
 /** Tab moves into the group at the chosen option, and the arrow keys move and choose at once, skipping a disabled option. The label is the group's legend. */
 export const Keyboard: Story = {
-  ...keyboardFocus("[role=\"radio\"][aria-checked=\"true\"]"),
+  ...keyboardFocus('[role="radio"][aria-checked="true"]'),
 };
 
 /** A click chooses an option and the arrow keys move the choice. A disabled option is marked and cannot be chosen. */

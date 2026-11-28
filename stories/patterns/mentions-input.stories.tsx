@@ -14,7 +14,14 @@ const PEOPLE = [
 const meta = {
   title: "Patterns/MentionsInput",
   component: MentionsInput,
-  args: { value: "", onValueChange: fn(), onMention: fn(), suggestions: PEOPLE, "aria-label": "Comment", placeholder: "Write a comment. Type @ to mention someone." },
+  args: {
+    value: "",
+    onValueChange: fn(),
+    onMention: fn(),
+    suggestions: PEOPLE,
+    "aria-label": "Comment",
+    placeholder: "Write a comment. Type @ to mention someone.",
+  },
   render: function Render({ value: initial, onValueChange, ...args }) {
     const [value, setValue] = useState(initial);
     return (
@@ -31,7 +38,13 @@ const meta = {
       </div>
     );
   },
-  decorators: [(Story) => <div className="max-w-110"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="max-w-110">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof MentionsInput>;
 
 export default meta;

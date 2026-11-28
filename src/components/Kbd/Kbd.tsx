@@ -16,7 +16,7 @@ export interface KbdProps {
 export const Kbd = ({ children, className }: KbdProps) => (
   <kbd
     className={cn(
-      "inline-flex min-w-5 items-center justify-center rounded-sm border border-line border-b-2 bg-subtle px-1.5 py-0.5 font-mono text-tiny leading-[1.25] font-medium text-fg-body",
+      "inline-flex min-w-5 items-center justify-center rounded-sm border border-b-2 border-line bg-subtle px-1.5 py-0.5 font-mono text-tiny leading-[1.25] font-medium text-fg-body",
       className,
     )}
   >

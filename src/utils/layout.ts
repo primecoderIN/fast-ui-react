@@ -41,4 +41,5 @@ export const JUSTIFY = {
 export type LayoutJustify = keyof typeof JUSTIFY;
 
 /** The elements a layout component may be. A landmark or a list where it is one, `div` otherwise. */
-export type LayoutElement = "div" | "section" | "article" | "aside" | "header" | "footer" | "main" | "nav" | "ul" | "ol";
+export type LayoutElement =
+  "div" | "section" | "article" | "aside" | "header" | "footer" | "main" | "nav" | "ul" | "ol";

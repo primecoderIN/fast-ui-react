@@ -187,19 +187,19 @@ export const FileUpload = ({
 
   return (
     <div ref={root} className={cn("flex min-w-0 flex-col gap-3", className)}>
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- drag-and-drop surface paired with keyboard-accessible Browse button inside */}
       <div
         role="group"
         {...(id ? { id } : {})}
         {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
         {...(ariaLabelledBy ? { "aria-labelledby": ariaLabelledBy } : {})}
         {...(ariaDescribedBy ? { "aria-describedby": ariaDescribedBy } : {})}
-        aria-invalid={invalid || undefined}
         data-invalid={invalid || undefined}
         data-dragging={isDragging || undefined}
         data-disabled={disabled || undefined}
         className={cn(
           "flex flex-col items-center gap-2 rounded-lg border border-dashed border-line-strong bg-surface px-4 py-6 text-center text-body-sm text-fg-secondary transition-colors",
-          "data-dragging:border-primary data-dragging:bg-primary-pale data-invalid:border-error-solid data-disabled:cursor-not-allowed data-disabled:bg-subtle",
+          "data-disabled:cursor-not-allowed data-disabled:bg-subtle data-dragging:border-primary data-dragging:bg-primary-pale data-invalid:border-error-solid",
         )}
         onDragOver={(event) => {
           event.preventDefault();
@@ -256,7 +256,10 @@ export const FileUpload = ({
             const nameId = `${listId}-${String(at)}`;
             const errorId = `${nameId}-error`;
             return (
-              <li key={`${file.name}-${String(file.size)}-${String(file.lastModified)}`} className="flex flex-col gap-1.5 rounded-md border border-line bg-surface px-3 py-2">
+              <li
+                key={`${file.name}-${String(file.size)}-${String(file.lastModified)}`}
+                className="flex flex-col gap-1.5 rounded-md border border-line bg-surface px-3 py-2"
+              >
                 <div className="flex items-center gap-2.5">
                   <FileIcon aria-hidden="true" className="size-4 shrink-0 text-fg-secondary" />
                   <span id={nameId} className="min-w-0 flex-1 truncate text-body-sm text-fg">

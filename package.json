@@ -107,10 +107,14 @@
   "scripts": {
     "tokens": "node scripts/generate-token-names.mjs",
     "fonts": "node scripts/generate-fonts.mjs",
-    "build": "npm run tokens && npm run fonts && vite build && tsc && node scripts/fix-dts-extensions.mjs && tailwindcss --input src/styles/index.css --output dist/styles.css --minify && node scripts/copy-styles.mjs",
+    "build": "npm run tokens && npm run fonts && vite build && tsc -p tsconfig.build.json && node scripts/fix-dts-extensions.mjs && tailwindcss --input src/styles/index.css --output dist/styles.css --minify && node scripts/copy-styles.mjs",
     "mcp:build": "node scripts/generate-mcp-catalog.mjs && tsc -p mcp/tsconfig.json",
     "docs": "node scripts/generate-mcp-catalog.mjs && node scripts/generate-docs.mjs",
-    "typecheck": "tsc --noEmit && tsc --noEmit --project tsconfig.stories.json && tsc --noEmit --project tsconfig.site.json && tsc --noEmit -p mcp/tsconfig.json",
+    "lint": "oxlint --deny-warnings",
+    "lint:fix": "oxlint --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit -p tsconfig.build.json && tsc --noEmit --project tsconfig.stories.json && tsc --noEmit --project tsconfig.site.json && tsc --noEmit -p mcp/tsconfig.json",
     "dev:site": "vite --config vite.site.config.mjs",
     "build:site": "vite build --config vite.site.config.mjs",
     "build:pages": "npm run build:site && npm run build-storybook -- -o site-dist/storybook && node scripts/assemble-pages.mjs",
@@ -124,14 +128,14 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "react-hook-form": "^7.91.0",
-    "recharts": "^3.11.0",
     "@tiptap/core": "^3.35.0",
     "@tiptap/pm": "^3.35.0",
     "@tiptap/react": "^3.35.0",
-    "@tiptap/starter-kit": "^3.35.0"
+    "@tiptap/starter-kit": "^3.35.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-hook-form": "^7.91.0",
+    "recharts": "^3.11.0"
   },
   "peerDependenciesMeta": {
     "react-hook-form": {
@@ -181,7 +185,11 @@
     "@vitejs/plugin-react": "^6.1.2",
     "@vitest/browser-playwright": "^5.1.0",
     "babel-plugin-react-compiler": "^1.0.0",
+    "oxlint": "^1.95.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "playwright": "1.65.0",
+    "prettier": "^3.10.1",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.91.0",

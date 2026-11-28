@@ -39,7 +39,10 @@ const meta = {
     suggestions: ["Amsterdam", "Berlin", "Dublin", "Lisbon", "London"],
   },
   argTypes: {
-    error: { control: "text", description: "Story only: a validation message, set on the field as react-hook-form sets it." },
+    error: {
+      control: "text",
+      description: "Story only: a validation message, set on the field as react-hook-form sets it.",
+    },
   },
   parameters: { controls: { exclude: ["control", "name"] } },
   decorators: [
@@ -60,7 +63,9 @@ export const Playground: Story = {};
 export const Invalid: Story = {
   args: { required: true, error: "Enter a city" },
   play: async ({ canvas, canvasElement }) => {
-    await expectFieldError(canvasElement, canvas.getByRole("combobox", { name: "City" }), "Enter a city", { required: true });
+    await expectFieldError(canvasElement, canvas.getByRole("combobox", { name: "City" }), "Enter a city", {
+      required: true,
+    });
   },
 };
 

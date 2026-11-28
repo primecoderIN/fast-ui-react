@@ -3,4 +3,8 @@
 // imports it: the main entry never loads them. Its react-hook-form field is `FormRichTextField` in
 // `@primecoderin/fast-ui-react/editor-forms`, so using the editor alone does not need react-hook-form.
 
-export { RichTextEditor, type RichTextEditorLabels, type RichTextEditorProps } from "./patterns/RichTextEditor/RichTextEditor";
+export {
+  RichTextEditor,
+  type RichTextEditorLabels,
+  type RichTextEditorProps,
+} from "./patterns/RichTextEditor/RichTextEditor";

@@ -11,7 +11,7 @@ import { cn } from "../../utils/cn";
  */
 export const toggleVariants = cva(
   [
-    "inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-md border border-line bg-surface font-semibold text-fg-body outline-none",
+    "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md border border-line bg-surface font-semibold whitespace-nowrap text-fg-body outline-none select-none",
     "transition-[color,background-color,border-color] duration-150 ease-standard",
     "not-data-disabled:hover:border-primary not-data-disabled:hover:text-primary-text",
     "data-pressed:border-primary data-pressed:bg-primary-light data-pressed:text-primary-text",

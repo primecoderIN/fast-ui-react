@@ -142,10 +142,14 @@ export const Slider = <TValue extends SliderValue = number>({
               {...(thumbLabels?.[index] ? { "aria-label": thumbLabels[index] } : {})}
               {...(thumbs === 1 && ariaLabel && !thumbLabels?.[0] ? { "aria-label": ariaLabel } : {})}
               {...(getValueText ? { getAriaValueText: getValueText } : {})}
-              {...(onBlur ? { onBlur: () => {
-                onBlur();
-              } } : {})}
-              className={cn(SLIDER_THUMB, "cursor-grab data-dragging:cursor-grabbing data-disabled:cursor-not-allowed")}
+              {...(onBlur
+                ? {
+                    onBlur: () => {
+                      onBlur();
+                    },
+                  }
+                : {})}
+              className={cn(SLIDER_THUMB, "cursor-grab data-disabled:cursor-not-allowed data-dragging:cursor-grabbing")}
             />
           ))}
         </BaseSlider.Track>

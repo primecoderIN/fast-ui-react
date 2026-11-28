@@ -20,9 +20,9 @@ describe("readPickerValue", () => {
   });
 });
 
-describe("the weeks of a month", () => {
-  const firstDayOfWeek = (month: string, locale?: Locale) => monthWeeks(month, locale)[0]?.[0]?.day;
+const firstDayOfWeek = (month: string, locale?: Locale) => monthWeeks(month, locale)[0]?.[0]?.day;
 
+describe("the weeks of a month", () => {
   it("start on Sunday without a locale and for one whose weeks start on Sunday", () => {
     // 1 October 2026 is a Thursday.
     expect(firstDayOfWeek("2026-10")).toBe("2026-09-27");

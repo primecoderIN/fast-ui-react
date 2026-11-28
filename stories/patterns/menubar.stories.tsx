@@ -30,7 +30,13 @@ const meta = {
       </>
     ),
   },
-  decorators: [(Story) => <div className="pb-40"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="pb-40">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof Menubar>;
 
 export default meta;

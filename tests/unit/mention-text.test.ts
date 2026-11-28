@@ -38,14 +38,23 @@ describe("findMention", () => {
 
 describe("applyMention", () => {
   it("puts the person in place of what was typed, with a space after", () => {
-    expect(applyMention("Ask @ja", { start: 4, query: "ja" }, "Jane Doe", 7)).toEqual({ text: "Ask @Jane Doe ", caret: 14 });
+    expect(applyMention("Ask @ja", { start: 4, query: "ja" }, "Jane Doe", 7)).toEqual({
+      text: "Ask @Jane Doe ",
+      caret: 14,
+    });
   });
 
   it("keeps the text after the caret", () => {
-    expect(applyMention("Ask @ja later", { start: 4, query: "ja" }, "Jane", 7)).toEqual({ text: "Ask @Jane  later", caret: 10 });
+    expect(applyMention("Ask @ja later", { start: 4, query: "ja" }, "Jane", 7)).toEqual({
+      text: "Ask @Jane  later",
+      caret: 10,
+    });
   });
 
   it("takes another trigger character", () => {
-    expect(applyMention("see #ta", { start: 4, query: "ta" }, "tags", 7, "#")).toEqual({ text: "see #tags ", caret: 10 });
+    expect(applyMention("see #ta", { start: 4, query: "ta" }, "tags", 7, "#")).toEqual({
+      text: "see #tags ",
+      caret: 10,
+    });
   });
 });

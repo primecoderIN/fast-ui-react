@@ -30,7 +30,13 @@ const GRID_ID = { "data-testid": "grid" };
 /** `minColumnWidth` fits as many columns as there is room for: no breakpoints, so cards wrap on a phone by themselves. */
 export const Responsive: Story = {
   args: { columns: undefined, minColumnWidth: "10rem", ...GRID_ID },
-  decorators: [(Story) => <div className="w-130"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="w-130">
+        <Story />
+      </div>
+    ),
+  ],
   play: async ({ canvas }) => {
     // 520px of room: three 160px columns and two 16px gaps need 512px.
     await expect(getComputedStyle(canvas.getByTestId("grid")).gridTemplateColumns.split(" ")).toHaveLength(3);

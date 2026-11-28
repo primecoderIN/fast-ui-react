@@ -48,7 +48,16 @@ export interface AppShellProps {
  * Escape or a tap on the page closes, and that closes by itself if the window grows. The page is a `<main>` that a
  * skip link reaches. The sizes are tokens.
  */
-export const AppShell = ({ header, nav, children, labels, navOpen, onNavOpenChange, navCollapsed = false, className }: AppShellProps) => {
+export const AppShell = ({
+  header,
+  nav,
+  children,
+  labels,
+  navOpen,
+  onNavOpenChange,
+  navCollapsed = false,
+  className,
+}: AppShellProps) => {
   const mainId = useId();
 
   // A drawer left open while the window grows to the wide layout would hold the focus out of sight.
@@ -94,13 +103,23 @@ export const AppShell = ({ header, nav, children, labels, navOpen, onNavOpenChan
             navCollapsed ? "w-(--fast-size-sidenav-collapsed)" : "w-(--fast-size-sidenav)",
           )}
         >
-          <div className="sticky top-(--fast-size-header) flex h-[calc(100dvh-var(--fast-size-header))] flex-col overflow-hidden">{nav}</div>
+          <div className="sticky top-(--fast-size-header) flex h-[calc(100dvh-var(--fast-size-header))] flex-col overflow-hidden">
+            {nav}
+          </div>
         </aside>
         <main id={mainId} tabIndex={-1} className="min-w-0 flex-1 outline-none">
           {children}
         </main>
       </div>
-      <Drawer open={navOpen} onOpenChange={onNavOpenChange} title={labels.navigation} hideTitle side="start" padding="none" className="md:hidden">
+      <Drawer
+        open={navOpen}
+        onOpenChange={onNavOpenChange}
+        title={labels.navigation}
+        hideTitle
+        side="start"
+        padding="none"
+        className="md:hidden"
+      >
         <div className="flex shrink-0 justify-end px-3 pt-3">
           <Button
             variant="subtle"

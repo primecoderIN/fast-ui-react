@@ -32,7 +32,7 @@ export interface NavigationMenuProps {
 const TOP_LEVEL = cn(
   "inline-flex h-9 cursor-pointer items-center gap-1 rounded-md border-0 bg-transparent px-3 text-body-sm font-medium text-fg-body no-underline outline-none",
   "transition-colors duration-150 ease-standard hover:bg-subtle hover:text-fg focus-visible:ring-2 focus-visible:ring-focus",
-  "data-popup-open:bg-primary-light data-popup-open:text-primary-text aria-[current=page]:text-primary-text",
+  "aria-[current=page]:text-primary-text data-popup-open:bg-primary-light data-popup-open:text-primary-text",
 );
 
 const PANEL_LINK = cn(
@@ -69,7 +69,9 @@ export const NavigationMenu = ({ items, "aria-label": ariaLabel, className }: Na
                         className={PANEL_LINK}
                       >
                         <span className="font-medium text-fg">{link.label}</span>
-                        {link.description ? <span className="text-caption text-fg-secondary">{link.description}</span> : null}
+                        {link.description ? (
+                          <span className="text-caption text-fg-secondary">{link.description}</span>
+                        ) : null}
                       </BaseNavigationMenu.Link>
                     </li>
                   ))}

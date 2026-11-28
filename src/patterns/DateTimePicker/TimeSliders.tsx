@@ -11,7 +11,7 @@ import { clockOf, timeOf } from "./picker-values";
  * smallest radius, so a theme's radii reach them.
  */
 const SLIDER = cn(
-  "h-2.5 w-full cursor-pointer appearance-none rounded-pill bg-muted opacity-70 outline-none transition-opacity",
+  "h-2.5 w-full cursor-pointer appearance-none rounded-pill bg-muted opacity-70 transition-opacity outline-none",
   "hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-40",
   "[&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-3.75 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-check [&::-webkit-slider-thumb]:bg-primary",
   "[&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-3.75 [&::-moz-range-thumb]:rounded-check [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-primary",
@@ -63,7 +63,7 @@ export const TimeSliders = ({ time, withSeconds, labels, disabled, focusFirst, o
   const { hour, minute, second } = clockOf(time);
 
   return (
-    <div className="px-3 pb-1 pt-2">
+    <div className="px-3 pt-2 pb-1">
       <div className="flex items-center justify-between py-1 text-body-sm text-fg">
         <span>{labels.time}</span>
         <span dir="ltr" className="font-medium tabular-nums">

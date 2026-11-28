@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  Controller,
-  type Control,
-  type ControllerProps,
-  type FieldPath,
-  type FieldValues,
-} from "react-hook-form";
+import { Controller, type Control, type ControllerProps, type FieldPath, type FieldValues } from "react-hook-form";
 import { toErrorText } from "../FormField/error-message";
 import { FieldFrame } from "../FormField/FieldFrame";
 import type { FieldOrientation } from "../FormField/field-types";
@@ -15,11 +9,18 @@ import { RichTextEditor, type RichTextEditorProps } from "./RichTextEditor";
 
 export type { RichTextEditorLabels } from "./RichTextEditor";
 
-export interface FormRichTextFieldProps<TValues extends FieldValues>
-  extends Omit<
-    RichTextEditorProps,
-    "value" | "onValueChange" | "onBlur" | "invalid" | "editorRef" | "aria-label" | "aria-labelledby" | "aria-describedby" | "className"
-  > {
+export interface FormRichTextFieldProps<TValues extends FieldValues> extends Omit<
+  RichTextEditorProps,
+  | "value"
+  | "onValueChange"
+  | "onBlur"
+  | "invalid"
+  | "editorRef"
+  | "aria-label"
+  | "aria-labelledby"
+  | "aria-describedby"
+  | "className"
+> {
   control: Control<TValues>;
   name: FieldPath<TValues>;
   label: string;

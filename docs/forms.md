@@ -7,37 +7,37 @@ react-hook-form `control` and a `name` instead; it renders the plain field. An a
 react-hook-form never loads it.
 
 | Plain field (main entry) | Bound to react-hook-form (`/forms`) |
-| --- | --- |
-| `TextField` | `FormTextField` |
-| `TextAreaField` | `FormTextAreaField` |
-| `SelectField` | `FormSelectField` |
-| `CheckboxField` | `FormCheckboxField` |
-| `SwitchField` | `FormSwitchField` |
-| `RadioGroupField` | `FormRadioGroupField` |
-| `PhoneField` | `FormPhoneField` |
-| `DateTimePicker` | `FormDateTimeField` |
-| `TreeSelect` | `FormTreeSelectField` |
+| ------------------------ | ----------------------------------- |
+| `TextField`              | `FormTextField`                     |
+| `TextAreaField`          | `FormTextAreaField`                 |
+| `SelectField`            | `FormSelectField`                   |
+| `CheckboxField`          | `FormCheckboxField`                 |
+| `SwitchField`            | `FormSwitchField`                   |
+| `RadioGroupField`        | `FormRadioGroupField`               |
+| `PhoneField`             | `FormPhoneField`                    |
+| `DateTimePicker`         | `FormDateTimeField`                 |
+| `TreeSelect`             | `FormTreeSelectField`               |
 
 These inputs are **bare controls**, like `DateTimePicker` and `TreeSelect`: the box alone, without a label,
 hint or message. Each has a bound field in `/forms` that adds them.
 
-| Bare control (main entry) | Bound to react-hook-form (`/forms`) | The value |
-| --- | --- | --- |
-| `Combobox` | `FormComboboxField` | the chosen option's `value`, or `""` |
-| `Autocomplete` | `FormAutocompleteField` | the text |
-| `MultiSelect` | `FormMultiSelectField` | an array of the chosen options' `value`s |
-| `TagsInput` | `FormTagsInputField` | an array of the tags |
-| `NumberField` | `FormNumberField` | a number, or `null` while empty |
-| `Slider` | `FormSliderField` | a number, or an array of numbers for a range |
-| `Rating` | `FormRatingField` | a number from 0 (none) to the number of stars |
-| `ColorPicker` | `FormColorField` | the colour as `"#rrggbb"`, or `""` |
-| `DateRangePicker` | `FormDateRangeField` | `{ start, end }`, `"yyyy-MM-dd"` each |
-| `FileUpload` | `FormFileUploadField` | an array of `File`s |
-| `TransferList` | `FormTransferListField` | an array of the chosen items' `id`s |
-| `Cascader` | `FormCascaderField` | the path: an array of the `value` of each step |
-| `MentionsInput` | `FormMentionsField` | the text, with each mention written into it |
-| `RichTextEditor` (`/editor`) | `FormRichTextField` (`/editor-forms`) | the text as HTML |
-| `ToggleButton`, `ToggleGroup` | none | pressed or not; an array of the pressed items' `value`s |
+| Bare control (main entry)     | Bound to react-hook-form (`/forms`)   | The value                                               |
+| ----------------------------- | ------------------------------------- | ------------------------------------------------------- |
+| `Combobox`                    | `FormComboboxField`                   | the chosen option's `value`, or `""`                    |
+| `Autocomplete`                | `FormAutocompleteField`               | the text                                                |
+| `MultiSelect`                 | `FormMultiSelectField`                | an array of the chosen options' `value`s                |
+| `TagsInput`                   | `FormTagsInputField`                  | an array of the tags                                    |
+| `NumberField`                 | `FormNumberField`                     | a number, or `null` while empty                         |
+| `Slider`                      | `FormSliderField`                     | a number, or an array of numbers for a range            |
+| `Rating`                      | `FormRatingField`                     | a number from 0 (none) to the number of stars           |
+| `ColorPicker`                 | `FormColorField`                      | the colour as `"#rrggbb"`, or `""`                      |
+| `DateRangePicker`             | `FormDateRangeField`                  | `{ start, end }`, `"yyyy-MM-dd"` each                   |
+| `FileUpload`                  | `FormFileUploadField`                 | an array of `File`s                                     |
+| `TransferList`                | `FormTransferListField`               | an array of the chosen items' `id`s                     |
+| `Cascader`                    | `FormCascaderField`                   | the path: an array of the `value` of each step          |
+| `MentionsInput`               | `FormMentionsField`                   | the text, with each mention written into it             |
+| `RichTextEditor` (`/editor`)  | `FormRichTextField` (`/editor-forms`) | the text as HTML                                        |
+| `ToggleButton`, `ToggleGroup` | none                                  | pressed or not; an array of the pressed items' `value`s |
 
 Without react-hook-form, put a bare control in `FieldFrame` for its label, message and hint, and give the control
 the label's id so it is named by it:
@@ -74,9 +74,16 @@ export function MemberForm({ roles, save }: { roles: { value: string; label: str
   const [role, setRole] = useState("");
   return (
     <form onSubmit={save}>
-      <TextField label="Name" value={name} onValueChange={setName} errorMessage={name === "" ? "Enter a name" : undefined} />
+      <TextField
+        label="Name"
+        value={name}
+        onValueChange={setName}
+        errorMessage={name === "" ? "Enter a name" : undefined}
+      />
       <SelectField label="Role" value={role} onValueChange={setRole} options={roles} />
-      <Button type="submit" variant="primary">Save</Button>
+      <Button type="submit" variant="primary">
+        Save
+      </Button>
     </form>
   );
 }
@@ -89,13 +96,27 @@ import { useForm } from "react-hook-form";
 import { Button } from "@primecoderin/fast-ui-react";
 import { FormTextField, FormSelectField } from "@primecoderin/fast-ui-react/forms";
 
-export function MemberForm({ roles, save }: { roles: { value: string; label: string }[]; save: (values: { name: string; role: string }) => void }) {
+export function MemberForm({
+  roles,
+  save,
+}: {
+  roles: { value: string; label: string }[];
+  save: (values: { name: string; role: string }) => void;
+}) {
   const { control, handleSubmit } = useForm({ defaultValues: { name: "", role: "" } });
   return (
     <form onSubmit={handleSubmit(save)}>
       <FormTextField control={control} name="name" label="Name" rules={{ required: "Enter a name" }} />
-      <FormSelectField control={control} name="role" label="Role" options={roles} rules={{ required: "Choose a role" }} />
-      <Button type="submit" variant="primary">Save</Button>
+      <FormSelectField
+        control={control}
+        name="role"
+        label="Role"
+        options={roles}
+        rules={{ required: "Choose a role" }}
+      />
+      <Button type="submit" variant="primary">
+        Save
+      </Button>
     </form>
   );
 }

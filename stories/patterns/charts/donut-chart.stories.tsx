@@ -16,7 +16,13 @@ const meta = {
     ],
     centerLabel: "177",
   },
-  decorators: [(Story) => <div className="w-full max-w-90"><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div className="w-full max-w-90">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof DonutChart>;
 
 export default meta;
@@ -25,7 +31,9 @@ type Story = StoryObj<typeof meta>;
 /** A slice for each value; the legend gives each name and value, the table is for a screen reader. */
 export const Playground: Story = {
   play: async ({ canvas, canvasElement }) => {
-    await waitFor(() => expect(canvasElement.querySelectorAll(".recharts-pie-sector")).toHaveLength(3), { timeout: 4000 });
+    await waitFor(() => expect(canvasElement.querySelectorAll(".recharts-pie-sector")).toHaveLength(3), {
+      timeout: 4000,
+    });
     const table = canvas.getByRole("table", { name: "Orders by status" });
     await expect(within(table).getByRole("rowheader", { name: "Pending" })).toBeInTheDocument();
     await expect(within(table).getByRole("cell", { name: "45" })).toBeInTheDocument();

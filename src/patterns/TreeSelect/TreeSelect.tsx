@@ -109,24 +109,22 @@ export const TreeSelect = forwardRef<HTMLInputElement, TreeSelectProps>(
 
     const query = (typed ?? "").trim().toLowerCase();
     const matches = (option: TreeSelectOption) => option.label.toLowerCase().includes(query);
-    const visible: VisibleOption[] = roots.flatMap((root) => {
+    const visible: VisibleOption[] = [];
+    for (const root of roots) {
       const children = childrenByParent.get(root.id) ?? [];
       if (!query) {
-        return [
-          { option: root, isChild: false },
-          ...children.map((option) => ({ option, isChild: true })),
-        ];
+        visible.push({ option: root, isChild: false });
+        for (const option of children) visible.push({ option, isChild: true });
+        continue;
       }
 
       const rootMatches = matches(root);
       const shownChildren = rootMatches ? children : children.filter(matches);
-      if (!rootMatches && shownChildren.length === 0) return [];
+      if (!rootMatches && shownChildren.length === 0) continue;
 
-      return [
-        { option: root, isChild: false },
-        ...shownChildren.map((option) => ({ option, isChild: true })),
-      ];
-    });
+      visible.push({ option: root, isChild: false });
+      for (const option of shownChildren) visible.push({ option, isChild: true });
+    }
 
     const visibleOptions = visible.map((entry) => entry.option);
     const childIds = new Set(visible.filter((entry) => entry.isChild).map((entry) => entry.option.id));
@@ -206,7 +204,9 @@ export const TreeSelect = forwardRef<HTMLInputElement, TreeSelectProps>(
                     className={cn(popup.item, childIds.has(option.id) && "ps-6")}
                     // The indent shows the parent on screen; the description says it. A child is always listed
                     // after its parent, so the label it points at is there.
-                    {...(childIds.has(option.id) && option.parentId ? { "aria-describedby": labelIdOf(option.parentId) } : {})}
+                    {...(childIds.has(option.id) && option.parentId
+                      ? { "aria-describedby": labelIdOf(option.parentId) }
+                      : {})}
                   >
                     <span className={popup.indicator}>
                       <Combobox.ItemIndicator>

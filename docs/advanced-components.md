@@ -1,16 +1,16 @@
 # Advanced components
 
-| For | Use |
-| --- | --- |
-| A search over commands, opened from a shortcut | `CommandPalette` (the app opens it, usually on Ctrl or Cmd and K) |
-| Panels with draggable, keyboard-operable dividers | `ResizablePanels` |
-| Moving items between two lists | `TransferList` |
-| Choosing through levels (country, region, city) | `Cascader` |
-| A text area that suggests people after "@" | `MentionsInput` |
-| A guided walk through the page | `Tour` (a ring and a card for each step) |
-| The page's main action in a corner | `FloatingActionButton` (with `actions`, it opens a menu) |
-| A QR code for a link | `QRCode` (SVG, black on white whatever the theme) |
-| Formatted text | `RichTextEditor`, from [its own entry](#rich-text) |
+| For                                               | Use                                                               |
+| ------------------------------------------------- | ----------------------------------------------------------------- |
+| A search over commands, opened from a shortcut    | `CommandPalette` (the app opens it, usually on Ctrl or Cmd and K) |
+| Panels with draggable, keyboard-operable dividers | `ResizablePanels`                                                 |
+| Moving items between two lists                    | `TransferList`                                                    |
+| Choosing through levels (country, region, city)   | `Cascader`                                                        |
+| A text area that suggests people after "@"        | `MentionsInput`                                                   |
+| A guided walk through the page                    | `Tour` (a ring and a card for each step)                          |
+| The page's main action in a corner                | `FloatingActionButton` (with `actions`, it opens a menu)          |
+| A QR code for a link                              | `QRCode` (SVG, black on white whatever the theme)                 |
+| Formatted text                                    | `RichTextEditor`, from [its own entry](#rich-text)                |
 
 `QRCode` always draws dark on light, because a code with its colours inverted is not read by every scanner. It is an
 image to a screen reader, named by `aria-label`: put the address in text beside it.
