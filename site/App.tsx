@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import {
   Accessibility,
   ArrowRight,
@@ -146,6 +146,8 @@ const FEATURES: readonly FeaturePillar[] = [
   },
 ];
 
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 function getInitialTheme(): ThemeMode {
   if (typeof document === "undefined") return "light";
   return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
@@ -184,14 +186,24 @@ function SectionHeading({
 }
 
 export function App() {
-  const [themeMode, setThemeMode] = useState<ThemeMode>(getInitialTheme);
+  // Keep initial render markup deterministic ("light") so pre-rendered HTML hydrates cleanly, while
+  // passing the pre-paint theme attribute to DesignSystemProvider to avoid a flash or spurious transition.
+  const [themeMode, setThemeMode] = useState<ThemeMode>("light");
+  const [providerTheme, setProviderTheme] = useState<ThemeMode>(getInitialTheme);
   const [direction, setDirection] = useState<TextDirection>("ltr");
   const [brand, setBrand] = useState<BrandPreset>(() => BRAND_PRESETS[0]!);
   const [codeTab, setCodeTab] = useState("quick-start");
   const [aiTab, setAiTab] = useState("claude");
 
+  useIsomorphicLayoutEffect(() => {
+    if (providerTheme !== themeMode) {
+      setThemeMode(providerTheme);
+    }
+  }, [providerTheme, themeMode]);
+
   const handleThemeChange = (next: ThemeMode) => {
     setThemeMode(next);
+    setProviderTheme(next);
     try {
       window.localStorage.setItem("fast-ui-site-theme", next);
     } catch {
@@ -200,7 +212,7 @@ export function App() {
   };
 
   return (
-    <DesignSystemProvider themeMode={themeMode} direction={direction} branding={brand.branding}>
+    <DesignSystemProvider themeMode={providerTheme} direction={direction} branding={brand.branding}>
       <div className="min-h-screen bg-page text-fg">
         <a
           href="#main-content"
@@ -670,6 +682,9 @@ export function App() {
                     </Link>
                     <Link href="./llms-full.txt" underline="always">
                       Open llms-full.txt
+                    </Link>
+                    <Link href="./docs/components.md" underline="always">
+                      Components reference (MD)
                     </Link>
                     <Link href={storyUrl("guides-ai-assistants--docs")} underline="always">
                       AI assistants guide

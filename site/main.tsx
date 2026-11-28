@@ -1,13 +1,18 @@
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import "./site.css";
 import { App } from "./App";
 
 const root = document.getElementById("root");
 if (root) {
-  createRoot(root).render(
+  const tree = (
     <StrictMode>
       <App />
-    </StrictMode>,
+    </StrictMode>
   );
+  if (root.firstElementChild !== null) {
+    hydrateRoot(root, tree);
+  } else {
+    createRoot(root).render(tree);
+  }
 }
