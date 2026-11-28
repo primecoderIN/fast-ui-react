@@ -15,6 +15,7 @@ const config: StorybookConfig = {
   // patterns, the design system's own folders. They import the design system only through its public
   // entry, @/design-system.
   stories: ["../stories/**/*.mdx", "../stories/**/*.stories.tsx"],
+  staticDirs: ["./public"],
   // docs: the Docs pages. a11y: axe checks of each story, in the Accessibility panel. vitest: runs every story as a
   // test in a real browser (its play function included) from the sidebar's test widget; see vitest.config.mjs.
   addons: ["@storybook/addon-docs", "@storybook/addon-a11y", "@storybook/addon-vitest"],

@@ -1,6 +1,6 @@
 # @primecoderin/fast-ui-react
 
-> A React 19 design system on Base UI and Tailwind CSS 4: tokens (colour, type, radius, shadows, dark theme, right to left, tenant branding), 128 components and patterns, and form fields for react-hook-form. ESM only, version 0.1.0.
+> A React 19 design system on Base UI and Tailwind CSS 4: tokens (colour, type, radius, shadows, dark theme, right to left, tenant branding), 128 components and patterns, and form fields for react-hook-form. ESM only, version 1.0.0.
 
 Things to know before writing code with it:
 

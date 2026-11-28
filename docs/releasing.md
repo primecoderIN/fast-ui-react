@@ -1,8 +1,7 @@
 # Releasing
 
 For maintainers. Releases follow [semantic versioning](https://semver.org) because every consuming app upgrades on
-its own schedule: a token or prop that is renamed without a major version breaks them. While the version is below
-1.0.0, a minor version may include breaking changes, and the changelog says so.
+its own schedule: a token or prop that is renamed without a major version breaks them.
 
 ## What counts as which
 
@@ -10,7 +9,7 @@ its own schedule: a token or prop that is renamed without a major version breaks
 | --- | --- |
 | A fix that changes no export, prop or token | patch |
 | A new component, prop, token or entry | minor |
-| A removed or renamed export, prop or token; a changed default; a raised peer dependency range | major (minor before 1.0.0) |
+| A removed or renamed export, prop or token; a changed default; a raised peer dependency range | major |
 
 ## Steps
 

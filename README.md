@@ -1,10 +1,11 @@
 # @primecoderin/fast-ui-react
 
+[![npm version](https://img.shields.io/npm/v/@primecoderin/fast-ui-react.svg)](https://www.npmjs.com/package/@primecoderin/fast-ui-react)
+[![Storybook](https://img.shields.io/badge/Storybook-live_docs-ff4785.svg)](https://primecoderin.github.io/fast-ui-react/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![React 19](https://img.shields.io/badge/React-19-149eca.svg)
 ![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8.svg)
 ![TypeScript](https://img.shields.io/badge/types-included-3178c6.svg)
-![Version 0.x](https://img.shields.io/badge/version-0.x-lightgrey.svg)
 
 A React design system: the tokens (colour, type, radius, shadows, dark theme, right to left, tenant branding), 128
 components and patterns, and form fields for react-hook-form. **Base UI** provides the accessible behaviour,
@@ -108,8 +109,8 @@ today (planned, not built: see the [roadmap](ROADMAP.md)).
 | **Mantine** | The closest in scope (components, dates, charts, forms, an editor). Mantine has more components, hooks, a hosted documentation site and a far larger community; fast-ui is built on Tailwind 4 and Base UI, and tests every component in dark and right to left. |
 | **HeroUI, Radix Themes** | Also Tailwind-era libraries. HeroUI uses React Aria and Radix Themes uses Radix primitives; fast-ui uses Base UI. |
 
-Where fast-ui is behind today: it is at version 0.x with no stable release, it has fewer components than the largest
-libraries, and it has no community yet. The [roadmap](ROADMAP.md) tracks what is planned.
+Where fast-ui is behind today: it is new, it has fewer components than the largest libraries, and it is still growing
+its community. The [roadmap](ROADMAP.md) tracks what is planned.
 
 ## Browser support
 
@@ -171,9 +172,8 @@ change. Maintainers: [Releasing](docs/releasing.md).
 
 ## Status and versioning
 
-The package is at version 0.x and follows [semantic versioning](https://semver.org); until 1.0.0 a minor version may
-contain breaking changes, which [the changelog](CHANGELOG.md) marks. The [roadmap](ROADMAP.md) lists what is
-planned.
+The package follows [semantic versioning](https://semver.org): breaking changes ship only in a major version and are
+marked in [the changelog](CHANGELOG.md). The [roadmap](ROADMAP.md) lists what is planned.
 
 ## Licence
 

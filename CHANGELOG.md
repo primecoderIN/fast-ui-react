@@ -2,10 +2,26 @@
 
 All notable changes to `@primecoderin/fast-ui-react` are written here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package follows
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before 1.0.0 a minor version may contain breaking
-changes; each is marked **Breaking** with what to do instead.
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). Breaking changes are marked **Breaking** with what to do
+instead.
 
 ## Unreleased
+
+## 1.0.0 - 2026-11-28
+
+First stable release of `@primecoderin/fast-ui-react` and `@primecoderin/fast-ui-react-mcp`.
+
+### Added
+
+- Expanded npm package metadata (`author`, keyword-rich descriptions, and search keywords) for both
+  `@primecoderin/fast-ui-react` and `@primecoderin/fast-ui-react-mcp`.
+- SEO metadata, Open Graph / Twitter cards, JSON-LD structured data, `robots.txt`, and `sitemap.xml` for the hosted
+  Storybook documentation site.
+- Live npm version and Storybook badges in `README.md`.
+
+### Changed
+
+- Graduated both packages from `0.1.0` to stable `1.0.0` with strict semantic versioning.
 
 ## 0.1.0 - 2026-11-27
 

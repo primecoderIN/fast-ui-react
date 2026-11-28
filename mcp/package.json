@@ -1,7 +1,11 @@
 {
   "name": "@primecoderin/fast-ui-react-mcp",
-  "version": "0.1.0",
-  "description": "MCP server for @primecoderin/fast-ui-react: every component, prop, token, setup and theming guide, and tested examples, for coding assistants.",
+  "version": "1.0.0",
+  "description": "MCP server for @primecoderin/fast-ui-react: gives Claude Code, Cursor, Copilot, Windsurf, and MCP clients exact component props, design tokens, guides, and tested React examples.",
+  "author": {
+    "name": "primecoderin",
+    "url": "https://github.com/primecoderIN"
+  },
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -17,13 +21,26 @@
   },
   "keywords": [
     "mcp",
+    "mcp-server",
     "model-context-protocol",
     "ai",
+    "ai-assistant",
+    "coding-assistant",
     "llm",
     "design-system",
     "react",
+    "react-19",
+    "react-components",
+    "tailwindcss",
+    "base-ui",
     "claude",
-    "cursor"
+    "claude-code",
+    "cursor",
+    "copilot",
+    "windsurf",
+    "fast-ui",
+    "fast-ui-react",
+    "primecoderin"
   ],
   "type": "module",
   "bin": {
