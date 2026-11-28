@@ -26,6 +26,13 @@ const TONES: Record<ToastIntent, { border: string; tile: string; bar: string }> 
   info: { border: "border-info-border", tile: "bg-info-tint text-info-text", bar: "bg-info-solid" },
 };
 
+/** Brand palette: follows the active theme's primary colour tokens (`--fast-primary*`) at runtime. */
+const BRAND_TONE = {
+  border: "border-primary/40",
+  tile: "bg-primary-light text-primary-text",
+  bar: "bg-primary",
+} as const;
+
 /**
  * Top end of the page, below the top bar. The toasts are a plain column: the
  * newest at the bottom, the oldest leaving first.
@@ -53,7 +60,8 @@ const ToastList = ({ labels }: { labels: ToastLabels }) => {
 
   return toasts.map((toast) => {
     const intent = isIntent(toast.type) ? toast.type : "info";
-    const tone = TONES[intent];
+    const isBrand = (toast.data as { tone?: unknown } | undefined)?.tone === "brand";
+    const tone = isBrand ? BRAND_TONE : TONES[intent];
 
     return (
       <Toast.Root

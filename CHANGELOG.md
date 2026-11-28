@@ -9,6 +9,8 @@ instead.
 
 ### Added
 
+- Optional `tone: "brand"` option on `useAppToast()` (`ToastOptions`) so a toast can follow the active theme's
+  primary brand tokens (`--fast-primary*`) instead of fixed semantic intent colours.
 - Standalone GitHub Pages landing page (`site/`) at the site root (`/`) built with `@primecoderin/fast-ui-react`,
   featuring an interactive live playground (runtime tenant branding, Light/Dark mode, LTR/RTL, forms, charts, table,
   tabs, dialogs, and toasts), feature overview, quick-start snippets, modular entry reference, categorized component

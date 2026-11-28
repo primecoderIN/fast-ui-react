@@ -5,6 +5,12 @@ import { showToast, TOAST_TIMEOUT_MS, type ToastIntent } from "../components/Toa
 export interface ToastOptions {
   /** Showing a toast with the same id replaces the visible one instead of stacking. */
   id?: string | undefined;
+  /**
+   * Colour palette for the toast's border, icon tile and life bar. `"intent"` (default) uses the fixed
+   * semantic colours (green for success, red for error, amber for warning, teal for info); `"brand"` uses
+   * the active theme's primary colour tokens so the toast follows runtime tenant branding.
+   */
+  tone?: "intent" | "brand" | undefined;
 }
 
 export interface AppToast {
@@ -23,6 +29,7 @@ const show = (type: ToastIntent, message: string, options?: ToastOptions): void 
     // A failure is announced at once; the rest wait for a pause in speech.
     priority: type === "error" ? "high" : "low",
     ...(options?.id ? { id: options.id } : {}),
+    ...(options?.tone === "brand" ? { data: { tone: "brand" } } : {}),
   });
 };
 

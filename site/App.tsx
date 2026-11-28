@@ -210,7 +210,7 @@ export function App() {
         </a>
 
         {/* Sticky Navigation Header */}
-        <header className="z-sticky sticky top-0 border-b border-line bg-surface/90 backdrop-blur-md">
+        <header className="sticky top-0 z-(--fast-z-sticky) border-b border-line bg-surface/95 shadow-sm backdrop-blur-md">
           <Container size="default" className="flex h-16 items-center justify-between gap-4">
             <a
               href="#top"
@@ -218,47 +218,47 @@ export function App() {
             >
               <BrandMark />
               <div className="flex min-w-0 items-center gap-2">
-                <span className="tracking-tight truncate text-body font-bold text-fg">fast-ui-react</span>
+                <span className="truncate text-body font-bold tracking-[-0.02em] text-fg">fast-ui-react</span>
                 <Tag tone="brand" size="small" strong className="hidden sm:inline-flex">
                   v{PACKAGE_VERSION}
                 </Tag>
               </div>
             </a>
 
-            <nav aria-label="Primary navigation" className="hidden items-center gap-6 lg:flex">
+            <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
               <a
                 href="#playground"
-                className="text-body-sm font-medium text-fg-secondary no-underline transition-colors hover:text-primary-text"
+                className="rounded-sm px-2.5 py-1.5 text-body-sm font-medium text-fg-secondary no-underline transition-colors hover:bg-subtle hover:text-fg focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
               >
                 Playground
               </a>
               <a
                 href="#features"
-                className="text-body-sm font-medium text-fg-secondary no-underline transition-colors hover:text-primary-text"
+                className="rounded-sm px-2.5 py-1.5 text-body-sm font-medium text-fg-secondary no-underline transition-colors hover:bg-subtle hover:text-fg focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
               >
                 Features
               </a>
               <a
                 href="#quick-start"
-                className="text-body-sm font-medium text-fg-secondary no-underline transition-colors hover:text-primary-text"
+                className="rounded-sm px-2.5 py-1.5 text-body-sm font-medium text-fg-secondary no-underline transition-colors hover:bg-subtle hover:text-fg focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
               >
                 Quick Start
               </a>
               <a
                 href="#components"
-                className="text-body-sm font-medium text-fg-secondary no-underline transition-colors hover:text-primary-text"
+                className="rounded-sm px-2.5 py-1.5 text-body-sm font-medium text-fg-secondary no-underline transition-colors hover:bg-subtle hover:text-fg focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
               >
                 Components
               </a>
               <a
                 href="#ai"
-                className="text-body-sm font-medium text-fg-secondary no-underline transition-colors hover:text-primary-text"
+                className="rounded-sm px-2.5 py-1.5 text-body-sm font-medium text-fg-secondary no-underline transition-colors hover:bg-subtle hover:text-fg focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
               >
                 AI &amp; MCP
               </a>
             </nav>
 
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <Button
                 variant="subtle"
                 size="small"
@@ -387,7 +387,11 @@ export function App() {
           </section>
 
           {/* Interactive Playground Section */}
-          <section id="playground" aria-labelledby="playground-heading" className="site-section-tint py-16 sm:py-20">
+          <section
+            id="playground"
+            aria-labelledby="playground-heading"
+            className="site-section-tint scroll-mt-16 py-16 sm:py-20"
+          >
             <Container size="default">
               <SectionHeading
                 id="playground-heading"
@@ -410,7 +414,7 @@ export function App() {
           <section
             id="features"
             aria-labelledby="features-heading"
-            className="border-t border-line-subtle bg-page py-16 sm:py-20"
+            className="scroll-mt-16 border-t border-line-subtle bg-page py-16 sm:py-20"
           >
             <Container size="default">
               <SectionHeading
@@ -447,7 +451,7 @@ export function App() {
           <section
             id="quick-start"
             aria-labelledby="quick-start-heading"
-            className="border-t border-line-subtle bg-canvas py-16 sm:py-20"
+            className="scroll-mt-16 border-t border-line-subtle bg-canvas py-16 sm:py-20"
           >
             <Container size="default">
               <SectionHeading
@@ -540,7 +544,7 @@ export function App() {
           <section
             id="components"
             aria-labelledby="components-heading"
-            className="border-t border-line-subtle bg-page py-16 sm:py-20"
+            className="scroll-mt-16 border-t border-line-subtle bg-page py-16 sm:py-20"
           >
             <Container size="default">
               <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -605,7 +609,7 @@ export function App() {
           <section
             id="ai"
             aria-labelledby="ai-heading"
-            className="border-t border-line-subtle bg-canvas py-16 sm:py-20"
+            className="scroll-mt-16 border-t border-line-subtle bg-canvas py-16 sm:py-20"
           >
             <Container size="default">
               <SectionHeading

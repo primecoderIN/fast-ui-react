@@ -61,6 +61,14 @@ export const Playground: Story = {
           Info
         </Button>
         <Button
+          variant="primary"
+          onClick={() => {
+            toast.info("Your workspace branding is active.", { tone: "brand" });
+          }}
+        >
+          Brand
+        </Button>
+        <Button
           variant="subtle"
           onClick={() => {
             toast.info(`Synced at ${String(Date.now()).slice(-5)}`, { id: "sync" });
@@ -95,6 +103,10 @@ export const Interactions: Story = {
 
     await userEvent.click(canvas.getByRole("button", { name: "Error" }));
     await expect(await screen.findByRole("alert")).toHaveTextContent("The server did not respond.");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Brand" }));
+    const brandToast = await findOpenPopup("dialog", { name: "Update" });
+    await expect(brandToast).toHaveTextContent("Your workspace branding is active.");
   },
 };
 

@@ -286,6 +286,7 @@ export function Playground({
               onClick={() => {
                 toast.success(
                   `Saved "${trimmedName || "workspace"}" with ${brand.label} branding (${String(density)}%).`,
+                  { tone: "brand" },
                 );
               }}
             >
@@ -445,7 +446,7 @@ export function Playground({
               variant="primary"
               onClick={() => {
                 setDialogOpen(false);
-                toast.info("Dialog confirmed — focus returned to trigger button.");
+                toast.info("Dialog confirmed — focus returned to trigger button.", { tone: "brand" });
               }}
             >
               Confirm
