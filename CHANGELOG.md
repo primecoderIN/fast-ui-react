@@ -5,7 +5,10 @@ All notable changes to `@primecoderin/fast-ui-react` are written here. The forma
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Breaking changes are marked **Breaking** with what to do
 instead.
 
-## Unreleased
+## 1.1.0 - 2026-12-20
+
+Feature release adding Phase 7 (feedback and display) and Phase 8 (inputs and form fields), growing
+`@primecoderin/fast-ui-react` from 128 to 163 components with zero new runtime dependencies.
 
 ### Added
 

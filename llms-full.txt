@@ -1,4 +1,4 @@
-# @primecoderin/fast-ui-react 1.0.0: full documentation
+# @primecoderin/fast-ui-react 1.1.0: full documentation
 
 > A React 19 design system on Base UI and Tailwind CSS 4. This file holds the guides and the component reference in one document.
 
