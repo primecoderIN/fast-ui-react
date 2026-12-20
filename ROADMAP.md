@@ -18,25 +18,27 @@ from the libraries' sites; how their components behave was not tested.
 |                                                      | Count                                                                                                |
 | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | New components                                       | **78** done, 9 planned (phase 9)                                                                     |
+| New React hooks (`/hooks` entry)                     | **28** new + `useAppToast` (29 total) done                                                           |
 | New fields bound to react-hook-form (`/forms` entry) | **20** done, 0 planned                                                                               |
 | Existing form fields rebuilt on the new plain fields | 7 (their API does not change)                                                                        |
 | Existing components extended                         | 2 (`Menu`: submenus/checkbox/radio/link items; `ProgressBar`: `value`)                               |
 | Exports                                              | about 40 at the start; 128 after phase 6; 145 components after phase 7; 163 components after phase 8 |
 
-| Phase | What                          | Components | New form fields | Status         |
-| ----- | ----------------------------- | ---------- | --------------- | -------------- |
-| 0     | Package fixes                 | 0          | 0               | Done           |
-| 1     | Plain form fields             | 7          | 0 (7 rebuilt)   | Done           |
-| 2     | Choice and number inputs      | 10         | 8               | Done           |
-| 3     | Layout and navigation         | 16         | 0               | Done           |
-| 4     | Dates, files and data display | 10         | 2               | Done           |
-| 5     | Charts (new `/charts` entry)  | 6          | 0               | Done           |
-| 6     | Advanced components           | 9          | 4               | Done           |
-| 7     | Feedback and display          | 10         | 0               | Done           |
-| 8     | Inputs                        | 10         | 6               | Done           |
-| 9     | Layout, navigation and charts | 9          | 0               | Planned        |
-| 10    | Large components (optional)   | 4          | 0               | Only if needed |
-|       | **Total, phases 0 to 9**      | **87**     | **20**          |                |
+| Phase | What                          | Components   | New form fields | Status         |
+| ----- | ----------------------------- | ------------ | --------------- | -------------- |
+| 0     | Package fixes                 | 0            | 0               | Done           |
+| 1     | Plain form fields             | 7            | 0 (7 rebuilt)   | Done           |
+| 2     | Choice and number inputs      | 10           | 8               | Done           |
+| 3     | Layout and navigation         | 16           | 0               | Done           |
+| 4     | Dates, files and data display | 10           | 2               | Done           |
+| 5     | Charts (new `/charts` entry)  | 6            | 0               | Done           |
+| 6     | Advanced components           | 9            | 4               | Done           |
+| 7     | Feedback and display          | 10           | 0               | Done           |
+| 8     | Inputs                        | 10           | 6               | Done           |
+| Hooks | Utility hooks (`/hooks`)      | 0 (29 hooks) | 0               | Done           |
+| 9     | Layout, navigation and charts | 9            | 0               | Planned        |
+| 10    | Large components (optional)   | 4            | 0               | Only if needed |
+|       | **Total, phases 0 to 9**      | **87**       | **20**          |                |
 
 Sizes in the tables below: **S** is a small wrapper over a Base UI part or plain markup, **M** has real logic or several
 parts, **L** has its own interaction model (keyboard, drag, virtual focus) and is the bulk of a phase's work. "Base UI"

@@ -5,6 +5,30 @@ All notable changes to `@primecoderin/fast-ui-react` are written here. The forma
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Breaking changes are marked **Breaking** with what to do
 instead.
 
+## Unreleased
+
+### Added
+
+- **New `@primecoderin/fast-ui-react/hooks` entry (29 zero-dependency, React 19 & SSR-safe hooks).**
+  - **Design system context & feedback:** `useTheme` (reads live `themeMode`, `resolvedTheme`, `direction`, `branding`,
+    and `insideProvider` from `DesignSystemProvider`) and `useAppToast` (also kept in the main entry for backward
+    compatibility).
+  - **State & UI ergonomics:** `useDisclosure` (`open`, `onOpen`, `onClose`, `onToggle`, `onOpenChange` aligned with
+    `Dialog`, `Drawer`, `Popover` and `CommandPalette`), `useControllableState`, `useDebouncedValue`,
+    `useDebouncedCallback` (with `.cancel()` and `.flush()`), `useThrottledValue`, `useToggle` (boolean or ordered
+    option tuples), and `usePrevious` (React Compiler safe without render-time ref reads).
+  - **Storage & clipboard:** `useLocalStorage` and `useSessionStorage` (SSR-safe `useSyncExternalStore` with same-tab
+    and cross-tab synchronization plus a `removeValue` helper), and `useClipboard`.
+  - **Responsive, media & browser state:** `useMediaQuery`, `useBreakpoint` (Tailwind CSS 4 `sm`–`2xl`),
+    `useReducedMotion`, `useColorScheme`, `useOnline`, and `useDocumentTitle`.
+  - **DOM, geometry, scroll & input events:** `useHotkeys` (platform-adaptive `"mod"`, ignores editable inputs by
+    default), `useClickOutside` (with `ignoreRefs`), `useElementSize`, `useViewportSize`, `useIntersectionObserver`,
+    `useWindowScroll`, `useHover`, and `useMergedRefs` (React 19 cleanup-ref aware).
+  - **Timers & hydration:** `useHydrated`, `useInterval`, and `useTimeout`.
+- New [Hooks guide](docs/hooks.md) (in Markdown, Storybook under **Guides / Hooks**, `llms.txt`, and the MCP server),
+  Storybook browser interaction suite (`stories/hooks/hooks.stories.tsx`), and live **Hooks (`/hooks`)** section in the
+  interactive `/playground/`.
+
 ## 1.1.0 - 2026-12-20
 
 Feature release adding Phase 7 (feedback and display) and Phase 8 (inputs and form fields), growing

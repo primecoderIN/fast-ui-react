@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { CSPProvider } from "@base-ui/react/csp-provider";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { Toast } from "@base-ui/react/toast";
@@ -17,6 +17,7 @@ import {
 } from "../components/Toast/toast-manager";
 import type { Theme } from "../theme/create-theme";
 import { BRANDING_STYLE_ID, setStyleElement, THEME_STYLE_ID } from "../theme/style-element";
+import { DesignSystemContext } from "./design-system-context";
 import { NonceContext } from "./nonce";
 import { brandingToCss, type TenantBranding } from "../theme/tenant-branding";
 import { applyThemePreference, restoreThemeAttribute } from "../theme/theme-switch";
@@ -53,9 +54,6 @@ export interface DesignSystemProviderProps {
   children: ReactNode;
 }
 
-/** True inside a DesignSystemProvider, so a nested one knows the page already has one. */
-const InsideProvider = createContext(false);
-
 const toastLabelsOf = (input: ToastLabelsInput | undefined): ToastLabels => ({
   titles: { ...ENGLISH_TOAST_LABELS.titles, ...input?.titles },
   dismiss: input?.dismiss ?? ENGLISH_TOAST_LABELS.dismiss,
@@ -90,7 +88,8 @@ export const DesignSystemProvider = ({
   nonce,
   children,
 }: DesignSystemProviderProps) => {
-  const isNested = useContext(InsideProvider);
+  const outerContext = useContext(DesignSystemContext);
+  const isNested = outerContext.insideProvider;
   // The stylesheet text, so the effects below run when the styles change, not whenever a new object with the
   // same values is passed (an inline `branding={{ primary }}` or `createTheme(...)`).
   const brandingCss = branding ? brandingToCss(branding) : null;
@@ -149,10 +148,22 @@ export const DesignSystemProvider = ({
     };
   }, [isNested]);
 
-  if (isNested) return <DirectionProvider direction={direction}>{children}</DirectionProvider>;
+  const nestedContextValue = useMemo(() => ({ ...outerContext, direction }), [outerContext, direction]);
+  const rootContextValue = useMemo(
+    () => ({ themeMode, direction, branding, insideProvider: true }),
+    [themeMode, direction, branding],
+  );
+
+  if (isNested) {
+    return (
+      <DesignSystemContext.Provider value={nestedContextValue}>
+        <DirectionProvider direction={direction}>{children}</DirectionProvider>
+      </DesignSystemContext.Provider>
+    );
+  }
 
   return (
-    <InsideProvider.Provider value={true}>
+    <DesignSystemContext.Provider value={rootContextValue}>
       <NonceContext.Provider value={nonce}>
         <CSPProvider nonce={nonce}>
           <DirectionProvider direction={direction}>
@@ -165,6 +176,6 @@ export const DesignSystemProvider = ({
           </DirectionProvider>
         </CSPProvider>
       </NonceContext.Provider>
-    </InsideProvider.Provider>
+    </DesignSystemContext.Provider>
   );
 };

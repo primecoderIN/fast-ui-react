@@ -48,10 +48,10 @@ server.registerTool(
     inputSchema: {
       kind: z.enum(EXPORT_KINDS).optional().describe("Only this kind, e.g. component."),
       entry: z
-        .enum(["main", "forms", "charts", "editor", "editor-forms"])
+        .enum(["main", "forms", "charts", "editor", "editor-forms", "hooks"])
         .optional()
         .describe(
-          "main is the package; forms is its /forms entry (react-hook-form fields); charts is its /charts entry (needs recharts); editor is the rich text editor (needs TipTap); editor-forms is its react-hook-form field.",
+          "main is the package; forms is its /forms entry (react-hook-form fields); charts is its /charts entry (needs recharts); editor is the rich text editor (needs TipTap); editor-forms is its react-hook-form field; hooks is its /hooks entry (zero-dependency React 19 hooks).",
         ),
     },
     annotations: READ_ONLY,

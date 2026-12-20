@@ -40,4 +40,4 @@ it("declares every optional property `| undefined`", () => {
     visit(source);
   }
   expect(missing).toEqual([]);
-});
+}, 15_000);

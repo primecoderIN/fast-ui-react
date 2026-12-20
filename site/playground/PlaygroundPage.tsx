@@ -12,13 +12,14 @@ import {
 } from "@/design-system";
 import { BRAND_PRESETS, PACKAGE_VERSION, type BrandPreset } from "../data";
 import { PlaygroundFilterProvider, matchesQuery } from "./DemoCard";
-import { ALL_PLAYGROUND_COMPONENTS, PLAYGROUND_SECTIONS } from "./sections-meta";
+import { ALL_PLAYGROUND_COMPONENTS, ALL_PLAYGROUND_HOOKS, PLAYGROUND_SECTIONS } from "./sections-meta";
 import { ButtonsActionsSection } from "./sections/ButtonsActionsSection";
 import { ChartsSection } from "./sections/ChartsSection";
 import { DataTablesListsSection } from "./sections/DataTablesListsSection";
 import { DatesTimeSection } from "./sections/DatesTimeSection";
 import { FeedbackDisplaySection } from "./sections/FeedbackDisplaySection";
 import { FormsPlainSection } from "./sections/FormsPlainSection";
+import { HooksSection } from "./sections/HooksSection";
 import { LayoutNavigationSection } from "./sections/LayoutNavigationSection";
 import { OverlaysMenusSection } from "./sections/OverlaysMenusSection";
 import { ReactHookFormSection } from "./sections/ReactHookFormSection";
@@ -52,6 +53,7 @@ const SECTION_RENDERERS: Record<string, () => ReactNode> = {
   charts: () => <ChartsSection />,
   editor: () => <RichEditorSection />,
   "react-hook-form": () => <ReactHookFormSection />,
+  hooks: () => <HooksSection />,
 };
 
 export function PlaygroundPage() {
@@ -83,10 +85,12 @@ export function PlaygroundPage() {
     return matchesQuery(query, [section.title, section.description, section.entryLabel, ...section.components]);
   });
 
+  const totalItems = ALL_PLAYGROUND_COMPONENTS.length + ALL_PLAYGROUND_HOOKS.length;
+
   const matchedComponentCount =
     query.trim() === ""
       ? activeCategory === "all"
-        ? ALL_PLAYGROUND_COMPONENTS.length
+        ? totalItems
         : (PLAYGROUND_SECTIONS.find((s) => s.id === activeCategory)?.components.length ?? 0)
       : visibleSections.reduce(
           (sum, section) =>
@@ -123,7 +127,7 @@ export function PlaygroundPage() {
                   v{PACKAGE_VERSION}
                 </Tag>
                 <Tag tone="neutral" size="small" className="hidden md:inline-flex">
-                  {ALL_PLAYGROUND_COMPONENTS.length} components
+                  {ALL_PLAYGROUND_COMPONENTS.length} components · {ALL_PLAYGROUND_HOOKS.length} hooks
                 </Tag>
               </div>
             </div>
@@ -203,9 +207,9 @@ export function PlaygroundPage() {
 
               <div className="flex items-center gap-3 lg:w-80">
                 <SearchInput
-                  aria-label="Filter components by name"
+                  aria-label="Filter components and hooks by name"
                   clearLabel="Clear filter"
-                  placeholder="Filter 163 components (e.g. DateInput, Chart)..."
+                  placeholder="Filter 163 components & 29 hooks (e.g. DateInput, useHotkeys)..."
                   size="small"
                   value={query}
                   onValueChange={setQuery}
@@ -232,7 +236,7 @@ export function PlaygroundPage() {
                   }
                 >
                   <span>All Categories</span>
-                  <span className="text-micro tabular-nums">{ALL_PLAYGROUND_COMPONENTS.length}</span>
+                  <span className="text-micro tabular-nums">{totalItems}</span>
                 </button>
 
                 {PLAYGROUND_SECTIONS.map((section) => {
@@ -261,16 +265,17 @@ export function PlaygroundPage() {
             <main id="playground-main" className="min-w-0">
               <div className="mb-6 flex flex-col gap-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h1 className="m-0 text-h2 text-fg">All 163 Components — Interactive Playground</h1>
+                  <h1 className="m-0 text-h2 text-fg">All 163 Components &amp; 29 Hooks — Interactive Playground</h1>
                   <Tag tone="brand" size="small">
-                    Showing {matchedComponentCount} component{matchedComponentCount === 1 ? "" : "s"}
+                    Showing {matchedComponentCount} item{matchedComponentCount === 1 ? "" : "s"}
                   </Tag>
                 </div>
                 <p className="m-0 text-body text-fg-secondary">
-                  Every component across all 5 package entries (<code className="font-mono text-fg">main</code>,{" "}
-                  <code className="font-mono text-fg">/forms</code>, <code className="font-mono text-fg">/charts</code>,{" "}
-                  <code className="font-mono text-fg">/editor</code>,{" "}
-                  <code className="font-mono text-fg">/editor-forms</code>) running live under one{" "}
+                  Every component and hook across all 6 package entries (<code className="font-mono text-fg">main</code>
+                  , <code className="font-mono text-fg">/forms</code>,{" "}
+                  <code className="font-mono text-fg">/charts</code>, <code className="font-mono text-fg">/editor</code>
+                  , <code className="font-mono text-fg">/editor-forms</code>,{" "}
+                  <code className="font-mono text-fg">/hooks</code>) running live under one{" "}
                   <code className="font-mono text-fg">DesignSystemProvider</code>.
                 </p>
               </div>
@@ -282,7 +287,7 @@ export function PlaygroundPage() {
                   size="small"
                   onClick={() => setActiveCategory("all")}
                 >
-                  All ({ALL_PLAYGROUND_COMPONENTS.length})
+                  All ({totalItems})
                 </Button>
                 {PLAYGROUND_SECTIONS.map((section) => (
                   <Button
@@ -326,7 +331,8 @@ export function PlaygroundPage() {
                             <p className="m-0 mt-0.5 text-caption text-fg-secondary">{section.description}</p>
                           </div>
                           <Tag tone="neutral" size="small">
-                            {section.components.length} components · {section.entryLabel}
+                            {section.components.length} {section.id === "hooks" ? "hooks" : "components"} ·{" "}
+                            {section.entryLabel}
                           </Tag>
                         </div>
                         {SECTION_RENDERERS[section.id]?.()}

@@ -261,8 +261,50 @@ export const PLAYGROUND_SECTIONS: readonly PlaygroundSectionMeta[] = [
       "FormMentionsField",
     ],
   },
+  {
+    id: "hooks",
+    title: "React Hooks (/hooks)",
+    shortTitle: "Hooks (/hooks)",
+    description:
+      "All 29 zero-dependency, React 19 and SSR-safe utility hooks for theme context, disclosure, debouncing, storage, clipboard, breakpoints, hotkeys, DOM geometry and timers.",
+    entryLabel: "/hooks",
+    components: [
+      "useTheme",
+      "useAppToast",
+      "useDisclosure",
+      "useControllableState",
+      "useDebouncedValue",
+      "useDebouncedCallback",
+      "useThrottledValue",
+      "useToggle",
+      "usePrevious",
+      "useLocalStorage",
+      "useSessionStorage",
+      "useClipboard",
+      "useMediaQuery",
+      "useBreakpoint",
+      "useReducedMotion",
+      "useColorScheme",
+      "useOnline",
+      "useDocumentTitle",
+      "useHotkeys",
+      "useClickOutside",
+      "useElementSize",
+      "useViewportSize",
+      "useIntersectionObserver",
+      "useWindowScroll",
+      "useHover",
+      "useMergedRefs",
+      "useHydrated",
+      "useInterval",
+      "useTimeout",
+    ],
+  },
 ];
 
-export const ALL_PLAYGROUND_COMPONENTS: readonly string[] = PLAYGROUND_SECTIONS.flatMap(
-  (section) => section.components,
-);
+export const ALL_PLAYGROUND_COMPONENTS: readonly string[] = PLAYGROUND_SECTIONS.filter(
+  (section) => section.id !== "hooks",
+).flatMap((section) => section.components);
+
+export const ALL_PLAYGROUND_HOOKS: readonly string[] =
+  PLAYGROUND_SECTIONS.find((section) => section.id === "hooks")?.components ?? [];

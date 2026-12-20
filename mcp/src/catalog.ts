@@ -13,8 +13,8 @@ export type ExportKind = "component" | "hook" | "function" | "type" | "constant"
 
 export interface ExportDoc {
   name: string;
-  /** `main` is the package itself; the others are its `/forms`, `/charts`, `/editor` and `/editor-forms` entries. */
-  entry: "main" | "forms" | "charts" | "editor" | "editor-forms";
+  /** `main` is the package itself; the others are its `/forms`, `/charts`, `/editor`, `/editor-forms` and `/hooks` entries. */
+  entry: "main" | "forms" | "charts" | "editor" | "editor-forms" | "hooks";
   import: string;
   source: string;
   /** components, patterns, provider, theme, utils, hooks, icons, types */

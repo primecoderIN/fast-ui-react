@@ -12,7 +12,8 @@
       "@/design-system/forms": ["./src/forms.ts"],
       "@/design-system/charts": ["./src/charts.ts"],
       "@/design-system/editor": ["./src/editor.ts"],
-      "@/design-system/editor-forms": ["./src/editor-forms.ts"]
+      "@/design-system/editor-forms": ["./src/editor-forms.ts"],
+      "@/design-system/hooks": ["./src/hooks.ts"]
     }
   },
   "include": ["src", "site"]

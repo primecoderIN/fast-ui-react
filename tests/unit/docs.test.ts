@@ -65,6 +65,15 @@ describe("generated documentation", () => {
   });
 });
 
+const anchorCache = new Map<string, Set<string>>();
+const anchorsOfFile = (resolved: string): Set<string> => {
+  const cached = anchorCache.get(resolved);
+  if (cached) return cached;
+  const computed = anchorsOf(readFileSync(resolved, "utf8").replace(/\r\n/g, "\n"));
+  anchorCache.set(resolved, computed);
+  return computed;
+};
+
 describe("links", () => {
   for (const file of MARKDOWN) {
     it(`${file}: every relative link and anchor resolves`, () => {
@@ -80,11 +89,7 @@ describe("links", () => {
           broken.push(target);
           continue;
         }
-        if (
-          anchor &&
-          resolved.endsWith(".md") &&
-          !anchorsOf(readFileSync(resolved, "utf8").replace(/\r\n/g, "\n")).has(anchor)
-        ) {
+        if (anchor && resolved.endsWith(".md") && !anchorsOfFile(resolved).has(anchor)) {
           broken.push(target);
         }
       }

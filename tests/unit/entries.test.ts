@@ -81,4 +81,10 @@ describe("the package's entries", () => {
     expect(packages).toContain("@tiptap/react");
     expect(packages).toContain("react-hook-form");
   });
+
+  it("keeps every optional package out of the hooks entry", () => {
+    const packages = packagesReachedFrom("hooks.ts");
+    for (const name of OPTIONAL) expect(packages, name).not.toContain(name);
+    expect(packages).toContain("react");
+  });
 });

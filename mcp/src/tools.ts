@@ -67,6 +67,8 @@ const TOPIC_ALIASES: Record<string, string> = {
   mcp: "ai-assistants",
   testing: "testing-apps",
   principles: "design-principles",
+  hook: "hooks",
+  "react-hooks": "hooks",
 };
 
 /** The first sentence of a description, for one-line listings ("e.g." and "i.e." do not end it). */
@@ -179,7 +181,7 @@ export const createTools = (catalog: Catalog) => {
 
   const listExports = (filter: {
     kind?: ExportKind | undefined;
-    entry?: "main" | "forms" | "charts" | "editor" | "editor-forms" | undefined;
+    entry?: "main" | "forms" | "charts" | "editor" | "editor-forms" | "hooks" | undefined;
   }): string => {
     const items = catalog.exports.filter(
       (item) => (!filter.kind || item.kind === filter.kind) && (!filter.entry || item.entry === filter.entry),

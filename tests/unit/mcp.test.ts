@@ -6,6 +6,7 @@ import chartsSource from "../../src/charts.ts?raw";
 import editorFormsSource from "../../src/editor-forms.ts?raw";
 import editorSource from "../../src/editor.ts?raw";
 import formsSource from "../../src/forms.ts?raw";
+import hooksSource from "../../src/hooks.ts?raw";
 import indexSource from "../../src/index.ts?raw";
 import type { Catalog } from "../../mcp/src/catalog";
 import { createTools } from "../../mcp/src/tools";
@@ -33,13 +34,14 @@ const exportedNames = (source: string): string[] => {
 const findExport = (name: string) => catalog.exports.find((item) => item.name === name);
 
 describe("the catalog", () => {
-  it("covers every export of both entries, and nothing else", () => {
+  it("covers every export of all entries, and nothing else", () => {
     const expected = [
       ...exportedNames(indexSource),
       ...exportedNames(formsSource),
       ...exportedNames(chartsSource),
       ...exportedNames(editorSource),
       ...exportedNames(editorFormsSource),
+      ...exportedNames(hooksSource),
     ].toSorted();
     expect(catalog.exports.map((item) => item.name).toSorted()).toEqual(expected);
   });
@@ -51,6 +53,7 @@ describe("the catalog", () => {
       charts: exportedNames(chartsSource),
       editor: exportedNames(editorSource),
       "editor-forms": exportedNames(editorFormsSource),
+      hooks: exportedNames(hooksSource),
     };
     for (const item of catalog.exports) {
       // A type two entries export (`SelectOption`) is listed once for each, each with its own import line.

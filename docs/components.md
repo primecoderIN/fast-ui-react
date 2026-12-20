@@ -97,7 +97,7 @@ import { Button } from "@primecoderin/fast-ui-react";
 | `size` | `"small" \| "medium" \| "large" \| null` |  |  |
 | `variant` | `"destructive" \| "primary" \| "secondary" \| "outline" \| "tertiary" \| "subtle" \| "icon" \| null` |  |  |
 
-Tested examples: `stories/components/button.stories.tsx`, `stories/components/toast.stories.tsx`, `stories/foundations/branding.stories.tsx`, `stories/foundations/theming.stories.tsx`
+Tested examples: `stories/components/button.stories.tsx`, `stories/components/toast.stories.tsx`, `stories/foundations/branding.stories.tsx`, `stories/foundations/theming.stories.tsx`, `stories/hooks/hooks.stories.tsx`
 
 #### ButtonGroup
 
@@ -880,7 +880,7 @@ import { Stack } from "@primecoderin/fast-ui-react";
 | `wrap` | `boolean` | `false` | Let a row of children wrap onto more lines. |
 | `as` | `LayoutElement` | `"div"` | The element: a `div` (default), or a landmark or list where the stack is one. |
 
-Tested examples: `stories/components/stack.stories.tsx`
+Tested examples: `stories/components/stack.stories.tsx`, `stories/hooks/hooks.stories.tsx`
 
 #### StateIcon
 
@@ -1066,7 +1066,7 @@ import { Tag } from "@primecoderin/fast-ui-react";
 | `strong` | `boolean` | `false` | Semibold, for a count that heads a section. |
 | `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
 
-Tested examples: `stories/components/tag.stories.tsx`, `stories/foundations/branding.stories.tsx`, `stories/foundations/theming.stories.tsx`
+Tested examples: `stories/components/tag.stories.tsx`, `stories/foundations/branding.stories.tsx`, `stories/foundations/theming.stories.tsx`, `stories/hooks/hooks.stories.tsx`
 
 #### ToggleButton
 
@@ -1141,7 +1141,7 @@ import { Typography } from "@primecoderin/fast-ui-react";
 | `tone` | `TypographyTone` | `"primary"` |  |
 | `truncate` | `boolean` | `false` | One line, cut off with an ellipsis. |
 
-Tested examples: `stories/components/typography.stories.tsx`
+Tested examples: `stories/components/typography.stories.tsx`, `stories/hooks/hooks.stories.tsx`
 
 ### Provider
 
@@ -1311,7 +1311,7 @@ import { Card } from "@primecoderin/fast-ui-react";
 | `variant` | `CardVariant` | `"standard"` |  |
 | `padding` | `CardPadding` | `"medium"` |  |
 
-Tested examples: `stories/patterns/card.stories.tsx`
+Tested examples: `stories/hooks/hooks.stories.tsx`, `stories/patterns/card.stories.tsx`
 
 #### CardChoice
 
@@ -1681,7 +1681,7 @@ import { Dialog } from "@primecoderin/fast-ui-react";
 | `modalType` | `"modal" \| "alert"` | `"modal"` | "alert" blocks outside-click and Escape dismissal, for decisions that must be answered. |
 | `size` | `"default" \| "narrow" \| "wide"` | `"default"` | Widest the dialog grows: 480px, 800px (default) or 940px. |
 
-Tested examples: `stories/patterns/dialog.stories.tsx`
+Tested examples: `stories/hooks/hooks.stories.tsx`, `stories/patterns/dialog.stories.tsx`
 
 #### Drawer
 
@@ -2481,7 +2481,7 @@ import { TextField } from "@primecoderin/fast-ui-react";
 | `acceptInput` | `((value: string) => boolean)` |  | Keystroke filter: a change is ignored when this returns false for the new value, so the field never holds invalid text (e.g. numeric masks). |
 | `inputRef` | `Ref<HTMLInputElement>` |  | The `<input>`, e.g. for a form library to focus the first invalid field. |
 
-Tested examples: `stories/patterns/form-fields/text-field.stories.tsx`
+Tested examples: `stories/hooks/hooks.stories.tsx`, `stories/patterns/form-fields/text-field.stories.tsx`
 
 #### TimeInput
 
@@ -3689,6 +3689,35 @@ Tested examples: `stories/patterns/form-fields/form-rich-text-field.stories.tsx`
 
 | Export | Kind | Entry | What it is |
 | --- | --- | --- | --- |
+| `useAppToast` | hook | `hooks` | Raises toasts through the app-wide toaster hosted by DesignSystemProvider. |
+| `useBreakpoint` | hook | `hooks` | Tracks the active Tailwind CSS 4 responsive breakpoint (`sm`, `md`, `lg`, `xl`, `2xl`) using media queries, re-rendering only when a breakpoint boundary is crossed. |
+| `useClickOutside` | hook | `hooks` | Invokes `handler` whenever a `mousedown` or `touchstart` event occurs outside the returned ref (and any `ignoreRefs`). |
+| `useClipboard` | hook | `hooks` | Copies text to the system clipboard via the Async Clipboard API and exposes a timed `copied` flag for UI feedback. |
+| `useColorScheme` | hook | `hooks` | Returns the operating system's preferred colour scheme (`"light"` or `"dark"`), updating live when it changes. |
+| `useControllableState` | hook | `hooks` | Manages a value that can be either controlled (`value` + `onValueChange`) or uncontrolled (`defaultValue`). |
+| `useDebouncedCallback` | hook | `hooks` | Returns a debounced version of `callback` that waits `delayMs` milliseconds after the last call before invoking the latest callback. |
+| `useDebouncedValue` | hook | `hooks` | Delays updating the returned value until `delayMs` milliseconds have passed since the last change to `value`. |
+| `useDisclosure` | hook | `hooks` | Manages open/close state for overlays such as `Dialog`, `Drawer`, `Popover`, `CommandPalette` or `Popconfirm`. |
+| `useDocumentTitle` | hook | `hooks` | Sets `document.title` whenever `title` changes, optionally restoring the prior title when unmounted. |
+| `useElementSize` | hook | `hooks` | Observes a DOM element's rendered width and height via `ResizeObserver`. |
+| `useHotkeys` | hook | `hooks` | Registers global keyboard shortcuts on `window` (for example `[["mod+k", openPalette], ["Escape", close]]`). |
+| `useHover` | hook | `hooks` | Tracks pointer hover state (`mouseenter` / `mouseleave`) for the element attached to the returned callback ref. |
+| `useHydrated` | hook | `hooks` | Returns `false` during server rendering and initial hydration, then `true` on the client. |
+| `useIntersectionObserver` | hook | `hooks` | Tracks whether a DOM element intersects the viewport or a scrollable root via `IntersectionObserver`. |
+| `useInterval` | hook | `hooks` | Runs `callback` every `delayMs` milliseconds. |
+| `useLocalStorage` | hook | `hooks` | Reads and writes a JSON-serialized value in `window.localStorage`, syncing across components in the same tab and across browser tabs. |
+| `useMediaQuery` | hook | `hooks` | Evaluates a CSS media query string and updates live whenever the match result changes. |
+| `useMergedRefs` | hook | `hooks` | Combines multiple React refs (object refs, callback refs, and React 19 cleanup refs) into one stable callback ref. |
+| `useOnline` | hook | `hooks` | Tracks browser network connectivity (`navigator.onLine`), updating live on `online` and `offline` events. |
+| `usePrevious` | hook | `hooks` | Returns the previous distinct value of `value`, or `undefined` on the initial render. |
+| `useReducedMotion` | hook | `hooks` | Returns `true` when the user's system requests reduced motion (`prefers-reduced-motion: reduce`). |
+| `useSessionStorage` | hook | `hooks` | Reads and writes a JSON-serialized value in `window.sessionStorage`, syncing across components in the same tab. |
+| `useTheme` | hook | `hooks` | Reads the active theme mode, resolved colour scheme, text direction and tenant branding from the nearest `DesignSystemProvider`. |
+| `useThrottledValue` | hook | `hooks` | Limits how frequently the returned value updates to at most once every `intervalMs` milliseconds, always delivering the latest trailing value once the window finishes. |
+| `useTimeout` | hook | `hooks` | Schedules `callback` to run once after `delayMs` milliseconds, with imperative `start()`, `clear()` and `isPending` state. |
+| `useToggle` | hook | `hooks` | Toggles a boolean value (`false` by default) or cycles through an ordered list of values. |
+| `useViewportSize` | hook | `hooks` | Tracks `window.innerWidth` and `window.innerHeight` on `resize` and `orientationchange`. |
+| `useWindowScroll` | hook | `hooks` | Tracks the window's scroll position (`{ x, y }`) and returns a stable `scrollTo` helper. |
 | `applyMask` | function | `main` | Formats `input` against `pattern`, accepting either raw slot characters or already-formatted text (such as a paste). |
 | `applyTenantBranding` | function | `main` | Applies a tenant's branding to the page, or restores the default teal when given `null`. |
 | `applyTheme` | function | `main` | Applies a theme to the page, or removes the one applied when given `null`. |

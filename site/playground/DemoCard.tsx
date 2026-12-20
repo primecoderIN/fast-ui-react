@@ -18,7 +18,7 @@ export interface DemoCardProps {
   title: string;
   description?: string | undefined;
   components: readonly string[];
-  entry?: "main" | "/forms" | "/charts" | "/editor" | "/editor-forms" | undefined;
+  entry?: "main" | "/forms" | "/charts" | "/editor" | "/editor-forms" | "/hooks" | undefined;
   docsId?: string | undefined;
   span?: 1 | 2 | undefined;
   children: ReactNode;
@@ -30,6 +30,7 @@ const ENTRY_TONE = {
   "/charts": "brand",
   "/editor": "brand",
   "/editor-forms": "brand",
+  "/hooks": "brand",
 } as const;
 
 export function DemoCard({

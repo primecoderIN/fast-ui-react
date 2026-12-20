@@ -96,6 +96,12 @@ export const PACKAGE_ENTRIES: readonly PackageEntryRow[] = [
     guideId: "guides-advanced-components--docs",
   },
   {
+    importPath: `${PACKAGE_NAME}/hooks`,
+    content: "29 zero-dependency, React 19 & SSR-safe utility hooks (theme, disclosure, storage, hotkeys, DOM)",
+    peers: "None (React 19 only)",
+    guideId: "guides-hooks--docs",
+  },
+  {
     importPath: `${PACKAGE_NAME}/styles.css`,
     content: "Ready-made minified stylesheet with Inter font, tokens & classes",
     peers: "None (no Tailwind needed)",
@@ -288,9 +294,30 @@ export const COMPONENT_CATEGORIES: readonly ComponentCategory[] = [
     ],
   },
   {
+    id: "hooks",
+    title: "React Hooks (/hooks)",
+    countLabel: "29 zero-dep hooks",
+    summary: "SSR-safe hooks for theme context, overlays, debounce, Web Storage, breakpoints, hotkeys, DOM and timers.",
+    guideId: "guides-hooks--docs",
+    items: [
+      { name: "useTheme", docsId: "guides-hooks--docs" },
+      { name: "useDisclosure", docsId: "guides-hooks--docs" },
+      { name: "useControllableState", docsId: "guides-hooks--docs" },
+      { name: "useDebouncedValue", docsId: "guides-hooks--docs" },
+      { name: "useLocalStorage", docsId: "guides-hooks--docs" },
+      { name: "useClipboard", docsId: "guides-hooks--docs" },
+      { name: "useBreakpoint", docsId: "guides-hooks--docs" },
+      { name: "useHotkeys", docsId: "guides-hooks--docs" },
+      { name: "useClickOutside", docsId: "guides-hooks--docs" },
+      { name: "useElementSize", docsId: "guides-hooks--docs" },
+      { name: "useIntersectionObserver", docsId: "guides-hooks--docs" },
+      { name: "useHydrated", docsId: "guides-hooks--docs" },
+    ],
+  },
+  {
     id: "foundations",
     title: "Foundations & Guides",
-    countLabel: "21 docs pages",
+    countLabel: "22 docs pages",
     summary: "Every design token, colour ramp, icon, architecture note, and Playwright testing guide.",
     guideId: "introduction--docs",
     items: [
@@ -410,7 +437,7 @@ export const MCP_TOOLS = [
   { name: "get_export", desc: "Full props table, types, defaults & JSDoc" },
   { name: "get_examples", desc: "Tested Storybook usage for any component" },
   { name: "list_tokens", desc: "Every --fast-* token with light/dark/RTL values" },
-  { name: "list_guides / get_guide", desc: "21 guides covering Next.js, theming, forms & a11y" },
+  { name: "list_guides / get_guide", desc: "22 guides covering Next.js, theming, forms, hooks & a11y" },
   { name: "search_docs", desc: "Keyword search across exports, tokens & guides" },
 ] as const;
 

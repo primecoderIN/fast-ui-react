@@ -19,6 +19,7 @@ export default defineConfig({
       { find: /^@\/design-system\/charts$/, replacement: source("charts.ts") },
       { find: /^@\/design-system\/editor$/, replacement: source("editor.ts") },
       { find: /^@\/design-system\/editor-forms$/, replacement: source("editor-forms.ts") },
+      { find: /^@\/design-system\/hooks$/, replacement: source("hooks.ts") },
     ],
   },
   build: {

@@ -23,6 +23,7 @@ const ENTRIES = [
   { entry: "charts", file: "src/charts.ts", importPath: `${PACKAGE}/charts` },
   { entry: "editor", file: "src/editor.ts", importPath: `${PACKAGE}/editor` },
   { entry: "editor-forms", file: "src/editor-forms.ts", importPath: `${PACKAGE}/editor-forms` },
+  { entry: "hooks", file: "src/hooks.ts", importPath: `${PACKAGE}/hooks` },
 ];
 
 // ---------------------------------------------------------------- exports (TypeScript compiler)
@@ -311,6 +312,7 @@ const DOC_TOPICS = [
   "dates-files-data",
   "charts",
   "advanced-components",
+  "hooks",
   "layout-and-navigation",
   "internationalization",
   "accessibility",
@@ -371,11 +373,12 @@ const examples = storyFiles.toSorted(compareCodeUnits).map((file) => {
     .replaceAll('from "@/design-system/charts"', `from "${PACKAGE}/charts"`)
     .replaceAll('from "@/design-system/editor-forms"', `from "${PACKAGE}/editor-forms"`)
     .replaceAll('from "@/design-system/editor"', `from "${PACKAGE}/editor"`)
+    .replaceAll('from "@/design-system/hooks"', `from "${PACKAGE}/hooks"`)
     .replace(/from "@\/design-system"/g, `from "${PACKAGE}"`);
   const used = new Set();
   for (const match of source.matchAll(
     new RegExp(
-      `import\\s+(?:type\\s+)?\\{([^}]*)\\}\\s+from\\s+"${PACKAGE.replace("/", "\\/")}(?:\\/(?:forms|charts|editor|editor-forms))?"`,
+      `import\\s+(?:type\\s+)?\\{([^}]*)\\}\\s+from\\s+"${PACKAGE.replace("/", "\\/")}(?:\\/(?:forms|charts|editor|editor-forms|hooks))?"`,
       "g",
     ),
   )) {

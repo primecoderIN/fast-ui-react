@@ -4,20 +4,20 @@ How the package is put together: what is in the repository, how it is built and 
 
 ## The repository
 
-| Folder                                                                  | Content                                                                                                                                     |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/components/`                                                       | Single controls and marks: `Button`, `Menu`, `Tooltip`, `Tabs` and the like                                                                 |
-| `src/patterns/`                                                         | Compositions of components: form fields, pickers, dialogs, tables, charts, the editor                                                       |
-| `src/provider/`                                                         | `DesignSystemProvider`                                                                                                                      |
-| `src/theme/`                                                            | `createTheme`, tenant branding, theme switching, the generated token names                                                                  |
-| `src/styles/`                                                           | The CSS: `tokens.css` (the `--fast-*` variables), `theme.css` (Tailwind's mappings), `global.css`, `fonts.css` and the generated font files |
-| `src/hooks/`, `src/utils/`, `src/types/`, `src/icons/`                  | Hooks, `cn()`, shared types, the icon set                                                                                                   |
-| `src/index.ts`, `forms.ts`, `charts.ts`, `editor.ts`, `editor-forms.ts` | The five entries. The package exports only what these export                                                                                |
-| `stories/`                                                              | The Storybook documentation (the components, and `guides/`, which renders `docs/`), and the tests that run on it                            |
-| `tests/unit/`                                                           | Pure logic, tested in Node                                                                                                                  |
-| `mcp/`                                                                  | The MCP server for coding assistants (`@primecoderin/fast-ui-react-mcp`)                                                                    |
-| `scripts/`                                                              | Generators: token names, fonts, the MCP catalogue, the component reference, `llms.txt`                                                      |
-| `docs/`                                                                 | These guides                                                                                                                                |
+| Folder                                                                              | Content                                                                                                                                     |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/components/`                                                                   | Single controls and marks: `Button`, `Menu`, `Tooltip`, `Tabs` and the like                                                                 |
+| `src/patterns/`                                                                     | Compositions of components: form fields, pickers, dialogs, tables, charts, the editor                                                       |
+| `src/provider/`                                                                     | `DesignSystemProvider`                                                                                                                      |
+| `src/theme/`                                                                        | `createTheme`, tenant branding, theme switching, the generated token names                                                                  |
+| `src/styles/`                                                                       | The CSS: `tokens.css` (the `--fast-*` variables), `theme.css` (Tailwind's mappings), `global.css`, `fonts.css` and the generated font files |
+| `src/hooks/`, `src/utils/`, `src/types/`, `src/icons/`                              | Hooks, `cn()`, shared types, the icon set                                                                                                   |
+| `src/index.ts`, `forms.ts`, `charts.ts`, `editor.ts`, `editor-forms.ts`, `hooks.ts` | The six entries. The package exports only what these export                                                                                 |
+| `stories/`                                                                          | The Storybook documentation (the components, and `guides/`, which renders `docs/`), and the tests that run on it                            |
+| `tests/unit/`                                                                       | Pure logic, tested in Node                                                                                                                  |
+| `mcp/`                                                                              | The MCP server for coding assistants (`@primecoderin/fast-ui-react-mcp`)                                                                    |
+| `scripts/`                                                                          | Generators: token names, fonts, the MCP catalogue, the component reference, `llms.txt`                                                      |
+| `docs/`                                                                             | These guides                                                                                                                                |
 
 ## The layers
 
@@ -34,10 +34,10 @@ routing or data does not belong here. See [Prop conventions](conventions.md) for
 
 ## Entries and optional dependencies
 
-The main entry never reaches an optional package. `react-hook-form`, `recharts` and TipTap each sit behind an
+The main and `/hooks` entries never reach an optional package. `react-hook-form`, `recharts` and TipTap each sit behind an
 entry of their own (`/forms`, `/charts`, `/editor`, `/editor-forms`), declared as optional peer dependencies, so an
 app that does not use them installs and bundles none of them. A unit test (`tests/unit/entries.test.ts`) fails if
-the main entry starts importing one.
+the main or hooks entry starts importing one.
 
 ## What the build produces
 

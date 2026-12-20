@@ -20,10 +20,9 @@ export default defineConfig({
     babel({ presets: [reactCompilerPreset()] }),
   ],
   build: {
-    // Five entries: the package (`.`), the react-hook-form fields (`./forms`) and the charts (`./charts`), so only
-    // an app that imports the fields needs react-hook-form, and only one that imports the charts needs recharts. The
-    // editor (`./editor`, needs TipTap) and its form field (`./editor-forms`, needs TipTap and react-hook-form) are two
-    // more, so an app that wants one does not have to install what the other needs.
+    // Six entries: the package (`.`), the react-hook-form fields (`./forms`), the charts (`./charts`), the rich
+    // text editor (`./editor`) and its form field (`./editor-forms`), plus the React hooks suite (`./hooks`), so
+    // only an app that imports an optional entry needs its peer dependency and hooks stay tree-shakable.
     lib: {
       entry: {
         index: "src/index.ts",
@@ -31,6 +30,7 @@ export default defineConfig({
         charts: "src/charts.ts",
         editor: "src/editor.ts",
         "editor-forms": "src/editor-forms.ts",
+        hooks: "src/hooks.ts",
       },
       formats: ["es"],
     },

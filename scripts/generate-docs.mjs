@@ -46,6 +46,10 @@ const GUIDES = [
     "advanced-components",
     "Command palette, resizable panels, transfer list, cascader, mentions, tour, QR code and the rich text editor.",
   ],
+  [
+    "hooks",
+    "The `/hooks` entry: zero-dependency, React 19 and SSR-safe hooks for theme context, disclosure, debounce, storage, media queries, hotkeys and DOM state.",
+  ],
   ["layout-and-navigation", "Stack, grid, app shell, side navigation, menus, breadcrumbs, accordion, stepper."],
   ["internationalization", "Translating text, right to left, locales for numbers and dates, fonts."],
   ["testing", "Finding every component in Playwright tests by role and name, with examples."],
@@ -98,6 +102,7 @@ const ENTRY_TITLES = {
   charts: `Charts: \`${PACKAGE}/charts\``,
   editor: `Rich text editor: \`${PACKAGE}/editor\``,
   "editor-forms": `Rich text form field: \`${PACKAGE}/editor-forms\``,
+  hooks: `React hooks: \`${PACKAGE}/hooks\``,
 };
 const CATEGORY_TITLES = { components: "Components", provider: "Provider", patterns: "Patterns" };
 
@@ -199,7 +204,7 @@ For the types, and for tested examples of each component, use the [MCP server](a
 
 // ---------------------------------------------------------------- llms.txt
 
-const RULES = `- Import from \`${PACKAGE}\`. Form fields bound to react-hook-form come from \`${PACKAGE}/forms\`, charts from \`${PACKAGE}/charts\`, the rich text editor from \`${PACKAGE}/editor\` and \`${PACKAGE}/editor-forms\`. Plain form fields (\`TextField\`, \`SelectField\` ...) are in the main entry and need no form library.
+const RULES = `- Import from \`${PACKAGE}\`. Form fields bound to react-hook-form come from \`${PACKAGE}/forms\`, charts from \`${PACKAGE}/charts\`, the rich text editor from \`${PACKAGE}/editor\` and \`${PACKAGE}/editor-forms\`, and utility hooks from \`${PACKAGE}/hooks\`. Plain form fields (\`TextField\`, \`SelectField\` ...) are in the main entry and need no form library.
 - Import \`${PACKAGE}/styles.css\` once at the app's entry and wrap the app in \`DesignSystemProvider\`. The app needs no Tailwind and no font of its own.
 - Components hold no text of their own: every string a user reads (labels, hints, error messages, button names) is a prop, so pass the app's translated text. Give an icon-only control an \`aria-label\`.
 - Props follow \`value\` / \`onValueChange\`, \`checked\` / \`onCheckedChange\`, \`open\` / \`onOpenChange\`. Use \`aria-label\`, never \`ariaLabel\`.
