@@ -1,6 +1,6 @@
 # fast-ui roadmap
 
-**Status:** phases 0 to 6 done; documentation overhauled (pending items in its section below); phases 7 to 9 planned (from a second comparison, below); phase 10 optional. Agreed on
+**Status:** phases 0 to 7 done; documentation overhauled (pending items in its section below); phases 8 and 9 planned (from a second comparison, below); phase 10 optional. Agreed on
 27 November 2026. One commit per phase, on `master`.
 
 **Scope:** fast-ui will get every component that other React libraries have and it lacks, from a comparison with 12 of
@@ -15,13 +15,13 @@ from the libraries' sites; how their components behave was not tested.
 
 ## In numbers
 
-|                                                      | Count                                            |
-| ---------------------------------------------------- | ------------------------------------------------ |
-| New components                                       | **58** done, 29 planned (phases 7 to 9)          |
-| New fields bound to react-hook-form (`/forms` entry) | **14** done, 6 planned                           |
-| Existing form fields rebuilt on the new plain fields | 7 (their API does not change)                    |
-| Existing component extended                          | 1 (`Menu`: submenus, checkbox items, link items) |
-| Exports                                              | about 40 at the start; 128 after phase 6         |
+|                                                      | Count                                                                  |
+| ---------------------------------------------------- | ---------------------------------------------------------------------- |
+| New components                                       | **68** done, 19 planned (phases 8 to 9)                                |
+| New fields bound to react-hook-form (`/forms` entry) | **14** done, 6 planned                                                 |
+| Existing form fields rebuilt on the new plain fields | 7 (their API does not change)                                          |
+| Existing components extended                         | 2 (`Menu`: submenus/checkbox/radio/link items; `ProgressBar`: `value`) |
+| Exports                                              | about 40 at the start; 128 after phase 6; 145 components after phase 7 |
 
 | Phase | What                          | Components | New form fields | Status         |
 | ----- | ----------------------------- | ---------- | --------------- | -------------- |
@@ -32,7 +32,7 @@ from the libraries' sites; how their components behave was not tested.
 | 4     | Dates, files and data display | 10         | 2               | Done           |
 | 5     | Charts (new `/charts` entry)  | 6          | 0               | Done           |
 | 6     | Advanced components           | 9          | 4               | Done           |
-| 7     | Feedback and display          | 10         | 0               | Planned        |
+| 7     | Feedback and display          | 10         | 0               | Done           |
 | 8     | Inputs                        | 10         | 6               | Planned        |
 | 9     | Layout, navigation and charts | 9          | 0               | Planned        |
 | 10    | Large components (optional)   | 4          | 0               | Only if needed |
@@ -211,10 +211,21 @@ scrolls, and a real touch drag on `ResizablePanels` (the pointer drag is tested 
 | `FloatingActionButton` | Main action fixed to a corner, optionally opening more actions  | own, `Button`, `Menu`                                                   | S    | none                    |
 | `QRCode`               | A QR code from text or a URL                                    | a small QR-encoding library (to choose)                                 | S    | none                    |
 
-## Phase 7: feedback and display (10 new components, planned)
+## Phase 7: feedback and display (10 new components) (done)
 
-What other libraries have here and fast-ui does not. `ProgressBar` only slides (no value), so a determinate bar and a ring
-are the first gap; the rest are the plain pieces nearly every library has.
+How it was done: all 10 new components (17 exported React components counting the `Table` subcomponents) and the
+determinate `ProgressBar` extension ship from the main entry with zero new runtime dependencies. `ProgressBar` and
+`ProgressCircle` share a pure, unit-tested math module (`progress-math.ts`) and pass `aria-valuetext` directly so Base
+UI's English indeterminate text never leaks. `Table` exports `Table`, `TableHead`, `TableBody`, `TableFooter`,
+`TableRow`, `TableHeaderCell`, `TableCell` and `TableCaption` (`dense`, `striped`, `selected`). `Popconfirm` places
+initial focus on Cancel so accidental Enter never confirms a destructive action, and keeps the bubble busy while an
+async `onConfirm` promise settles. `LoadingOverlay` uses React 19's boolean `inert` attribute on the covered subtree
+alongside `aria-busy` on the container. `NotificationList` keeps keyboard focus on the next row's control (or
+`emptyFocusRef`) after dismissing or marking read. Every component carries stories tested in light, dark, RTL (with
+axe) and SSR/hydration.
+
+What other libraries have here and fast-ui did not. `ProgressBar` only slid (no value), so a determinate bar and a ring
+were the first gap; the rest are the plain pieces nearly every library has.
 
 | #    | Component                   | What it is                                                                                                                                                                     | Built on                    | Size |
 | ---- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- | ---- |

@@ -22,10 +22,19 @@ export type { TextDirection, ThemeMode, ThemePreference } from "./types/directio
 export type { ToneName } from "./types/tone";
 
 // ---- Components ----
+export { AspectRatio, type AspectRatioProps } from "./components/AspectRatio/AspectRatio";
 export { Avatar, getInitials, type AvatarProps, type AvatarSize } from "./components/Avatar/Avatar";
+export { AvatarGroup, type AvatarGroupItem, type AvatarGroupProps } from "./components/AvatarGroup/AvatarGroup";
 export { Button, type ButtonProps, type ButtonVariant } from "./components/Button/Button";
 export { CheckboxBox, type CheckboxBoxProps } from "./components/Checkbox/CheckboxBox";
 export { IconTile, type IconTileProps, type IconTileTone } from "./components/IconTile/IconTile";
+export { Image, type ImageFit, type ImageProps, type ImageRadius } from "./components/Image/Image";
+export {
+  Indicator,
+  type IndicatorPosition,
+  type IndicatorProps,
+  type IndicatorTone,
+} from "./components/Indicator/Indicator";
 export { InlineError, type InlineErrorProps } from "./components/InlineError/InlineError";
 export {
   Menu,
@@ -42,7 +51,12 @@ export { ContextMenu, type ContextMenuProps } from "./components/Menu/ContextMen
 export { OtpInput, type OtpInputProps } from "./components/OtpInput/OtpInput";
 export { HoverPopover } from "./components/Popover/HoverPopover";
 export { Popover } from "./components/Popover/Popover";
-export { ProgressBar, type ProgressBarProps } from "./components/ProgressBar/ProgressBar";
+export { ProgressBar, type ProgressBarProps, type ProgressTone } from "./components/ProgressBar/ProgressBar";
+export {
+  ProgressCircle,
+  type ProgressCircleProps,
+  type ProgressCircleSize,
+} from "./components/ProgressCircle/ProgressCircle";
 export {
   SegmentedControl,
   type SegmentedControlProps,
@@ -61,6 +75,24 @@ export {
 export { Spinner, type SpinnerProps } from "./components/Spinner/Spinner";
 export { StateIcon, type StateIconProps } from "./components/StateIcon/StateIcon";
 export { StatusBadge, type StatusBadgeProps, type StatusTone } from "./components/StatusBadge/StatusBadge";
+export {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+  type TableBodyProps,
+  type TableCaptionProps,
+  type TableCellProps,
+  type TableFooterProps,
+  type TableHeadProps,
+  type TableHeaderCellProps,
+  type TableProps,
+  type TableRowProps,
+} from "./components/Table/Table";
 export { Tabs, type TabItem } from "./components/Tabs/Tabs";
 export { Tag, type TagProps } from "./components/Tag/Tag";
 export type { ToastIntent, ToastLabels } from "./components/Toast/toast-manager";
@@ -245,6 +277,18 @@ export {
   type FloatingActionButtonProps,
 } from "./components/FloatingActionButton/FloatingActionButton";
 export { QRCode, type QRCodeProps } from "./patterns/QRCode/QRCode";
+
+// Feedback and display.
+export { Popconfirm, type PopconfirmProps, type PopconfirmTone } from "./patterns/Popconfirm/Popconfirm";
+export { Result, type ResultProps, type ResultStatus } from "./patterns/Result/Result";
+export { LoadingOverlay, type LoadingOverlayProps } from "./patterns/LoadingOverlay/LoadingOverlay";
+export {
+  NotificationList,
+  type NotificationAction,
+  type NotificationItem,
+  type NotificationListLabels,
+  type NotificationListProps,
+} from "./patterns/NotificationList/NotificationList";
 
 // ---- Hooks ----
 export { useAppToast } from "./hooks/useAppToast";

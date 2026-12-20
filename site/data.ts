@@ -170,6 +170,7 @@ export const COMPONENT_CATEGORIES: readonly ComponentCategory[] = [
       { name: "Dialog", docsId: "patterns-dialog--docs" },
       { name: "Drawer", docsId: "patterns-drawer--docs" },
       { name: "Popover", docsId: "components-popover--docs" },
+      { name: "Popconfirm", docsId: "patterns-popconfirm--docs" },
       { name: "Tooltip", docsId: "components-tooltip--docs" },
       { name: "Menu", docsId: "components-menu--docs" },
       { name: "ContextMenu", docsId: "components-contextmenu--docs" },
@@ -185,6 +186,7 @@ export const COMPONENT_CATEGORIES: readonly ComponentCategory[] = [
     guideId: "guides-dates-files-data--docs",
     items: [
       { name: "DataTable", docsId: "patterns-datatable--docs" },
+      { name: "Table", docsId: "components-table--docs" },
       { name: "Card", docsId: "patterns-card-card--docs" },
       { name: "Stat", docsId: "patterns-stat--docs" },
       { name: "TreeView", docsId: "patterns-treeview--docs" },
@@ -192,6 +194,10 @@ export const COMPONENT_CATEGORIES: readonly ComponentCategory[] = [
       { name: "DescriptionList", docsId: "patterns-descriptionlist--docs" },
       { name: "List", docsId: "patterns-list--docs" },
       { name: "Avatar", docsId: "components-avatar--docs" },
+      { name: "AvatarGroup", docsId: "components-avatargroup--docs" },
+      { name: "Image", docsId: "components-image--docs" },
+      { name: "AspectRatio", docsId: "components-aspectratio--docs" },
+      { name: "Indicator", docsId: "components-indicator--docs" },
       { name: "StatusBadge", docsId: "components-statusbadge--docs" },
       { name: "Skeleton", docsId: "components-skeleton--docs" },
       { name: "Carousel", docsId: "patterns-carousel--docs" },
@@ -231,7 +237,11 @@ export const COMPONENT_CATEGORIES: readonly ComponentCategory[] = [
       { name: "Alert", docsId: "patterns-alert--docs" },
       { name: "Toast", docsId: "components-toast--docs" },
       { name: "EmptyState", docsId: "patterns-emptystate--docs" },
+      { name: "Result", docsId: "patterns-result--docs" },
+      { name: "NotificationList", docsId: "patterns-notificationlist--docs" },
+      { name: "LoadingOverlay", docsId: "patterns-loadingoverlay--docs" },
       { name: "ProgressBar", docsId: "components-progressbar--docs" },
+      { name: "ProgressCircle", docsId: "components-progresscircle--docs" },
       { name: "Spinner", docsId: "components-spinner--docs" },
       { name: "Tag", docsId: "components-tag--docs" },
     ],
@@ -364,7 +374,7 @@ export const COMPARISONS: readonly ComparisonRow[] = [
   {
     library: "shadcn/ui",
     difference:
-      "shadcn/ui copies component source into your repo for you to own and maintain. fast-ui-react is a versioned package you upgrade, with one cohesive token system across all 128 components.",
+      "shadcn/ui copies component source into your repo for you to own and maintain. fast-ui-react is a versioned package you upgrade, with one cohesive token system across all 145 components.",
   },
   {
     library: "MUI & Chakra UI",

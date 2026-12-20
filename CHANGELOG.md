@@ -9,6 +9,27 @@ instead.
 
 ### Added
 
+- **Phase 7: feedback and display (10 new components + determinate `ProgressBar`).**
+  - `ProgressBar` now supports determinate progress (`value`, `max`, `tone`, `size`, `showLabel`, `displayValue`)
+    alongside its existing indeterminate sliding bar.
+  - `ProgressCircle` — circular SVG progress ring on Base UI `Progress` (determinate arc or spinning indeterminate
+    mode) with optional centred content.
+  - `Table` (`Table`, `TableHead`, `TableBody`, `TableFooter`, `TableRow`, `TableHeaderCell`, `TableCell`,
+    `TableCaption`) — plain semantic HTML table primitives styled with design tokens, `dense`, `striped`, and
+    `selected` states.
+  - `Image` — image frame with graceful fallback while loading or on error, optional `ratio`, `fit`, and `radius`.
+  - `AspectRatio` — locks media or embeds to a fixed `ratio`.
+  - `AvatarGroup` — overlapping `Avatar` discs using logical negative margins with a `+N` overflow counter.
+  - `Indicator` — status dot or count badge anchored on a logical corner (`top-end`, `top-start`, `bottom-end`,
+    `bottom-start`) of any child, with `pulse` and `hidden`.
+  - `Popconfirm` — compact Base UI `Popover` confirmation bubble beside a trigger button, supporting async `onConfirm`
+    loading state and initial focus on Cancel.
+  - `Result` — full-page or section outcome display (`success`, `error`, `warning`, `info`, `not-found`, `forbidden`)
+    with actions and optional detail area.
+  - `LoadingOverlay` — translucent veil with centred `Spinner` over one region, setting `inert` on covered controls
+    and `aria-busy` on the container.
+  - `NotificationList` — persistent inbox-style notification list with read/unread state, timestamps, inline actions,
+    mark-as-read, dismissal with keyboard focus retention, and empty state slot.
 - Optional `tone: "brand"` option on `useAppToast()` (`ToastOptions`) so a toast can follow the active theme's
   primary brand tokens (`--fast-primary*`) instead of fixed semantic intent colours.
 - Standalone GitHub Pages landing page (`site/`) at the site root (`/`) built with `@primecoderin/fast-ui-react`,
