@@ -26,7 +26,14 @@ export { AspectRatio, type AspectRatioProps } from "./components/AspectRatio/Asp
 export { Avatar, getInitials, type AvatarProps, type AvatarSize } from "./components/Avatar/Avatar";
 export { AvatarGroup, type AvatarGroupItem, type AvatarGroupProps } from "./components/AvatarGroup/AvatarGroup";
 export { Button, type ButtonProps, type ButtonVariant } from "./components/Button/Button";
+export {
+  ButtonGroup,
+  SplitButton,
+  type ButtonGroupProps,
+  type SplitButtonProps,
+} from "./components/ButtonGroup/ButtonGroup";
 export { CheckboxBox, type CheckboxBoxProps } from "./components/Checkbox/CheckboxBox";
+export { Chip, ChipGroup, type ChipGroupItem, type ChipGroupProps, type ChipProps } from "./components/Chip/Chip";
 export { IconTile, type IconTileProps, type IconTileTone } from "./components/IconTile/IconTile";
 export { Image, type ImageFit, type ImageProps, type ImageRadius } from "./components/Image/Image";
 export {
@@ -145,6 +152,11 @@ export { TextField, type TextFieldProps } from "./patterns/FormField/TextField";
 export { TextAreaField, type TextAreaFieldProps } from "./patterns/FormField/TextAreaField";
 export { SelectField, type SelectFieldProps, type SelectOption } from "./patterns/FormField/SelectField";
 export { CheckboxField, type CheckboxFieldProps } from "./patterns/FormField/CheckboxField";
+export {
+  CheckboxGroupField,
+  type CheckboxGroupFieldProps,
+  type CheckboxOption,
+} from "./patterns/FormField/CheckboxGroupField";
 export { SwitchField, type SwitchFieldProps } from "./patterns/FormField/SwitchField";
 export { RadioGroupField, type RadioGroupFieldProps, type RadioOption } from "./patterns/FormField/RadioGroupField";
 export {
@@ -289,6 +301,44 @@ export {
   type NotificationListLabels,
   type NotificationListProps,
 } from "./patterns/NotificationList/NotificationList";
+
+// Phase 8 inputs.
+export {
+  DateInput,
+  ENGLISH_DATE_INPUT_LABELS,
+  type DateInputLabels,
+  type DateInputProps,
+} from "./patterns/DateInput/DateInput";
+export type { DateOrder } from "./patterns/DateInput/date-segments";
+export {
+  TimeInput,
+  ENGLISH_TIME_INPUT_LABELS,
+  type TimeInputLabels,
+  type TimeInputProps,
+} from "./patterns/TimeInput/TimeInput";
+export type { TimeHourCycle } from "./patterns/TimeInput/time-segments";
+export {
+  MonthPicker,
+  ENGLISH_MONTH_PICKER_LABELS,
+  type MonthPickerLabels,
+  type MonthPickerProps,
+} from "./patterns/MonthPicker/MonthPicker";
+export {
+  YearPicker,
+  ENGLISH_YEAR_PICKER_LABELS,
+  type YearPickerLabels,
+  type YearPickerProps,
+} from "./patterns/YearPicker/YearPicker";
+export {
+  CardChoice,
+  type CardChoiceMultipleProps,
+  type CardChoiceOption,
+  type CardChoiceProps,
+  type CardChoiceSingleProps,
+} from "./patterns/CardChoice/CardChoice";
+export { MaskedTextField, type MaskedTextFieldProps } from "./patterns/MaskedTextField/MaskedTextField";
+export { applyMask, maskPlaceholder, type MaskedResult } from "./patterns/MaskedTextField/mask-engine";
+export { EditableText, type EditableTextProps } from "./patterns/EditableText/EditableText";
 
 // ---- Hooks ----
 export { useAppToast } from "./hooks/useAppToast";

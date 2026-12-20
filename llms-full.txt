@@ -558,8 +558,10 @@ react-hook-form never loads it.
 | `TextAreaField`          | `FormTextAreaField`                 |
 | `SelectField`            | `FormSelectField`                   |
 | `CheckboxField`          | `FormCheckboxField`                 |
+| `CheckboxGroupField`     | `FormCheckboxGroupField`            |
 | `SwitchField`            | `FormSwitchField`                   |
 | `RadioGroupField`        | `FormRadioGroupField`               |
+| `MaskedTextField`        | `FormMaskedField`                   |
 | `PhoneField`             | `FormPhoneField`                    |
 | `DateTimePicker`         | `FormDateTimeField`                 |
 | `TreeSelect`             | `FormTreeSelectField`               |
@@ -578,6 +580,10 @@ hint or message. Each has a bound field in `/forms` that adds them.
 | `Rating`                      | `FormRatingField`                     | a number from 0 (none) to the number of stars           |
 | `ColorPicker`                 | `FormColorField`                      | the colour as `"#rrggbb"`, or `""`                      |
 | `DateRangePicker`             | `FormDateRangeField`                  | `{ start, end }`, `"yyyy-MM-dd"` each                   |
+| `DateInput`                   | `FormDateInputField`                  | `"yyyy-MM-dd"`, or `""`                                 |
+| `TimeInput`                   | `FormTimeInputField`                  | `"HH:mm"` (or `"HH:mm:ss"` with `showSeconds`), or `""` |
+| `ChipGroup`                   | `FormChipGroupField`                  | an array of the selected chips' `value`s                |
+| `CardChoice`                  | `FormCardChoiceField`                 | a chosen `value` string, or `string[]` with `multiple`  |
 | `FileUpload`                  | `FormFileUploadField`                 | an array of `File`s                                     |
 | `TransferList`                | `FormTransferListField`               | an array of the chosen items' `id`s                     |
 | `Cascader`                    | `FormCascaderField`                   | the path: an array of the `value` of each step          |
@@ -1775,6 +1781,23 @@ import { Button } from "@primecoderin/fast-ui-react";
 
 Tested examples: `stories/components/button.stories.tsx`, `stories/components/toast.stories.tsx`, `stories/foundations/branding.stories.tsx`, `stories/foundations/theming.stories.tsx`
 
+#### ButtonGroup
+
+Joins adjacent `Button` controls into a single visual strip: inner corners square off, shared hairlines collapse with logical margins, and hovered or focused buttons rise above neighbours so borders and focus rings never clip.
+
+```ts
+import { ButtonGroup } from "@primecoderin/fast-ui-react";
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` * | `ReactNode` |  | `Button` controls joined together along the group's axis. |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Direction the buttons are joined: `"horizontal"` (default) or `"vertical"`. |
+| `aria-label` | `string` |  | Accessible name of the button group, e.g. "Alignment actions". |
+| `className` | `string` |  | Extra classes for the group wrapper. |
+
+Tested examples: `stories/components/button-group.stories.tsx`
+
 #### CheckboxBox
 
 The checkbox square on its own, for form fields (inside a label) and table selection. It is the one place the foundation's checkbox look is defined.
@@ -1798,6 +1821,52 @@ import { CheckboxBox } from "@primecoderin/fast-ui-react";
 | `stopClickPropagation` | `boolean` | `false` | Keeps a click on the box from also reaching the row or card around it. |
 
 Tested examples: `stories/components/checkbox-box.stories.tsx`, `stories/foundations/branding.stories.tsx`
+
+#### Chip
+
+A selectable pill for filters, categories or toggles. Exposes `aria-pressed` through Base UI Toggle. For choosing one or several pills together, use ChipGroup.
+
+```ts
+import { Chip } from "@primecoderin/fast-ui-react";
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `checked` * | `boolean` |  | Whether the chip is selected. |
+| `onCheckedChange` * | `(checked: boolean) => void` |  | Called with the new state when the person selects or deselects the chip. |
+| `children` * | `ReactNode` |  | Visible text inside the chip. |
+| `icon` | `ReactNode` |  | Optional leading icon; replaces the default check mark when selected. |
+| `showCheck` | `boolean` | `true` | Shows a check mark before the label when selected and `icon` is omitted. Defaults to `true`. |
+| `size` | `"small" \| "medium"` | `"medium"` | `"small"` (28px) or `"medium"` (34px, default). |
+| `disabled` | `boolean` | `false` | Disables interaction on the chip. |
+| `aria-label` | `string` |  | Optional accessible name when `children` alone is not descriptive enough. |
+| `className` | `string` |  | Extra classes for the pill button. |
+
+
+#### ChipGroup
+
+A wrapping set of selectable pill chips built on Base UI ToggleGroup. Arrow keys move between chips and Space or Enter toggles the focused chip. Bound to react-hook-form, it is FormChipGroupField.
+
+```ts
+import { ChipGroup } from "@primecoderin/fast-ui-react";
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` * | `readonly ChipGroupItem[]` |  | Chips to render, in order. |
+| `value` * | `readonly string[]` |  | Selected chip `value`s. |
+| `onValueChange` * | `(value: string[]) => void` |  | Called with the updated list of selected `value`s. |
+| `multiple` | `boolean` | `false` | Allow selecting several chips at once; otherwise selecting one deselects the rest. Defaults to `false`. |
+| `showCheck` | `boolean` | `true` | Shows a check mark inside selected chips that do not pass their own `icon`. Defaults to `true`. |
+| `size` | `"small" \| "medium"` | `"medium"` | `"small"` (28px) or `"medium"` (34px, default). |
+| `disabled` | `boolean` | `false` | Disables every chip in the group. |
+| `aria-label` | `string` |  | Accessible name of the group, e.g. "Filter by status". |
+| `aria-labelledby` | `string` |  | Id of an external label element naming the group (used inside a FieldFrame). |
+| `aria-describedby` | `string` |  | Ids of description or error elements describing the group. |
+| `onBlur` | `(() => void)` |  | Called when focus leaves a chip. |
+| `className` | `string` |  | Classes for the wrapping container. |
+
+Tested examples: `stories/components/chip.stories.tsx`
 
 #### CodeSnippet
 
@@ -2305,7 +2374,7 @@ import { ScrollArea } from "@primecoderin/fast-ui-react";
 | --- | --- | --- | --- |
 | `children` * | `ReactNode` |  | The content. |
 | `aria-label` * | `string` |  | Accessible name of the scrolling region, e.g. "Activity log". The region takes the keyboard focus, so the arrow keys, Page Up and Page Down scroll it for a person who cannot use a pointer. |
-| `orientation` | `"vertical" \| "horizontal" \| "both"` | `"vertical"` | Which way it scrolls: up and down (default), sideways, or both. |
+| `orientation` | `"horizontal" \| "vertical" \| "both"` | `"vertical"` | Which way it scrolls: up and down (default), sideways, or both. |
 | `style` | `CSSProperties` |  | The size that makes it scroll: `{ maxHeight: 320 }`. Without one the area is as tall as its content and has nothing to scroll. A number is pixels. |
 | `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
 
@@ -2340,7 +2409,7 @@ import { Separator } from "@primecoderin/fast-ui-react";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `orientation` | `"vertical" \| "horizontal"` | `"horizontal"` | A horizontal rule (default) or a vertical one, which fills the height of a row. |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | A horizontal rule (default) or a vertical one, which fills the height of a row. |
 | `tone` | `"strong" \| "default"` | `"default"` | "strong" is darker, for a rule that must be seen on a tinted surface. |
 | `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
 
@@ -2452,6 +2521,29 @@ import { Spinner } from "@primecoderin/fast-ui-react";
 | `className` | `string` |  | Classes for the ring itself, e.g. a margin. |
 
 Tested examples: `stories/components/spinner.stories.tsx`
+
+#### SplitButton
+
+A split button: one main action button joined to a menu button that opens secondary options. Built from `ButtonGroup`, `Button` and `Menu`.
+
+```ts
+import { SplitButton } from "@primecoderin/fast-ui-react";
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` * | `string` |  | Visible text of the primary action button. |
+| `onClick` * | `() => void` |  | Called when the main action button is clicked. |
+| `menuLabel` * | `string` |  | Accessible name of the adjacent menu chevron button, e.g. "More save options". |
+| `children` * | `ReactNode` |  | `MenuItem`, `MenuSeparator`, or `MenuGroup` items opened by the chevron button. |
+| `variant` | `"destructive" \| "primary" \| "secondary" \| "outline"` | `"secondary"` | Button variant shared by both halves. Defaults to `"secondary"`. |
+| `size` | `"small" \| "medium" \| "large"` | `"medium"` | Button height shared by both halves. Defaults to `"medium"`. |
+| `icon` | `ReactNode` |  | Optional leading icon on the main action button. |
+| `disabled` | `boolean` | `false` | Disables both the main button and the menu trigger. |
+| `isLoading` | `boolean` | `false` | Shows a loading spinner on the main action button and disables menu opening while busy. |
+| `align` | `"center" \| "start" \| "end"` | `"end"` | Which edge of the menu trigger the dropdown aligns with. Defaults to `"end"`. |
+| `className` | `string` |  | Extra classes for the outer button group. |
+
 
 #### Stack
 
@@ -2903,6 +2995,34 @@ import { Card } from "@primecoderin/fast-ui-react";
 
 Tested examples: `stories/patterns/card.stories.tsx`
 
+#### CardChoice
+
+Selectable option cards for plans, shipping methods or feature choices: each card shows a title, optional description, icon and trailing badge. Single-choice mode uses Base UI RadioGroup (arrow keys move and choose); `multiple` mode uses Base UI CheckboxGroup (Tab and Space toggle each card). Bound to react-hook-form, it is FormCardChoiceField.
+
+```ts
+import { CardChoice } from "@primecoderin/fast-ui-react";
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` * | `string \| readonly string[]` |  | Selected option's `value`, or `""` for none. Array of selected option `value`s. |
+| `onValueChange` * | `((value: string) => void) \| ((value: string[]) => void)` |  | Called with the newly selected option's `value`. Called with the updated array of selected `value`s. |
+| `options` * | `readonly CardChoiceOption[]` |  | Options rendered as selectable cards, in display order. |
+| `multiple` | `boolean` |  | Single selection rendered as a Base UI RadioGroup (default). Multiple selection rendered as a Base UI CheckboxGroup. |
+| `columns` | `1 \| 3 \| 2` |  | Number of grid columns on wider screens (`1`, `2`, or `3`). Defaults to `1`. |
+| `disabled` | `boolean` |  | Disables all cards in the group. |
+| `invalid` | `boolean` |  | Draws invalid border styling on unselected cards. |
+| `required` | `boolean` |  | Marks single-choice radio groups as required for assistive technology. |
+| `name` | `string` |  | Field name for native form submission. |
+| `aria-label` | `string` |  | Accessible name of the group when no external label is linked. |
+| `aria-labelledby` | `string` |  | Id of an external label element naming the group (used inside a FieldFrame). |
+| `aria-describedby` | `string` |  | Ids of description or error elements describing the group. |
+| `onBlur` | `(() => void)` |  | Called when focus leaves any option. |
+| `inputRef` | `Ref<HTMLInputElement>` |  | Ref attached to the group's input for focus-on-error support. |
+| `className` | `string` |  | Extra classes for the outer grid container. |
+
+Tested examples: `stories/patterns/card-choice.stories.tsx`
+
 #### Carousel
 
 Slides in a row that scroll sideways and snap into place: swipe or scroll on a touch screen, the buttons and dots elsewhere. It is a native scroll area, so it needs no script to move and works with the arrow keys once focused. Every slide is in the page for a screen reader. Nothing moves by itself: there is no autoplay. The slides run the way the page reads.
@@ -2974,6 +3094,34 @@ import { CheckboxField } from "@primecoderin/fast-ui-react";
 | `inputRef` | `Ref<HTMLInputElement>` |  | The checkbox's hidden input, e.g. for a form library to focus the first invalid field. |
 
 Tested examples: `stories/patterns/form-fields/checkbox-field.stories.tsx`
+
+#### CheckboxGroupField
+
+A labelled group of checkboxes on Base UI CheckboxGroup whose controlled value is a string array. Includes the design system's hint and validation messages. Bound to react-hook-form, it is FormCheckboxGroupField.
+
+```ts
+import { CheckboxGroupField } from "@primecoderin/fast-ui-react";
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` * | `string` |  | Legend naming the checkbox group. |
+| `options` * | `readonly CheckboxOption[]` |  | Checkboxes to display, in order. |
+| `value` * | `readonly string[]` |  | Checked option `value`s. |
+| `onValueChange` * | `(value: string[]) => void` |  | Called with the updated array of checked `value`s. |
+| `name` | `string` |  | Field name in a submitted form. |
+| `hint` | `string` |  | Help text shown beneath the group. |
+| `errorMessage` | `string` |  | Validation error message in the user's language; marks the group invalid. |
+| `invalid` | `boolean` | `false` | Marks the group invalid without displaying a message. |
+| `required` | `boolean` | `false` | Displays the required indicator beside the legend. |
+| `disabled` | `boolean` | `false` | Disables every checkbox in the group. |
+| `orientation` | `FieldOrientation` | `"vertical"` | Label above the group (default) or in a column beside it. |
+| `layout` | `"horizontal" \| "vertical"` | `"vertical"` | Arrange checkboxes vertically (default) or wrapping horizontally. |
+| `size` | `"medium" \| "large"` | `"medium"` | `"medium"` (17px, default) or `"large"` (20px) checkbox size. |
+| `onBlur` | `(() => void)` |  | Called when focus leaves any checkbox in the group. |
+| `inputRef` | `Ref<HTMLInputElement>` |  | Ref attached to the first checkbox's hidden input, e.g. for react-hook-form error focus. |
+
+Tested examples: `stories/patterns/form-fields/checkbox-group-field.stories.tsx`
 
 #### ColorPicker
 
@@ -3076,6 +3224,39 @@ import { DataTable } from "@primecoderin/fast-ui-react";
 | `virtualPadding` | `{ top: number; bottom: number; }` |  | For a windowed list: `rows` is only the part in view, and these are the heights, in pixels, of the rows left out above and below it. They are drawn as empty rows, so the scroll bar is as long as the whole list would be. |
 
 Tested examples: `stories/patterns/data-table.stories.tsx`
+
+#### DateInput
+
+A keyboard-editable date field split into day, month and year spinbutton segments, paired with an optional calendar popup. Holds its value as plain `"yyyy-MM-dd"` text, matching `DateTimePicker` and `Calendar`. Type digits directly (auto-advancing between parts), step with ArrowUp/ArrowDown, move with ArrowLeft/ArrowRight, or paste an ISO/slash date. Bound to react-hook-form, it is FormDateInputField.
+
+```ts
+import { DateInput } from "@primecoderin/fast-ui-react";
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` * | `string` |  | Selected date as `"yyyy-MM-dd"` (same text as `DateTimePicker` and `Calendar`), or `""` for none. |
+| `onValueChange` * | `(value: string) => void` |  | Called with `"yyyy-MM-dd"` when all three segments form a valid allowed date, or `""` when cleared/incomplete. |
+| `order` | `DateOrder` | `"dmy"` | Display order of the typed segments: `"dmy"` (default, dd/mm/yyyy), `"mdy"` or `"ymd"`. |
+| `min` | `string` |  | Earliest allowed date (`"yyyy-MM-dd"`). |
+| `max` | `string` |  | Latest allowed date (`"yyyy-MM-dd"`). |
+| `showCalendar` | `boolean` | `true` | Show a calendar button that opens an inline `Calendar` popup. Defaults to `true`. |
+| `clearable` | `boolean` | `false` | Show a clear button when any segment has a value. Defaults to `false`. |
+| `labels` | `DateInputLabels` | `ENGLISH_DATE_INPUT_LABELS` | Localized segment names, placeholders and button labels. Defaults to English. |
+| `locale` | `Locale` | `enUS` | date-fns locale passed to the calendar popup. Defaults to English (`enUS`). |
+| `disabled` | `boolean` | `false` | Disables typing and the calendar button. |
+| `invalid` | `boolean` | `false` | Draws the invalid border and marks segments `aria-invalid`. |
+| `required` | `boolean` | `false` | Marks segments `aria-required`. |
+| `size` | `FieldSize` | `"medium"` | Height density matching `TextField`. Defaults to `"medium"`. |
+| `id` | `string` |  | DOM id of the outer segment group. |
+| `aria-label` | `string` |  | Accessible name of the date group when no visible label is associated. |
+| `aria-labelledby` | `string` |  | Id of an external label naming the date group (used by `FormDateInputField`). |
+| `aria-describedby` | `string` |  | Ids of description or error elements describing the date group. |
+| `inputRef` | `Ref<HTMLSpanElement>` |  | Ref attached to the first editable segment for focus-on-error support. |
+| `onBlur` | `(() => void)` |  | Called when focus leaves the date input (including closing the calendar popover). |
+| `className` | `string` |  | Extra classes for the outer input box. |
+
+Tested examples: `stories/patterns/date-input.stories.tsx`
 
 #### DateRangePicker
 
@@ -3209,6 +3390,30 @@ import { Drawer } from "@primecoderin/fast-ui-react";
 
 Tested examples: `stories/patterns/drawer.stories.tsx`
 
+#### EditableText
+
+Inline text that turns into an input when clicked or activated by keyboard. Confirmed with Enter (or Ctrl/Cmd+Enter in `multiline` mode) or on blur; cancelled with Escape, which restores the original value and returns focus to the text button.
+
+```ts
+import { EditableText } from "@primecoderin/fast-ui-react";
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` * | `string` |  | Current confirmed text value. |
+| `onValueChange` * | `(value: string) => void` |  | Called with the updated text when confirmed via Enter or blur. |
+| `editLabel` * | `string` |  | Accessible name of the button that starts editing, e.g. "Edit project title". |
+| `inputLabel` | `string` |  | Accessible name of the input while editing. Defaults to `editLabel`. |
+| `placeholder` | `string` |  | Text displayed when `value` is empty. |
+| `multiline` | `boolean` | `false` | Renders a `<textarea>` when editing; Ctrl/Cmd+Enter confirms, Escape cancels, blur confirms. |
+| `allowEmpty` | `boolean` | `false` | Allows confirming an empty string. When `false` (default), blank edits revert to the previous value. |
+| `disabled` | `boolean` | `false` | Prevents entering edit mode. |
+| `maxLength` | `number` |  | Maximum character length passed to the input or textarea. |
+| `size` | `"small" \| "medium" \| "large"` | `"medium"` | Text and box scale: `"small"`, `"medium"` (default) or `"large"`. |
+| `className` | `string` |  | Extra classes for the display button and edit input. |
+
+Tested examples: `stories/patterns/editable-text.stories.tsx`
+
 #### EmptyState
 
 What a view shows when it has nothing to show: a title, an optional line, an icon and a call to action. It is a status region by default and an alert with `announce="assertive"` for a failure. A status region that appears with its text is often not announced, so where an empty result must be heard as it happens (a search that found nothing), also say so in a region that is already on the page, such as a results count. `variant="inline"` is the compact form for a table's empty row.
@@ -3306,7 +3511,7 @@ import { List } from "@primecoderin/fast-ui-react";
 | --- | --- | --- | --- |
 | `items` * | `readonly ListItem[]` |  |  |
 | `aria-label` * | `string` |  | Accessible name of the list (of the group, when rows can be chosen). |
-| `selection` | `"none" \| "multiple" \| "single"` | `"none"` | Whether rows can be chosen: none (default), one (a choice, like radio buttons), or several (like checkboxes). |
+| `selection` | `"multiple" \| "none" \| "single"` | `"none"` | Whether rows can be chosen: none (default), one (a choice, like radio buttons), or several (like checkboxes). |
 | `value` | `readonly string[]` | `EMPTY_VALUES` | The `id`s of the chosen rows. For `single` it holds one at most. |
 | `onValueChange` | `((value: string[]) => void)` |  | Called with the `id`s of the chosen rows. |
 | `dividers` | `boolean` | `true` | A rule between the rows. |
@@ -3333,6 +3538,37 @@ import { LoadingOverlay } from "@primecoderin/fast-ui-react";
 | `className` | `string` |  | Classes for the outer container (the veil inherits its border radius). |
 
 Tested examples: `stories/patterns/loading-overlay.stories.tsx`
+
+#### MaskedTextField
+
+A text field that formats and constrains input to a pattern such as a card number, postcode or reference code. Accepts both typed characters and formatted pastes cleanly, preserves caret placement during mid-string edits, and exposes `valueMode` to store either the formatted string or the unmasked slot characters. Bound to react-hook-form, it is FormMaskedField.
+
+```ts
+import { MaskedTextField } from "@primecoderin/fast-ui-react";
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `mask` * | `string` |  | Pattern defining valid positions and literal separators: `9` for a digit, `a` for an ASCII letter, `*` for alphanumeric, and `\\` to escape a literal character (e.g. `"9999 9999 9999 9999"` or `"(999) 999-9999"`). |
+| `value` * | `string` |  | Current value: formatted with literals when `valueMode="masked"` (default), or raw slot characters when `"unmasked"`. |
+| `onValueChange` * | `(value: string) => void` |  | Called on each change with the masked or unmasked string according to `valueMode`. |
+| `label` * | `string` |  | The visible label. |
+| `valueMode` | `"masked" \| "unmasked"` | `"masked"` | Whether `value` and `onValueChange` carry the formatted string (`"masked"`, default) or only the raw slot characters (`"unmasked"`). |
+| `placeholderChar` | `string` | `"_"` | Character used for empty slots in the generated placeholder when `placeholder` is omitted. Defaults to `"_"`. |
+| `onComplete` | `((value: string) => void)` |  | Called once every slot in `mask` is filled, receiving the value in the active `valueMode`. |
+| `orientation` | `FieldOrientation` |  | Label above the control (default) or beside it. |
+| `size` | `FieldSize` | `"medium"` | Control height density. |
+| `inputRef` | `Ref<HTMLInputElement>` |  | Ref forwarded to the underlying `<input>`. |
+| `invalid` | `boolean` | `false` | Marks the field invalid without a message to show. |
+| `required` | `boolean` |  |  |
+| `contentBefore` | `ReactNode` |  | Content inside the box, before and after the text. Decorative icons, units. |
+| `hint` | `string` |  |  |
+| `errorMessage` | `string` |  | The validation message, in the user's language: shown in red under the field, which it marks invalid. |
+| `successMessage` | `string` |  | Shown in green, with a check, while the field is valid: a confirmation such as "Name is available". The caller decides when it applies; FormTextField shows it once the field has been left with a valid value. |
+| `contentAfter` | `ReactNode` |  |  |
+| `hideLabel` | `boolean` | `false` | Keep the label out of the layout and give it to assistive technology only. For inputs whose meaning is clear from a placeholder or their neighbours. |
+
+Tested examples: `stories/patterns/masked-text-field.stories.tsx`
 
 #### MentionsInput
 
@@ -3395,6 +3631,28 @@ import { MenubarMenu } from "@primecoderin/fast-ui-react";
 | `label` * | `string` |  | The button on the bar that opens the menu. |
 | `children` * | `ReactNode` |  | The menu's items: MenuItem, MenuSeparator, MenuSubmenu and the rest of Menu's parts. |
 
+
+#### MonthPicker
+
+A 12-month grid for choosing a billing month or report period (`"yyyy-MM"`). Arrow keys move across months and wrap between years (mirrored in right-to-left), Page Up and Page Down step years, and Home and End jump to January and December.
+
+```ts
+import { MonthPicker } from "@primecoderin/fast-ui-react";
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` * | `string` |  | Selected month in `"yyyy-MM"` format (e.g. `"2026-10"`), or `""` for none. |
+| `onValueChange` * | `(value: string) => void` |  | Called with the chosen `"yyyy-MM"` string. |
+| `min` | `string` |  | Earliest selectable month (`"yyyy-MM"` or `"yyyy-MM-dd"`). Earlier months are disabled. |
+| `max` | `string` |  | Latest selectable month (`"yyyy-MM"` or `"yyyy-MM-dd"`). Later months are disabled. |
+| `defaultYear` | `number` |  | Initial year shown when `value` is empty. Defaults to the current year in the browser. |
+| `locale` | `Locale` | `enUS` | date-fns locale used for month names. Defaults to English (`enUS`). |
+| `labels` | `MonthPickerLabels` | `ENGLISH_MONTH_PICKER_LABELS` | Accessible names for the previous/next year buttons. Defaults to English. |
+| `aria-label` | `string` |  | Accessible name of the picker group, e.g. "Billing month". |
+| `className` | `string` |  | Extra classes for the outer box. |
+
+Tested examples: `stories/patterns/month-picker.stories.tsx`
 
 #### MultiSelect
 
@@ -3598,7 +3856,7 @@ import { RadioGroupField } from "@primecoderin/fast-ui-react";
 | `required` | `boolean` | `false` |  |
 | `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
 | `orientation` | `FieldOrientation` | `"vertical"` | Label above the group (default) or in a column beside it. |
-| `layout` | `"vertical" \| "horizontal"` | `"vertical"` | Lay the options out in a column (default) or a row. |
+| `layout` | `"horizontal" \| "vertical"` | `"vertical"` | Lay the options out in a column (default) or a row. |
 | `onBlur` | `(() => void)` |  | An option was left. |
 | `inputRef` | `Ref<HTMLInputElement>` |  | The group's hidden input, e.g. for a form library to focus the first invalid field. |
 
@@ -3616,7 +3874,7 @@ import { ResizablePanels } from "@primecoderin/fast-ui-react";
 | --- | --- | --- | --- |
 | `panels` * | `readonly ResizablePanel[]` |  |  |
 | `labels` * | `ResizablePanelsLabels` |  | Every text it shows or announces, in the user's language (the library has no built-in text). |
-| `orientation` | `"vertical" \| "horizontal"` | `"horizontal"` | Side by side (default) or one above the other. |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Side by side (default) or one above the other. |
 | `sizes` | `readonly number[]` |  | The sizes in percent, one for each panel, adding up to 100. Leave it out to let the panels keep their own. |
 | `onSizesChange` | `((sizes: number[]) => void)` |  | Called with the sizes as a divider moves. |
 | `aria-label` | `string` |  | What the panels are, e.g. "Mail". A group's name. |
@@ -3768,7 +4026,7 @@ import { Stepper } from "@primecoderin/fast-ui-react";
 | `current` * | `number` |  | The index of the step the person is on: those before it are done, those after it are ahead. |
 | `labels` * | `StepperLabels` |  | Every text it shows or announces, in the user's language (the library has no built-in text). |
 | `aria-label` * | `string` |  | Accessible name of the list, e.g. "Checkout progress". |
-| `orientation` | `"vertical" \| "horizontal"` | `"horizontal"` | A row (default) or a column. |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | A row (default) or a column. |
 | `onStepClick` | `((index: number) => void)` |  | Makes the steps that are done buttons, so the person can go back to one. Called with its index. |
 | `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
 
@@ -3871,7 +4129,7 @@ import { TextAreaField } from "@primecoderin/fast-ui-react";
 | `rows` | `number` |  |  |
 | `autoComplete` | `string` |  |  |
 | `size` | `FieldSize` | `"medium"` | "small" is the compact density. |
-| `resize` | `"none" \| "vertical" \| "horizontal" \| "both"` | `"vertical"` | Which way the user can drag the corner to resize. Defaults to vertical. |
+| `resize` | `"horizontal" \| "vertical" \| "none" \| "both"` | `"vertical"` | Which way the user can drag the corner to resize. Defaults to vertical. |
 | `orientation` | `FieldOrientation` |  | Label above the control (default) or in a column beside it. |
 | `onBlur` | `(() => void)` |  | The text area was left. |
 | `inputRef` | `Ref<HTMLTextAreaElement>` |  | The `<textarea>`, e.g. for a form library to focus the first invalid field. |
@@ -3907,6 +4165,39 @@ import { TextField } from "@primecoderin/fast-ui-react";
 
 Tested examples: `stories/patterns/form-fields/text-field.stories.tsx`
 
+#### TimeInput
+
+A keyboard-editable time input in 24-hour or 12-hour (AM/PM) format with optional seconds and an optional slider popover. Always stores its value as 24-hour wall-clock text (`"HH:mm"` or `"HH:mm:ss"`), matching `DateTimePicker`. Bound to react-hook-form, it is FormTimeInputField.
+
+```ts
+import { TimeInput } from "@primecoderin/fast-ui-react";
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` * | `string` |  | Selected time in 24-hour wall-clock text: `"HH:mm"` (or `"HH:mm:ss"` with `showSeconds`), or `""` for none. |
+| `onValueChange` * | `(value: string) => void` |  | Called with `"HH:mm"` (or `"HH:mm:ss"`) when complete, or `""` when cleared/incomplete. |
+| `hourCycle` | `TimeHourCycle` | `24` | Display in 24-hour (`24`, default) or 12-hour (`12`, with AM/PM segment) format. Stored value stays 24-hour. |
+| `showSeconds` | `boolean` | `false` | Include a seconds segment (`"HH:mm:ss"`). Defaults to `false`. |
+| `min` | `string` |  | Earliest allowed time in 24-hour format (e.g. `"09:00"`). |
+| `max` | `string` |  | Latest allowed time in 24-hour format (e.g. `"17:30"`). |
+| `showSliders` | `boolean` | `true` | Offer a clock button opening `TimeSliders` in a popover. Defaults to `true`. |
+| `clearable` | `boolean` | `false` | Show a clear button when any segment has a value. Defaults to `false`. |
+| `labels` | `TimeInputLabels` | `ENGLISH_TIME_INPUT_LABELS` | Localized labels and placeholders. Defaults to English. |
+| `disabled` | `boolean` | `false` | Disables typing and the sliders button. |
+| `invalid` | `boolean` | `false` | Draws the invalid border and marks segments `aria-invalid`. |
+| `required` | `boolean` | `false` | Marks segments `aria-required`. |
+| `size` | `FieldSize` | `"medium"` | Height density matching `TextField`. Defaults to `"medium"`. |
+| `id` | `string` |  | DOM id of the outer segment group. |
+| `aria-label` | `string` |  | Accessible name of the time group when no visible label is associated. |
+| `aria-labelledby` | `string` |  | Id of an external label naming the time group (used by `FormTimeInputField`). |
+| `aria-describedby` | `string` |  | Ids of description or error elements describing the time group. |
+| `inputRef` | `Ref<HTMLSpanElement>` |  | Ref attached to the first editable segment for focus-on-error support. |
+| `onBlur` | `(() => void)` |  | Called when focus leaves the time input (including closing the sliders popover). |
+| `className` | `string` |  | Extra classes for the outer input box. |
+
+Tested examples: `stories/patterns/time-input.stories.tsx`
+
 #### Timeline
 
 Events in the order they happened, joined by a line, each with a dot, a title, the time and a description. An ordered list, so a screen reader counts the events. The caller sorts the events.
@@ -3935,7 +4226,7 @@ import { Toolbar } from "@primecoderin/fast-ui-react";
 | --- | --- | --- | --- |
 | `children` * | `ReactNode` |  | The content. |
 | `aria-label` * | `string` |  | Accessible name of the toolbar, e.g. "Text formatting". |
-| `orientation` | `"vertical" \| "horizontal"` | `"horizontal"` | A row (default) or a column. |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | A row (default) or a column. |
 | `className` | `string` |  | Extra classes on the root element, merged last so they win over the defaults. |
 
 Tested examples: `stories/patterns/toolbar.stories.tsx`
@@ -4060,6 +4351,27 @@ import { TreeView } from "@primecoderin/fast-ui-react";
 
 Tested examples: `stories/patterns/tree-view.stories.tsx`
 
+#### YearPicker
+
+A decade grid for choosing a year. Arrow keys step years (mirrored in right-to-left), Page Up and Page Down step decades, and Home and End jump to the first and last years of the visible decade.
+
+```ts
+import { YearPicker } from "@primecoderin/fast-ui-react";
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` * | `number \| null` |  | Selected four-digit year (e.g. `2026`), or `null` for none. |
+| `onValueChange` * | `(value: number) => void` |  | Called with the chosen year. |
+| `min` | `number` |  | Earliest selectable year (inclusive). |
+| `max` | `number` |  | Latest selectable year (inclusive). |
+| `defaultYear` | `number` |  | Any year within the decade to show initially when `value` is `null`. Defaults to the current year in the browser. |
+| `labels` | `YearPickerLabels` | `ENGLISH_YEAR_PICKER_LABELS` | Accessible names for the previous/next decade buttons. Defaults to English. |
+| `aria-label` | `string` |  | Accessible name of the picker group, e.g. "Fiscal year". |
+| `className` | `string` |  | Extra classes for the outer box. |
+
+Tested examples: `stories/patterns/year-picker.stories.tsx`
+
 ## Form fields bound to react-hook-form: `@primecoderin/fast-ui-react/forms`
 
 ### Patterns
@@ -4091,6 +4403,33 @@ import { FormAutocompleteField } from "@primecoderin/fast-ui-react/forms";
 | `contentBefore` | `ReactNode` |  | A decorative icon at the start of the box. |
 
 Tested examples: `stories/patterns/form-fields/form-autocomplete-field.stories.tsx`
+
+#### FormCardChoiceField
+
+A CardChoice in a field, bound to react-hook-form. Holds a `string` by default or `string[]` when `multiple` is true.
+
+```ts
+import { FormCardChoiceField } from "@primecoderin/fast-ui-react/forms";
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `control` * | `Control<TValues>` |  | Control returned by `useForm()`. |
+| `name` * | `Path<TValues>` |  | Path to the `string` (single) or `string[]` (`multiple`) field. |
+| `label` * | `string` |  | Visible field label. |
+| `options` * | `readonly CardChoiceOption[]` |  | Selectable card options, in display order. |
+| `multiple` | `boolean` | `false` | Allow choosing multiple cards (`string[]` value) instead of one (`string` value). Defaults to `false`. |
+| `columns` | `1 \| 3 \| 2` | `1` | Grid columns on wider screens (`1`, `2`, or `3`). Defaults to `1`. |
+| `hint` | `string` |  | Optional helper text shown beneath the cards. |
+| `required` | `boolean` |  | Displays the required indicator and sets `aria-required`. |
+| `disabled` | `boolean` | `false` | Disables all card options. |
+| `orientation` | `FieldOrientation` |  | Label above the control (default) or in a column beside it. |
+| `hideLabel` | `boolean` | `false` | Keep the label for assistive technology only. |
+| `rules` | `Omit<RegisterOptions<TValues, Path<TValues>>, "disabled" \| "valueAsNumber" \| "valueAsDate" \| "setValueAs">` |  | react-hook-form validation rules for forms without a schema resolver. |
+| `formatError` | `((message: string) => string)` |  | Turns a stored schema message (an i18n key) into display text. |
+| `className` | `string` |  | Extra classes for the card grid. |
+
+Tested examples: `stories/patterns/form-fields/form-card-choice-field.stories.tsx`
 
 #### FormCascaderField
 
@@ -4141,6 +4480,59 @@ import { FormCheckboxField } from "@primecoderin/fast-ui-react/forms";
 | `hint` | `string` |  |  |
 
 Tested examples: `stories/patterns/form-fields/form-checkbox-field.stories.tsx`
+
+#### FormCheckboxGroupField
+
+A CheckboxGroupField bound to react-hook-form. The field value is an array of checked option `value`s.
+
+```ts
+import { FormCheckboxGroupField } from "@primecoderin/fast-ui-react/forms";
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `control` * | `Control<TValues>` |  | Control returned by `useForm()`. |
+| `name` * | `Path<TValues>` |  | Path to the `string[]` field holding checked option values. |
+| `label` * | `string` |  | Legend naming the checkbox group. |
+| `options` * | `readonly CheckboxOption[]` |  | Checkboxes to display, in order. |
+| `rules` | `Omit<RegisterOptions<TValues, Path<TValues>>, "disabled" \| "valueAsNumber" \| "valueAsDate" \| "setValueAs">` |  | react-hook-form validation rules for forms without a schema resolver. |
+| `formatError` | `((message: string) => string)` |  | Turns a stored schema message (an i18n key) into display text. |
+| `size` | `"medium" \| "large"` | `"medium"` | `"medium"` (17px, default) or `"large"` (20px) checkbox size. |
+| `disabled` | `boolean` | `false` | Disables every checkbox in the group. |
+| `orientation` | `FieldOrientation` | `"vertical"` | Label above the group (default) or in a column beside it. |
+| `required` | `boolean` | `false` | Displays the required indicator beside the legend. |
+| `hint` | `string` |  | Help text shown beneath the group. |
+| `layout` | `"horizontal" \| "vertical"` | `"vertical"` | Arrange checkboxes vertically (default) or wrapping horizontally. |
+
+Tested examples: `stories/patterns/form-fields/form-checkbox-group-field.stories.tsx`
+
+#### FormChipGroupField
+
+A ChipGroup in a field, bound to a react-hook-form `string[]` field.
+
+```ts
+import { FormChipGroupField } from "@primecoderin/fast-ui-react/forms";
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `control` * | `Control<TValues>` |  | Control returned by `useForm()`. |
+| `name` * | `Path<TValues>` |  | Path to the `string[]` field holding selected chip values. |
+| `label` * | `string` |  | Visible field label. |
+| `items` * | `readonly ChipGroupItem[]` |  | Chips to render, in order. |
+| `hint` | `string` |  | Optional helper text shown beneath the chips. |
+| `required` | `boolean` |  | Displays the required asterisk beside the label. |
+| `orientation` | `FieldOrientation` |  | Label above the control (default) or in a column beside it. |
+| `hideLabel` | `boolean` | `false` | Keep the label for assistive technology only. |
+| `rules` | `Omit<RegisterOptions<TValues, Path<TValues>>, "disabled" \| "valueAsNumber" \| "valueAsDate" \| "setValueAs">` |  | react-hook-form validation rules for forms without a schema resolver. |
+| `formatError` | `((message: string) => string)` |  | Turns a stored schema message (an i18n key) into display text. |
+| `className` | `string` |  | Classes for the wrapping container. |
+| `size` | `"small" \| "medium"` |  | `"small"` (28px) or `"medium"` (34px, default). |
+| `disabled` | `boolean` | `false` | Disables every chip in the group. |
+| `showCheck` | `boolean` |  | Shows a check mark inside selected chips that do not pass their own `icon`. Defaults to `true`. |
+| `multiple` | `boolean` |  | Allow selecting several chips at once; otherwise selecting one deselects the rest. Defaults to `false`. |
+
+Tested examples: `stories/patterns/form-fields/form-chip-group-field.stories.tsx`
 
 #### FormColorField
 
@@ -4196,6 +4588,38 @@ import { FormComboboxField } from "@primecoderin/fast-ui-react/forms";
 | `contentBefore` | `ReactNode` |  | A decorative icon at the start of the box. |
 
 Tested examples: `stories/patterns/form-fields/form-combobox-field.stories.tsx`
+
+#### FormDateInputField
+
+A DateInput in a field, bound to a react-hook-form field holding `"yyyy-MM-dd"` (or `""`).
+
+```ts
+import { FormDateInputField } from "@primecoderin/fast-ui-react/forms";
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `control` * | `Control<TValues>` |  | Control returned by `useForm()`. |
+| `name` * | `Path<TValues>` |  | Path to the string field holding `"yyyy-MM-dd"` (or `""`). |
+| `label` * | `string` |  | Visible field label. |
+| `hint` | `string` |  | Optional helper text shown beneath the input. |
+| `orientation` | `FieldOrientation` |  | Label above the control (default) or in a column beside it. |
+| `hideLabel` | `boolean` | `false` | Keep the label for assistive technology only. |
+| `rules` | `Omit<RegisterOptions<TValues, Path<TValues>>, "disabled" \| "valueAsNumber" \| "valueAsDate" \| "setValueAs">` |  | react-hook-form validation rules for forms without a schema resolver. |
+| `formatError` | `((message: string) => string)` |  | Turns a stored schema message (an i18n key) into display text. |
+| `className` | `string` |  | Extra classes for the outer input box. |
+| `size` | `FieldSize` | `"medium"` | Height density matching `TextField`. Defaults to `"medium"`. |
+| `max` | `string` |  | Latest allowed date (`"yyyy-MM-dd"`). |
+| `disabled` | `boolean` | `false` | Disables typing and the calendar button. |
+| `labels` | `DateInputLabels` |  | Localized segment names, placeholders and button labels. Defaults to English. |
+| `min` | `string` |  | Earliest allowed date (`"yyyy-MM-dd"`). |
+| `clearable` | `boolean` |  | Show a clear button when any segment has a value. Defaults to `false`. |
+| `locale` | `Locale` |  | date-fns locale passed to the calendar popup. Defaults to English (`enUS`). |
+| `required` | `boolean` |  | Marks segments `aria-required`. |
+| `order` | `DateOrder` |  | Display order of the typed segments: `"dmy"` (default, dd/mm/yyyy), `"mdy"` or `"ymd"`. |
+| `showCalendar` | `boolean` |  | Show a calendar button that opens an inline `Calendar` popup. Defaults to `true`. |
+
+Tested examples: `stories/patterns/form-fields/form-date-input-field.stories.tsx`
 
 #### FormDateRangeField
 
@@ -4284,16 +4708,46 @@ import { FormFileUploadField } from "@primecoderin/fast-ui-react/forms";
 | `rules` | `Omit<RegisterOptions<TValues, Path<TValues>>, "disabled" \| "valueAsNumber" \| "valueAsDate" \| "setValueAs">` |  | react-hook-form validation rules, for forms that do not use a schema resolver. |
 | `formatError` | `((message: string) => string)` |  | Turns a stored schema message (an i18n key) into display text. |
 | `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
+| `multiple` | `boolean` |  | Let several files be chosen. Otherwise a new choice replaces the one before, and of several files dropped at once the first that passes is taken and the others are reported to `onReject` as `count`. |
 | `description` | `string` |  | A line in the drop area under the button: the limits, e.g. "PNG or JPG, up to 5 MB". |
 | `locale` | `string` |  | The locale that writes the sizes, a BCP 47 tag. If omitted, the runtime's default locale (the browser's, or the server's when rendered there), not the page's `lang`. |
 | `accept` | `string` |  | The kinds of file it takes, as the file input writes them: `"image/*,.pdf"`. Anything if omitted. |
-| `multiple` | `boolean` |  | Let several files be chosen. Otherwise a new choice replaces the one before, and of several files dropped at once the first that passes is taken and the others are reported to `onReject` as `count`. |
 | `maxSize` | `number` |  | The largest a file may be, in bytes. |
 | `maxFiles` | `number` |  | The most files the list takes. |
 | `onReject` | `((rejections: FileUploadRejection[]) => void)` |  | Called with the files that were not added and why, so the app can tell the person in its own words. The files that were fine are added regardless. |
 | `statuses` | `ReadonlyMap<File, FileUploadStatus>` |  | Progress and errors of the files, by file: the app sets them as it sends them. |
 
 Tested examples: `stories/patterns/form-fields/form-file-upload-field.stories.tsx`
+
+#### FormMaskedField
+
+A MaskedTextField bound to react-hook-form, with consistent validation error and success display.
+
+```ts
+import { FormMaskedField } from "@primecoderin/fast-ui-react/forms";
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `control` * | `Control<TValues>` |  | Control returned by `useForm()`. |
+| `name` * | `Path<TValues>` |  | Path to the string field holding the masked (or unmasked, with `valueMode="unmasked"`) value. |
+| `label` * | `string` |  | The visible label. |
+| `mask` * | `string` |  | Pattern defining valid positions and literal separators: `9` for a digit, `a` for an ASCII letter, `*` for alphanumeric, and `\\` to escape a literal character (e.g. `"9999 9999 9999 9999"` or `"(999) 999-9999"`). |
+| `successMessage` | `string` |  | Shown in green once the field has been left with a valid non-empty value. |
+| `rules` | `Omit<RegisterOptions<TValues, Path<TValues>>, "disabled" \| "valueAsNumber" \| "valueAsDate" \| "setValueAs">` |  | react-hook-form validation rules for forms without a schema resolver. |
+| `formatError` | `((message: string) => string)` |  | Turns a stored schema message (an i18n key) into display text. |
+| `size` | `FieldSize` | `"medium"` | Control height density. |
+| `orientation` | `FieldOrientation` |  | Label above the control (default) or beside it. |
+| `required` | `boolean` |  |  |
+| `contentBefore` | `ReactNode` |  | Content inside the box, before and after the text. Decorative icons, units. |
+| `hint` | `string` |  |  |
+| `contentAfter` | `ReactNode` |  |  |
+| `hideLabel` | `boolean` | `false` | Keep the label out of the layout and give it to assistive technology only. For inputs whose meaning is clear from a placeholder or their neighbours. |
+| `valueMode` | `"masked" \| "unmasked"` |  | Whether `value` and `onValueChange` carry the formatted string (`"masked"`, default) or only the raw slot characters (`"unmasked"`). |
+| `placeholderChar` | `string` |  | Character used for empty slots in the generated placeholder when `placeholder` is omitted. Defaults to `"_"`. |
+| `onComplete` | `((value: string) => void)` |  | Called once every slot in `mask` is filled, receiving the value in the active `valueMode`. |
+
+Tested examples: `stories/patterns/form-fields/form-masked-field.stories.tsx`
 
 #### FormMentionsField
 
@@ -4405,10 +4859,10 @@ import { FormPhoneField } from "@primecoderin/fast-ui-react/forms";
 | `formatError` | `((message: string) => string)` |  | Turns a stored schema message (an i18n key) into display text. |
 | `size` | `FieldSize` | `"medium"` |  |
 | `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
+| `orientation` | `FieldOrientation` |  |  |
 | `placeholder` | `string` |  |  |
 | `required` | `boolean` |  |  |
 | `hint` | `string` |  |  |
-| `orientation` | `FieldOrientation` |  |  |
 | `maxDigits` | `number` | `13` | The most digits the number takes. |
 
 Tested examples: `stories/patterns/form-fields/form-phone-field.stories.tsx`
@@ -4430,10 +4884,10 @@ import { FormRadioGroupField } from "@primecoderin/fast-ui-react/forms";
 | `rules` | `Omit<RegisterOptions<TValues, Path<TValues>>, "disabled" \| "valueAsNumber" \| "valueAsDate" \| "setValueAs">` |  | react-hook-form validation rules, for forms that do not use a schema resolver (e.g. `{ required: "namespace:key" }`): the message is shown as the field's error, through `formatError`. |
 | `formatError` | `((message: string) => string)` |  | Turns a stored schema message (an i18n key) into display text. |
 | `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
+| `orientation` | `FieldOrientation` | `"vertical"` | Label above the group (default) or in a column beside it. |
 | `required` | `boolean` | `false` |  |
 | `hint` | `string` |  |  |
-| `orientation` | `FieldOrientation` | `"vertical"` | Label above the group (default) or in a column beside it. |
-| `layout` | `"vertical" \| "horizontal"` | `"vertical"` | Lay the options out in a column (default) or a row. |
+| `layout` | `"horizontal" \| "vertical"` | `"vertical"` | Lay the options out in a column (default) or a row. |
 
 Tested examples: `stories/patterns/form-fields/form-radio-group-field.stories.tsx`
 
@@ -4481,11 +4935,11 @@ import { FormSelectField } from "@primecoderin/fast-ui-react/forms";
 | `formatError` | `((message: string) => string)` |  | Turns a stored schema message (an i18n key) into display text. |
 | `size` | `FieldSize` | `"medium"` | "small" is the compact density. |
 | `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
+| `orientation` | `FieldOrientation` |  | Label above the control (default) or in a column beside it. |
 | `placeholder` | `string` |  |  |
 | `required` | `boolean` |  |  |
 | `contentBefore` | `ReactNode` |  | A decorative icon at the start of the box. |
 | `hint` | `string` |  |  |
-| `orientation` | `FieldOrientation` |  | Label above the control (default) or in a column beside it. |
 | `hideLabel` | `boolean` | `false` | Keep the label for assistive technology only, e.g. a select in a table row. |
 
 Tested examples: `stories/patterns/form-fields/form-select-field.stories.tsx`
@@ -4585,14 +5039,14 @@ import { FormTextAreaField } from "@primecoderin/fast-ui-react/forms";
 | `formatError` | `((message: string) => string)` |  | Turns a stored schema message (an i18n key) into display text. |
 | `size` | `FieldSize` | `"medium"` | "small" is the compact density. |
 | `disabled` | `boolean` | `false` | Not interactive, and shown as disabled. |
+| `orientation` | `FieldOrientation` |  | Label above the control (default) or in a column beside it. |
 | `rows` | `number` |  |  |
 | `placeholder` | `string` |  |  |
 | `required` | `boolean` |  |  |
 | `autoComplete` | `string` |  |  |
 | `maxLength` | `number` |  |  |
 | `hint` | `string` |  |  |
-| `orientation` | `FieldOrientation` |  | Label above the control (default) or in a column beside it. |
-| `resize` | `"none" \| "vertical" \| "horizontal" \| "both"` | `"vertical"` | Which way the user can drag the corner to resize. Defaults to vertical. |
+| `resize` | `"horizontal" \| "vertical" \| "none" \| "both"` | `"vertical"` | Which way the user can drag the corner to resize. Defaults to vertical. |
 
 Tested examples: `stories/patterns/form-fields/form-text-area-field.stories.tsx`
 
@@ -4613,16 +5067,48 @@ import { FormTextField } from "@primecoderin/fast-ui-react/forms";
 | `rules` | `Omit<RegisterOptions<TValues, Path<TValues>>, "disabled" \| "valueAsNumber" \| "valueAsDate" \| "setValueAs">` |  | react-hook-form validation rules, for forms that do not use a schema resolver (e.g. `{ required: "namespace:key" }`). |
 | `formatError` | `((message: string) => string)` |  | Validation messages are i18n keys. This turns the stored message into display text; without it the message is shown as is. |
 | `size` | `FieldSize` | `"medium"` | "small" is the compact density; "large" is for sign-in style screens. |
+| `orientation` | `FieldOrientation` |  | Label above the control (default) or in a column beside it. |
 | `required` | `boolean` |  |  |
 | `contentBefore` | `ReactNode` |  | Content inside the box, before and after the text. Decorative icons, units. |
 | `hint` | `string` |  |  |
 | `acceptInput` | `((value: string) => boolean)` |  | Keystroke filter: a change is ignored when this returns false for the new value, so the field never holds invalid text (e.g. numeric masks). |
 | `passwordToggleLabels` | `PasswordToggleLabels` |  | Adds a show/hide button when type is "password". Texts come from the caller. |
 | `contentAfter` | `ReactNode` |  |  |
-| `orientation` | `FieldOrientation` |  | Label above the control (default) or in a column beside it. |
 | `hideLabel` | `boolean` | `false` | Keep the label out of the layout and give it to assistive technology only. For inputs whose meaning is clear from a placeholder or their neighbours. |
 
 Tested examples: `stories/patterns/form-fields/form-text-field.stories.tsx`
+
+#### FormTimeInputField
+
+A TimeInput in a field, bound to a react-hook-form field holding `"HH:mm"` (or `"HH:mm:ss"`).
+
+```ts
+import { FormTimeInputField } from "@primecoderin/fast-ui-react/forms";
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `control` * | `Control<TValues>` |  | Control returned by `useForm()`. |
+| `name` * | `Path<TValues>` |  | Path to the string field holding `"HH:mm"` (or `"HH:mm:ss"` with `showSeconds`). |
+| `label` * | `string` |  | Visible field label. |
+| `hint` | `string` |  | Optional helper text shown beneath the input. |
+| `orientation` | `FieldOrientation` |  | Label above the control (default) or in a column beside it. |
+| `hideLabel` | `boolean` | `false` | Keep the label for assistive technology only. |
+| `rules` | `Omit<RegisterOptions<TValues, Path<TValues>>, "disabled" \| "valueAsNumber" \| "valueAsDate" \| "setValueAs">` |  | react-hook-form validation rules for forms without a schema resolver. |
+| `formatError` | `((message: string) => string)` |  | Turns a stored schema message (an i18n key) into display text. |
+| `className` | `string` |  | Extra classes for the outer input box. |
+| `size` | `FieldSize` | `"medium"` | Height density matching `TextField`. Defaults to `"medium"`. |
+| `max` | `string` |  | Latest allowed time in 24-hour format (e.g. `"17:30"`). |
+| `disabled` | `boolean` | `false` | Disables typing and the sliders button. |
+| `labels` | `TimeInputLabels` |  | Localized labels and placeholders. Defaults to English. |
+| `showSeconds` | `boolean` |  | Include a seconds segment (`"HH:mm:ss"`). Defaults to `false`. |
+| `min` | `string` |  | Earliest allowed time in 24-hour format (e.g. `"09:00"`). |
+| `clearable` | `boolean` |  | Show a clear button when any segment has a value. Defaults to `false`. |
+| `required` | `boolean` |  | Marks segments `aria-required`. |
+| `hourCycle` | `TimeHourCycle` |  | Display in 24-hour (`24`, default) or 12-hour (`12`, with AM/PM segment) format. Stored value stays 24-hour. |
+| `showSliders` | `boolean` |  | Offer a clock button opening `TimeSliders` in a popover. Defaults to `true`. |
+
+Tested examples: `stories/patterns/form-fields/form-time-input-field.stories.tsx`
 
 #### FormTransferListField
 
@@ -4885,6 +5371,7 @@ Tested examples: `stories/patterns/form-fields/form-rich-text-field.stories.tsx`
 
 | Export | Kind | Entry | What it is |
 | --- | --- | --- | --- |
+| `applyMask` | function | `main` | Formats `input` against `pattern`, accepting either raw slot characters or already-formatted text (such as a paste). |
 | `applyTenantBranding` | function | `main` | Applies a tenant's branding to the page, or restores the default teal when given `null`. |
 | `applyTheme` | function | `main` | Applies a theme to the page, or removes the one applied when given `null`. |
 | `applyThemeMode` | function | `main` | Applies a theme to the page. |
@@ -4893,7 +5380,11 @@ Tested examples: `stories/patterns/form-fields/form-rich-text-field.stories.tsx`
 | `cn` | function | `main` | Joins class names and resolves Tailwind conflicts, the later one winning: `cn("px-4 py-2", isCompact && "px-2", className)`. |
 | `createTheme` | function | `main` | Makes a theme: the primary colour (`branding`) and any of the design tokens, for both themes or for one. |
 | `createTooltipGroup` | function | `main` | Many triggers, one tooltip: for a table of metrics where every figure explains itself on hover and a tooltip each would mean hundreds of them. |
+| `ENGLISH_DATE_INPUT_LABELS` | constant | `main` |  |
+| `ENGLISH_MONTH_PICKER_LABELS` | constant | `main` |  |
 | `ENGLISH_RANGE_LABELS` | constant | `main` | The texts used when a picker is given none. |
+| `ENGLISH_TIME_INPUT_LABELS` | constant | `main` |  |
+| `ENGLISH_YEAR_PICKER_LABELS` | constant | `main` |  |
 | `FAST_ICONS` | constant | `main` | The shared icons of the design foundation, grouped by common navigation, actions and status roles. |
 | `fieldControl` | function | `main` | The box around a text input, a text area or a select trigger. |
 | `fieldInput` | constant | `main` | The `<input>` inside a control box: no chrome of its own, it fills the box. |
@@ -4904,6 +5395,7 @@ Tested examples: `stories/patterns/form-fields/form-rich-text-field.stories.tsx`
 | `hexToHsv` | function | `main` | The hue, saturation and brightness of a hex colour; null if `hex` is not one. |
 | `hsvToHex` | function | `main` | The hex colour ("#rrggbb") of a hue, saturation and brightness; each is kept within its range. |
 | `joinPhone` | function | `main` | Joins a calling code ("+972") and the digits ("541234567") into E.164: "+972541234567". |
+| `maskPlaceholder` | function | `main` | Builds a locale-neutral placeholder string from `pattern`, e.g. `"9999 9999"` -> `"____ ____"`. |
 | `matchesAccept` | function | `main` | Whether a file matches an `accept` list as the file input writes it: extensions (".png"), exact types ("image/png") and wildcards ("image/*"), separated by commas. |
 | `parseHex` | function | `main` | A hex colour written the way it is stored: "#rrggbb" in lower case, from "#6D28D9", "6d28d9", "#6d2" (each digit doubled) or "6d2". |
 | `QRCode` | function | `main` | A QR code for a link or a short text, drawn as SVG (crisp at any size and in print). |

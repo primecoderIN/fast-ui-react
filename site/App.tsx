@@ -343,7 +343,7 @@ export function App() {
                 <code className="rounded-sm bg-subtle px-1.5 py-0.5 font-mono text-body-sm text-fg">
                   {PACKAGE_NAME}
                 </code>{" "}
-                pairs <strong>Base UI</strong> accessibility with <strong>Tailwind CSS 4</strong> static tokens — 145
+                pairs <strong>Base UI</strong> accessibility with <strong>Tailwind CSS 4</strong> static tokens — 163
                 components and patterns, forms, charts, rich text editing, Light/Dark/RTL testing, runtime multi-tenant
                 branding, and built-in MCP + <code className="font-mono text-body-sm text-fg">llms.txt</code> docs.
               </p>
@@ -382,7 +382,7 @@ export function App() {
               <div className="mt-12 w-full text-start">
                 <StatGroup aria-label="Package highlights" variant="strip" className="shadow-card">
                   <Stat
-                    value="145"
+                    value="163"
                     label="Components & patterns"
                     description="Forms, tables, overlays, charts & editor"
                   />
@@ -552,7 +552,7 @@ export function App() {
             </Container>
           </section>
 
-          {/* 145 Components Catalogue */}
+          {/* 163 Components Catalogue */}
           <section
             id="components"
             aria-labelledby="components-heading"
@@ -565,7 +565,7 @@ export function App() {
                     Complete Component Library
                   </span>
                   <h2 id="components-heading" className="text-h2 text-fg">
-                    145 components, patterns &amp; guides
+                    163 components, patterns &amp; guides
                   </h2>
                   <p className="text-body-lg text-fg-secondary">
                     Jump straight to any component&apos;s interactive Storybook page with live props controls, keyboard
@@ -849,7 +849,7 @@ export function App() {
                     </div>
                     <h2 className="text-h2 text-white">Ready to explore every component in action?</h2>
                     <p className="mt-2 text-body-lg text-white/85">
-                      Inspect all 145 components and 21 guides in Storybook — toggle light, dark, and RTL right in the
+                      Inspect all 163 components and 21 guides in Storybook — toggle light, dark, and RTL right in the
                       toolbar.
                     </p>
                   </div>

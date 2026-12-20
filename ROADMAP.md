@@ -1,6 +1,6 @@
 # fast-ui roadmap
 
-**Status:** phases 0 to 7 done; documentation overhauled (pending items in its section below); phases 8 and 9 planned (from a second comparison, below); phase 10 optional. Agreed on
+**Status:** phases 0 to 8 done; documentation overhauled (pending items in its section below); phase 9 planned (from a second comparison, below); phase 10 optional. Agreed on
 27 November 2026. One commit per phase, on `master`.
 
 **Scope:** fast-ui will get every component that other React libraries have and it lacks, from a comparison with 12 of
@@ -15,13 +15,13 @@ from the libraries' sites; how their components behave was not tested.
 
 ## In numbers
 
-|                                                      | Count                                                                  |
-| ---------------------------------------------------- | ---------------------------------------------------------------------- |
-| New components                                       | **68** done, 19 planned (phases 8 to 9)                                |
-| New fields bound to react-hook-form (`/forms` entry) | **14** done, 6 planned                                                 |
-| Existing form fields rebuilt on the new plain fields | 7 (their API does not change)                                          |
-| Existing components extended                         | 2 (`Menu`: submenus/checkbox/radio/link items; `ProgressBar`: `value`) |
-| Exports                                              | about 40 at the start; 128 after phase 6; 145 components after phase 7 |
+|                                                      | Count                                                                                                |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| New components                                       | **78** done, 9 planned (phase 9)                                                                     |
+| New fields bound to react-hook-form (`/forms` entry) | **20** done, 0 planned                                                                               |
+| Existing form fields rebuilt on the new plain fields | 7 (their API does not change)                                                                        |
+| Existing components extended                         | 2 (`Menu`: submenus/checkbox/radio/link items; `ProgressBar`: `value`)                               |
+| Exports                                              | about 40 at the start; 128 after phase 6; 145 components after phase 7; 163 components after phase 8 |
 
 | Phase | What                          | Components | New form fields | Status         |
 | ----- | ----------------------------- | ---------- | --------------- | -------------- |
@@ -33,7 +33,7 @@ from the libraries' sites; how their components behave was not tested.
 | 5     | Charts (new `/charts` entry)  | 6          | 0               | Done           |
 | 6     | Advanced components           | 9          | 4               | Done           |
 | 7     | Feedback and display          | 10         | 0               | Done           |
-| 8     | Inputs                        | 10         | 6               | Planned        |
+| 8     | Inputs                        | 10         | 6               | Done           |
 | 9     | Layout, navigation and charts | 9          | 0               | Planned        |
 | 10    | Large components (optional)   | 4          | 0               | Only if needed |
 |       | **Total, phases 0 to 9**      | **87**     | **20**          |                |
@@ -241,7 +241,18 @@ were the first gap; the rest are the plain pieces nearly every library has.
 | 7.10 | `LoadingOverlay`            | A veil with a spinner over one region, which keeps the region from being used while it loads                                                                                   | own                         | S    |
 | 7.11 | `NotificationList`          | A list of persistent notifications (an inbox): read and unread, a time, an action, a button that dismisses; `Toast` stays for the passing kind                                 | `List`                      | M    |
 
-## Phase 8: inputs (10 new components, 6 form fields, planned)
+## Phase 8: inputs (10 new components, 6 form fields) (done)
+
+How it was done: all 10 input families (12 main-entry components: `DateInput`, `TimeInput`, `MonthPicker`,
+`YearPicker`, `Chip`, `ChipGroup`, `CheckboxGroupField`, `CardChoice`, `ButtonGroup`, `SplitButton`,
+`MaskedTextField`, `EditableText`) and all 6 `/forms` bindings (`FormDateInputField`, `FormTimeInputField`,
+`FormChipGroupField`, `FormCheckboxGroupField`, `FormCardChoiceField`, `FormMaskedField`) shipped with zero new
+runtime dependencies. Pure, server-safe helper modules (`mask-engine.ts`, `decade.ts`, `date-segments.ts`,
+`time-segments.ts`) carry unit tests. `DateInput` and `TimeInput` keep numeric segments left-to-right inside `<bdi
+dir="ltr">` spinbutton groups with auto-advancing digit entry, paste parsing, and Base UI `Popover` pickers
+(`Calendar` and `TimeSliders`), always storing `"yyyy-MM-dd"` and 24-hour `"HH:mm"` / `"HH:mm:ss"`. `MonthPicker` and
+`YearPicker` use `useSyncExternalStore` for hydration-safe current-date highlighting and RTL-mirrored roving focus.
+Every component and form field carries stories tested in light, dark, RTL (with axe) and SSR/hydration.
 
 | #    | Component              | What it is                                                                                                                             | Built on                                | Size | Form field               |
 | ---- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ---- | ------------------------ |

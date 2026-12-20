@@ -12,8 +12,10 @@ react-hook-form never loads it.
 | `TextAreaField`          | `FormTextAreaField`                 |
 | `SelectField`            | `FormSelectField`                   |
 | `CheckboxField`          | `FormCheckboxField`                 |
+| `CheckboxGroupField`     | `FormCheckboxGroupField`            |
 | `SwitchField`            | `FormSwitchField`                   |
 | `RadioGroupField`        | `FormRadioGroupField`               |
+| `MaskedTextField`        | `FormMaskedField`                   |
 | `PhoneField`             | `FormPhoneField`                    |
 | `DateTimePicker`         | `FormDateTimeField`                 |
 | `TreeSelect`             | `FormTreeSelectField`               |
@@ -32,6 +34,10 @@ hint or message. Each has a bound field in `/forms` that adds them.
 | `Rating`                      | `FormRatingField`                     | a number from 0 (none) to the number of stars           |
 | `ColorPicker`                 | `FormColorField`                      | the colour as `"#rrggbb"`, or `""`                      |
 | `DateRangePicker`             | `FormDateRangeField`                  | `{ start, end }`, `"yyyy-MM-dd"` each                   |
+| `DateInput`                   | `FormDateInputField`                  | `"yyyy-MM-dd"`, or `""`                                 |
+| `TimeInput`                   | `FormTimeInputField`                  | `"HH:mm"` (or `"HH:mm:ss"` with `showSeconds`), or `""` |
+| `ChipGroup`                   | `FormChipGroupField`                  | an array of the selected chips' `value`s                |
+| `CardChoice`                  | `FormCardChoiceField`                 | a chosen `value` string, or `string[]` with `multiple`  |
 | `FileUpload`                  | `FormFileUploadField`                 | an array of `File`s                                     |
 | `TransferList`                | `FormTransferListField`               | an array of the chosen items' `id`s                     |
 | `Cascader`                    | `FormCascaderField`                   | the path: an array of the `value` of each step          |

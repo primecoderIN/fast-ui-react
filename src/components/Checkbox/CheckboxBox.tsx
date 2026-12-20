@@ -10,7 +10,7 @@ import { cva } from "class-variance-authority";
  * mixed, it fills with the deeper teal (`primary-active`) and carries a white
  * 2.5px mark, 3.7:1 against the fill. The border turns teal on hover.
  */
-const checkboxBox = cva(
+export const checkboxBox = cva(
   [
     "box-border inline-flex shrink-0 items-center justify-center rounded-check border border-line-strong bg-surface p-0 text-white outline-none [&_svg]:stroke-[2.5]",
     "transition-colors duration-150 ease-standard",

@@ -24,5 +24,7 @@ export default defineConfig({
   },
   // Packages only some stories import. Declared here so Vite prepares them before the stories load: found
   // mid-run, it re-optimises and reloads the page, which drops a test run's browser connection.
-  optimizeDeps: { include: ["recharts", "uqr", "@tiptap/react", "@tiptap/starter-kit"] },
+  optimizeDeps: {
+    include: ["@base-ui/react/checkbox-group", "recharts", "uqr", "@tiptap/react", "@tiptap/starter-kit"],
+  },
 });

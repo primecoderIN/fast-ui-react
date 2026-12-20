@@ -1,7 +1,7 @@
 {
   "name": "@primecoderin/fast-ui-react",
   "version": "1.0.0",
-  "description": "Accessible React 19 UI component library and design system built on Base UI and Tailwind CSS 4 — 145 components, forms, charts, rich text editor, dark mode, RTL, and runtime theming.",
+  "description": "Accessible React 19 UI component library and design system built on Base UI and Tailwind CSS 4 — 163 components, forms, charts, rich text editor, dark mode, RTL, and runtime theming.",
   "author": {
     "name": "primecoderin",
     "url": "https://github.com/primecoderIN"

@@ -131,7 +131,12 @@ export const COMPONENT_CATEGORIES: readonly ComponentCategory[] = [
     guideId: "guides-forms--docs",
     items: [
       { name: "TextField", docsId: "patterns-form-fields-textfield--docs" },
+      { name: "MaskedTextField", docsId: "patterns-maskedtextfield--docs" },
       { name: "SelectField", docsId: "patterns-form-fields-selectfield--docs" },
+      { name: "CheckboxGroupField", docsId: "patterns-form-fields-checkboxgroupfield--docs" },
+      { name: "CardChoice", docsId: "patterns-cardchoice--docs" },
+      { name: "Chip", docsId: "components-chip--docs" },
+      { name: "EditableText", docsId: "patterns-editabletext--docs" },
       { name: "Combobox", docsId: "patterns-combobox--docs" },
       { name: "MultiSelect", docsId: "patterns-multiselect--docs" },
       { name: "PhoneField", docsId: "patterns-form-fields-phonefield--docs" },
@@ -154,6 +159,10 @@ export const COMPONENT_CATEGORIES: readonly ComponentCategory[] = [
     guideId: "guides-dates-files-data--docs",
     items: [
       { name: "Calendar", docsId: "patterns-calendar--docs" },
+      { name: "DateInput", docsId: "patterns-dateinput--docs" },
+      { name: "TimeInput", docsId: "patterns-timeinput--docs" },
+      { name: "MonthPicker", docsId: "patterns-monthpicker--docs" },
+      { name: "YearPicker", docsId: "patterns-yearpicker--docs" },
       { name: "DateRangePicker", docsId: "patterns-daterangepicker--docs" },
       { name: "DateTimePicker", docsId: "patterns-datetimepicker--docs" },
       { name: "FormDateRangeField", docsId: "patterns-form-fields-formdaterangefield--docs" },
@@ -233,6 +242,7 @@ export const COMPONENT_CATEGORIES: readonly ComponentCategory[] = [
     guideId: "guides-accessibility--docs",
     items: [
       { name: "Button", docsId: "components-button--docs" },
+      { name: "ButtonGroup", docsId: "components-buttongroup--docs" },
       { name: "SegmentedControl", docsId: "components-segmentedcontrol--docs" },
       { name: "Alert", docsId: "patterns-alert--docs" },
       { name: "Toast", docsId: "components-toast--docs" },
@@ -374,7 +384,7 @@ export const COMPARISONS: readonly ComparisonRow[] = [
   {
     library: "shadcn/ui",
     difference:
-      "shadcn/ui copies component source into your repo for you to own and maintain. fast-ui-react is a versioned package you upgrade, with one cohesive token system across all 145 components.",
+      "shadcn/ui copies component source into your repo for you to own and maintain. fast-ui-react is a versioned package you upgrade, with one cohesive token system across all 163 components.",
   },
   {
     library: "MUI & Chakra UI",

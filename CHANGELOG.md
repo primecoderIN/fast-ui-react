@@ -9,6 +9,25 @@ instead.
 
 ### Added
 
+- **Phase 8: inputs (10 component families / 12 main-entry components + 6 `/forms` fields).**
+  - `DateInput` & `FormDateInputField` (`/forms`) — keyboard-editable day/month/year spinbutton segments (`dmy`,
+    `mdy`, `ymd`), paste support, optional clear button, and inline `Calendar` popup storing `"yyyy-MM-dd"`.
+  - `TimeInput` & `FormTimeInputField` (`/forms`) — keyboard-editable 24-hour or 12-hour (AM/PM) time segments with
+    optional seconds and optional `TimeSliders` popover, always storing 24-hour `"HH:mm"` / `"HH:mm:ss"`.
+  - `MonthPicker` — 12-month grid with RTL-aware arrow/PageUp/PageDown navigation and `min`/`max` bounds (`"yyyy-MM"`).
+  - `YearPicker` — decade grid with RTL-aware keyboard stepping, `min`/`max` bounds, and decade navigation.
+  - `Chip`, `ChipGroup` & `FormChipGroupField` (`/forms`) — selectable filter pills built on Base UI `Toggle` and
+    `ToggleGroup`.
+  - `CheckboxGroupField` & `FormCheckboxGroupField` (`/forms`) — labelled checkbox group on Base UI `CheckboxGroup`
+    storing a `string[]` value.
+  - `CardChoice` & `FormCardChoiceField` (`/forms`) — selectable card options (single radio mode on Base UI
+    `RadioGroup`, or `multiple` checkbox mode on Base UI `CheckboxGroup`) with title, description, icon, and badge.
+  - `ButtonGroup` & `SplitButton` — joined horizontal/vertical button strip and split primary action + `Menu` button.
+  - `MaskedTextField` & `FormMaskedField` (`/forms`) — pattern-formatted text field (`9`, `a`, `*`, escaped literals)
+    backed by a pure, unit-tested mask engine (`applyMask`, `maskPlaceholder`), caret preservation, and
+    `valueMode="masked" | "unmasked"`.
+  - `EditableText` — inline click-to-edit text (single-line or `multiline`) confirming on Enter / blur and cancelling
+    on Escape with focus restoration.
 - **Phase 7: feedback and display (10 new components + determinate `ProgressBar`).**
   - `ProgressBar` now supports determinate progress (`value`, `max`, `tone`, `size`, `showLabel`, `displayValue`)
     alongside its existing indeterminate sliding bar.
