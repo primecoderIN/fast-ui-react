@@ -7,6 +7,7 @@ export const GITHUB_URL = "https://github.com/primecoderIN/fast-ui-react";
 export const NPM_URL = `https://www.npmjs.com/package/${PACKAGE_NAME}`;
 export const MCP_NPM_URL = `https://www.npmjs.com/package/${PACKAGE_NAME}-mcp`;
 export const STORYBOOK_URL = "./storybook/";
+export const PLAYGROUND_URL = "./playground/";
 
 export const storyUrl = (docsId: string): string => `${STORYBOOK_URL}?path=/docs/${docsId}`;
 

@@ -22,6 +22,7 @@ const docFiles = readdirSync(path.join(OUT, "docs"))
 
 const sitemapEntries = [
   { loc: BASE_URL, changefreq: "weekly", priority: "1.0" },
+  { loc: `${BASE_URL}playground/`, changefreq: "weekly", priority: "0.95" },
   { loc: `${BASE_URL}storybook/`, changefreq: "weekly", priority: "0.9" },
   { loc: `${BASE_URL}llms.txt`, changefreq: "weekly", priority: "0.8" },
   { loc: `${BASE_URL}llms-full.txt`, changefreq: "weekly", priority: "0.7" },
@@ -50,6 +51,7 @@ writeFileSync(path.join(OUT, "sitemap.xml"), sitemapXml, "utf8");
 
 const required = [
   "index.html",
+  "playground/index.html",
   "robots.txt",
   "sitemap.xml",
   "og-image.png",
@@ -66,10 +68,12 @@ for (const file of required) {
   }
 }
 
-const indexHtml = readFileSync(path.join(OUT, "index.html"), "utf8");
-if (indexHtml.includes('<div id="root"></div>')) {
-  console.error("site-dist/index.html was not pre-rendered (empty #root found).");
-  process.exit(1);
+for (const htmlFile of ["index.html", "playground/index.html"]) {
+  const html = readFileSync(path.join(OUT, htmlFile), "utf8");
+  if (html.includes('<div id="root"></div>')) {
+    console.error(`site-dist/${htmlFile} was not pre-rendered (empty #root found).`);
+    process.exit(1);
+  }
 }
 
 // Verify every relative link inside hosted llms.txt resolves inside site-dist/.

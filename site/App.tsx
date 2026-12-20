@@ -57,6 +57,7 @@ import {
   PACKAGE_ENTRIES,
   PACKAGE_NAME,
   PACKAGE_VERSION,
+  PLAYGROUND_URL,
   STORYBOOK_URL,
   storyUrl,
   type BrandPreset,
@@ -239,10 +240,10 @@ export function App() {
 
             <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
               <a
-                href="#playground"
+                href={PLAYGROUND_URL}
                 className="rounded-sm px-2.5 py-1.5 text-body-sm font-medium text-fg-secondary no-underline transition-colors hover:bg-subtle hover:text-fg focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
               >
-                Playground
+                Full Playground
               </a>
               <a
                 href="#features"
@@ -349,13 +350,13 @@ export function App() {
               </p>
 
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                <a href={STORYBOOK_URL} className={PRIMARY_LINK_CLS}>
-                  Explore Live Storybook
+                <a href={PLAYGROUND_URL} className={PRIMARY_LINK_CLS}>
+                  Open 163-Component Playground
                   <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
                 </a>
-                <a href={storyUrl("guides-getting-started--docs")} className={SECONDARY_LINK_CLS}>
+                <a href={STORYBOOK_URL} className={SECONDARY_LINK_CLS}>
                   <BookOpen aria-hidden="true" className="size-4" />
-                  Getting Started
+                  Live Storybook
                 </a>
                 <a href={NPM_URL} target="_blank" rel="noopener noreferrer" className={SECONDARY_LINK_CLS}>
                   <Package aria-hidden="true" className="size-4" />
@@ -405,12 +406,24 @@ export function App() {
             className="site-section-tint scroll-mt-16 py-16 sm:py-20"
           >
             <Container size="default">
-              <SectionHeading
-                id="playground-heading"
-                eyebrow="Interactive Preview"
-                title="Built with itself — try theming, Dark mode & RTL live"
-                description="Every control below is rendered directly from @primecoderin/fast-ui-react. Pick a tenant brand colour, switch themes, or mirror to RTL to see CSS tokens update instantaneously."
-              />
+              <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div className="flex max-w-2xl flex-col gap-2">
+                  <span className="text-caption font-semibold tracking-[0.08em] text-primary-text uppercase">
+                    Interactive Preview
+                  </span>
+                  <h2 id="playground-heading" className="text-h2 text-fg">
+                    Built with itself — try theming, Dark mode &amp; RTL live
+                  </h2>
+                  <p className="text-body-lg text-fg-secondary">
+                    Every control below is rendered directly from @primecoderin/fast-ui-react. Pick a tenant brand
+                    colour, switch themes, or open the dedicated playground covering all 163 components.
+                  </p>
+                </div>
+                <a href={PLAYGROUND_URL} className={PRIMARY_LINK_CLS}>
+                  All 163 Components Playground
+                  <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
+                </a>
+              </div>
               <Playground
                 themeMode={themeMode}
                 onThemeModeChange={handleThemeChange}

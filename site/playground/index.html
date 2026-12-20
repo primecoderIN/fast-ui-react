@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Interactive Component Playground — @primecoderin/fast-ui-react</title>
+    <meta
+      name="description"
+      content="Live interactive playground covering all 163 components in @primecoderin/fast-ui-react across all 5 entries (main, /forms, /charts, /editor, /editor-forms) with instant Light/Dark, LTR/RTL, and runtime tenant branding."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://primecoderin.github.io/fast-ui-react/playground/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="@primecoderin/fast-ui-react" />
+    <meta property="og:title" content="Interactive Component Playground — @primecoderin/fast-ui-react" />
+    <meta
+      property="og:description"
+      content="Try all 163 accessible React 19 components live with runtime tenant branding, Light/Dark mode, and LTR/RTL direction."
+    />
+    <meta property="og:url" content="https://primecoderin.github.io/fast-ui-react/playground/" />
+    <meta property="og:image" content="https://primecoderin.github.io/fast-ui-react/og-image.png" />
+
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101d27'/%3E%3Cpath d='M9 9h14v4.5H13.5v3.5h8v4.5h-8V25H9V9z' fill='%2300c5c1'/%3E%3Ccircle cx='22.5' cy='22.5' r='2.5' fill='%23ffd400'/%3E%3C/svg%3E"
+    />
+
+    <script>
+      (function () {
+        try {
+          var saved = window.localStorage.getItem("fast-ui-site-theme");
+          var prefersDark =
+            saved === "dark" ||
+            (saved !== "light" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          if (prefersDark) document.documentElement.setAttribute("data-theme", "dark");
+        } catch (e) {
+          // Ignore storage restrictions.
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

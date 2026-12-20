@@ -24,5 +24,11 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "site-dist"),
     emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        main: path.resolve(import.meta.dirname, "site/index.html"),
+        playground: path.resolve(import.meta.dirname, "site/playground/index.html"),
+      },
+    },
   },
 });
