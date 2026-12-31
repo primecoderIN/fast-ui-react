@@ -338,7 +338,7 @@ export function EnterpriseAiSection() {
           <Trace title="Reasoning & tool calls" steps={TRACE_STEPS} />
 
           <MessageScroller scrollerRef={scrollerRef} height={220} aria-label="Demo assistant conversation">
-            <MessageBubble sender="system">Connected · Fast UI React v1.2</MessageBubble>
+            <MessageBubble sender="system">Connected · Fast UI React v2.0</MessageBubble>
             {messages.map((message) => (
               <MessageBubble
                 key={message.id}

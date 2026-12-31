@@ -7,6 +7,12 @@ instead.
 
 ## Unreleased
 
+## 2.0.0 - 2026-12-31
+
+Feature release aligning `@primecoderin/fast-ui-react` with `@primecoderin/fast-ui-angular` 2.0.0: adds the new
+`@primecoderin/fast-ui-react/hooks` entry (29 React 19 & SSR-safe hooks) and 19 enterprise, auth, finance, utility,
+and AI chat components (growing the catalog from 163 to 182 components with zero new runtime dependencies).
+
 ### Added
 
 - **19 new enterprise, auth, finance, utility, and AI chat components (growing `@primecoderin/fast-ui-react` from 163 to 182 components for full parity with `@primecoderin/fast-ui-angular` v2.0).**

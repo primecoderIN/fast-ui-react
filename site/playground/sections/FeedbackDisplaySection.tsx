@@ -47,7 +47,7 @@ const INITIAL_TAGS: readonly TagGroupItem[] = [
 const INITIAL_NOTIFICATIONS: readonly NotificationItem[] = [
   {
     id: "n1",
-    title: "Release 1.1.0 published",
+    title: "Release 2.0.0 published",
     description: "All 182 components and MCP catalog passed verification.",
     timestamp: "2m ago",
     unread: true,

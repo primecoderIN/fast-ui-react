@@ -319,7 +319,7 @@ export function DataTablesListsSection() {
             layout="horizontal"
             items={[
               { term: "Package", description: "@primecoderin/fast-ui-react" },
-              { term: "Version", description: "1.1.0 (ESM + React 19)" },
+              { term: "Version", description: "2.0.0 (ESM + React 19)" },
               { term: "Accessibility", description: "WCAG AA tokens + Light/Dark/RTL axe" },
             ]}
           />

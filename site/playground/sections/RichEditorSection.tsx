@@ -18,7 +18,7 @@ export function RichEditorSection() {
 
   const { control, handleSubmit } = useForm<EditorFormValues>({
     defaultValues: {
-      releaseNotes: "<p>Phase 7 &amp; Phase 8 shipped in <strong>v1.1.0</strong>.</p>",
+      releaseNotes: "<p>182 components &amp; 29 hooks shipped in <strong>v2.0.0</strong>.</p>",
     },
   });
   const formHtml = useWatch({ control, name: "releaseNotes" });
