@@ -48,3 +48,5 @@ export {
   type CardChoiceOption,
 } from "./patterns/CardChoice/FormCardChoiceField";
 export { FormMaskedField, type FormMaskedFieldProps } from "./patterns/MaskedTextField/FormMaskedField";
+export { FormPasswordField, type FormPasswordFieldProps } from "./patterns/PasswordField/FormPasswordField";
+export { FormCurrencyField, type FormCurrencyFieldProps } from "./patterns/CurrencyField/FormCurrencyField";
