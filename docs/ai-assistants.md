@@ -4,18 +4,22 @@ Two things help an assistant (Claude Code, Cursor, Copilot, Windsurf and others)
 `llms.txt` files, which need no setup, and an MCP server, which answers questions on demand. Both are generated from
 the source, so they match the version installed.
 
-## llms.txt and llms-full.txt
+## llms.txt, llms-full.txt, and SKILL.md
 
-The package ships two plain Markdown files, following the [llms.txt](https://llmstxt.org) convention:
+The package ships three plain Markdown files for AI coding assistants:
 
-- **`llms.txt`** is a short index: the rules to know before writing code (what to import, no built-in text, tokens
-  instead of colour values) and a link with one line to each guide.
+- **`SKILL.md`** is a compact agent skill guide (with YAML frontmatter) covering setup, all six entries, prop
+  conventions, theming, and MCP tool usage.
+- **`llms.txt`** is a short index following the [llms.txt](https://llmstxt.org) convention: the rules to know before
+  writing code (what to import, no built-in text, tokens instead of colour values) and a link with one line to each
+  guide.
 - **`llms-full.txt`** is the guides, the design tokens and the reference of every component with its props, in one
   file, for loading whole into a context window.
 
 They are in the installed package, so a project can point its assistant at them without a network:
 
 ```
+node_modules/@primecoderin/fast-ui-react/SKILL.md
 node_modules/@primecoderin/fast-ui-react/llms.txt
 node_modules/@primecoderin/fast-ui-react/llms-full.txt
 ```

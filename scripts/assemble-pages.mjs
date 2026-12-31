@@ -9,13 +9,14 @@ const OUT = path.join(ROOT, "site-dist");
 const PKG = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8"));
 const BASE_URL = PKG.homepage.endsWith("/") ? PKG.homepage : `${PKG.homepage}/`;
 
-for (const file of ["llms.txt", "llms-full.txt", "CHANGELOG.md", "LICENSE"]) {
+for (const file of ["llms.txt", "llms-full.txt", "SKILL.md", "CHANGELOG.md", "LICENSE"]) {
   copyFileSync(path.join(ROOT, file), path.join(OUT, file));
 }
 
 cpSync(path.join(ROOT, "docs"), path.join(OUT, "docs"), { recursive: true });
 
 // Generate sitemap.xml from the actual deployed pages and Markdown docs so it never drifts.
+const lastmod = new Date().toISOString().slice(0, 10);
 const docFiles = readdirSync(path.join(OUT, "docs"))
   .filter((name) => name.endsWith(".md"))
   .toSorted((a, b) => a.localeCompare(b));
@@ -24,6 +25,7 @@ const sitemapEntries = [
   { loc: BASE_URL, changefreq: "weekly", priority: "1.0" },
   { loc: `${BASE_URL}playground/`, changefreq: "weekly", priority: "0.95" },
   { loc: `${BASE_URL}storybook/`, changefreq: "weekly", priority: "0.9" },
+  { loc: `${BASE_URL}SKILL.md`, changefreq: "weekly", priority: "0.85" },
   { loc: `${BASE_URL}llms.txt`, changefreq: "weekly", priority: "0.8" },
   { loc: `${BASE_URL}llms-full.txt`, changefreq: "weekly", priority: "0.7" },
   { loc: `${BASE_URL}docs/components.md`, changefreq: "weekly", priority: "0.8" },
@@ -39,6 +41,7 @@ const sitemapXml = [
   ...sitemapEntries.flatMap(({ loc, changefreq, priority }) => [
     "  <url>",
     `    <loc>${loc}</loc>`,
+    `    <lastmod>${lastmod}</lastmod>`,
     `    <changefreq>${changefreq}</changefreq>`,
     `    <priority>${priority}</priority>`,
     "  </url>",
@@ -55,6 +58,7 @@ const required = [
   "robots.txt",
   "sitemap.xml",
   "og-image.png",
+  "SKILL.md",
   "llms.txt",
   "llms-full.txt",
   "CHANGELOG.md",

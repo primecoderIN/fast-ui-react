@@ -91,12 +91,14 @@
     },
     "./styles.css": "./dist/styles.css",
     "./foundation.css": "./dist/foundation.css",
+    "./SKILL.md": "./SKILL.md",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "docs",
     "CHANGELOG.md",
+    "SKILL.md",
     "llms.txt",
     "llms-full.txt"
   ],

@@ -26,6 +26,12 @@
       href="https://primecoderin.github.io/fast-ui-react/llms-full.txt"
       title="Complete Documentation (Markdown)"
     />
+    <link
+      rel="alternate"
+      type="text/markdown"
+      href="https://primecoderin.github.io/fast-ui-react/SKILL.md"
+      title="AI Agent Skill Guide"
+    />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="@primecoderin/fast-ui-react" />
@@ -96,18 +102,60 @@
         "codeRepository": "https://github.com/primecoderIN/fast-ui-react",
         "sameAs": [
           "https://www.npmjs.com/package/@primecoderin/fast-ui-react",
-          "https://github.com/primecoderIN/fast-ui-react"
+          "https://www.npmjs.com/package/@primecoderin/fast-ui-react-mcp",
+          "https://github.com/primecoderIN/fast-ui-react",
+          "https://primecoderin.github.io/fast-ui-angular/"
         ],
         "license": "https://github.com/primecoderIN/fast-ui-react/blob/master/LICENSE",
         "isAccessibleForFree": true,
         "programmingLanguage": ["TypeScript", "React", "CSS"],
         "runtimePlatform": "Web",
-        "keywords": "React 19, Base UI, Tailwind CSS 4, design system, UI component library, accessible, WCAG, RTL, dark mode, runtime theming, multi-tenant, react-hook-form, Recharts, TipTap, MCP server, llms.txt",
+        "keywords": "React 19, Base UI, Tailwind CSS 4, design system, UI component library, accessible, WCAG AA, RTL, dark mode, runtime theming, multi-tenant, white-label, AI chat components, TreeTable, VirtualList, react-hook-form, Recharts, TipTap, React hooks, MCP server, llms.txt, SKILL.md",
         "author": {
           "@type": "Organization",
           "name": "primecoderin",
           "url": "https://github.com/primecoderIN"
         }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is @primecoderin/fast-ui-react?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "@primecoderin/fast-ui-react is an accessible React 19 UI component library and design system built on Base UI and Tailwind CSS 4 with 182 components, 30 react-hook-form fields, 29 SSR-safe hooks, Recharts charts, TipTap rich text editing, AI chat primitives, dark mode, RTL support, and runtime multi-tenant theming."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does @primecoderin/fast-ui-react require Tailwind CSS or CSS-in-JS?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No CSS-in-JS runtime is used. Apps without Tailwind import the ready-made @primecoderin/fast-ui-react/styles.css stylesheet; apps using Tailwind CSS 4 import @primecoderin/fast-ui-react/foundation.css."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it work with Next.js App Router, SSR, dark mode, and RTL?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Every component is tested for Node SSR and Chromium hydration, and every Storybook story is axe-tested across light mode, dark mode, and right-to-left (RTL) layouts. Pure helpers are Server-Component safe."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can AI coding assistants like Claude Code, Cursor, and Copilot use fast-ui-react accurately?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Connect the official offline MCP server via npx -y @primecoderin/fast-ui-react-mcp, or load the bundled llms.txt, llms-full.txt, and SKILL.md files shipped directly in node_modules/@primecoderin/fast-ui-react/."
+            }
+          }
+        ]
       }
     </script>
   </head>
