@@ -340,5 +340,81 @@ export { MaskedTextField, type MaskedTextFieldProps } from "./patterns/MaskedTex
 export { applyMask, maskPlaceholder, type MaskedResult } from "./patterns/MaskedTextField/mask-engine";
 export { EditableText, type EditableTextProps } from "./patterns/EditableText/EditableText";
 
+// Auth, finance, utility, enterprise data and AI components.
+export { Affix, type AffixProps } from "./components/Affix/Affix";
+export { BackToTop, type BackToTopProps } from "./components/BackToTop/BackToTop";
+export { Watermark, type WatermarkProps } from "./components/Watermark/Watermark";
+export { Highlight, type HighlightProps } from "./components/Highlight/Highlight";
+export { Sensitive, type SensitiveProps } from "./components/Sensitive/Sensitive";
+export {
+  PasswordField,
+  ENGLISH_PASSWORD_LABELS,
+  type PasswordFieldLabels,
+  type PasswordFieldProps,
+} from "./patterns/PasswordField/PasswordField";
+export {
+  DEFAULT_PASSWORD_RULES,
+  evaluatePasswordStrength,
+  type PasswordRule,
+  type PasswordRuleResult,
+  type PasswordStrengthLevel,
+  type PasswordStrengthResult,
+} from "./patterns/PasswordField/password-strength";
+export { CurrencyField, type CurrencyFieldProps } from "./patterns/CurrencyField/CurrencyField";
+export { formatEditableNumber, parseLocaleNumber } from "./patterns/CurrencyField/locale-number";
+export {
+  TreeTable,
+  ENGLISH_TREE_TABLE_LABELS,
+  type TreeTableLabels,
+  type TreeTableNode,
+  type TreeTableProps,
+} from "./patterns/TreeTable/TreeTable";
+export { VirtualList, type VirtualListHandle, type VirtualListProps } from "./patterns/VirtualList/VirtualList";
+export {
+  ReorderList,
+  ENGLISH_REORDER_LABELS,
+  type ReorderItem,
+  type ReorderListLabels,
+  type ReorderListProps,
+} from "./patterns/ReorderList/ReorderList";
+export {
+  ImageLightbox,
+  ENGLISH_LIGHTBOX_LABELS,
+  type ImageLightboxLabels,
+  type ImageLightboxProps,
+  type LightboxImage,
+} from "./patterns/ImageLightbox/ImageLightbox";
+export {
+  CodeBlock,
+  ENGLISH_CODE_BLOCK_LABELS,
+  type CodeBlockLabels,
+  type CodeBlockProps,
+} from "./patterns/CodeBlock/CodeBlock";
+export { MessageBubble, type MessageBubbleProps, type MessageRole } from "./patterns/MessageBubble/MessageBubble";
+export {
+  MessageScroller,
+  type MessageScrollerHandle,
+  type MessageScrollerProps,
+} from "./patterns/MessageScroller/MessageScroller";
+export {
+  PromptInput,
+  ENGLISH_PROMPT_INPUT_LABELS,
+  type PromptInputLabels,
+  type PromptInputProps,
+} from "./patterns/PromptInput/PromptInput";
+export {
+  PromptSuggestions,
+  type PromptSuggestion,
+  type PromptSuggestionsProps,
+} from "./patterns/PromptSuggestions/PromptSuggestions";
+export {
+  Trace,
+  ENGLISH_TRACE_STATUS_LABELS,
+  type TraceProps,
+  type TraceStatusLabels,
+  type TraceStep,
+  type TraceStepStatus,
+} from "./patterns/Trace/Trace";
+
 // ---- Hooks ----
 export { useAppToast } from "./hooks/useAppToast";
