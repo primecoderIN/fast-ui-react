@@ -217,7 +217,7 @@ export function App() {
       <div className="min-h-screen bg-page text-fg">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-200 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-body-sm focus:font-semibold focus:text-on-primary focus:shadow-md"
+          className="sr-only focus:not-sr-only focus:fixed focus:inset-s-4 focus:top-4 focus:z-200 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-body-sm focus:font-semibold focus:text-on-primary focus:shadow-md"
         >
           Skip to main content
         </a>
@@ -344,14 +344,15 @@ export function App() {
                 <code className="rounded-sm bg-subtle px-1.5 py-0.5 font-mono text-body-sm text-fg">
                   {PACKAGE_NAME}
                 </code>{" "}
-                pairs <strong>Base UI</strong> accessibility with <strong>Tailwind CSS 4</strong> static tokens — 163
-                components and patterns, forms, charts, rich text editing, Light/Dark/RTL testing, runtime multi-tenant
-                branding, and built-in MCP + <code className="font-mono text-body-sm text-fg">llms.txt</code> docs.
+                pairs <strong>Base UI</strong> accessibility with <strong>Tailwind CSS 4</strong> static tokens — 182
+                components and patterns, forms, charts, rich text editing, AI chat primitives, Light/Dark/RTL testing,
+                runtime multi-tenant branding, and built-in MCP +{" "}
+                <code className="font-mono text-body-sm text-fg">llms.txt</code> docs.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                 <a href={PLAYGROUND_URL} className={PRIMARY_LINK_CLS}>
-                  Open 163-Component Playground
+                  Open 182-Component Playground
                   <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
                 </a>
                 <a href={STORYBOOK_URL} className={SECONDARY_LINK_CLS}>
@@ -383,11 +384,11 @@ export function App() {
               <div className="mt-12 w-full text-start">
                 <StatGroup aria-label="Package highlights" variant="strip" className="shadow-card">
                   <Stat
-                    value="163"
+                    value="182"
                     label="Components & patterns"
-                    description="Forms, tables, overlays, charts & editor"
+                    description="Forms, tables, overlays, AI, charts & editor"
                   />
-                  <Stat value="5" label="Modular entries" description="Optional peers only when imported" />
+                  <Stat value="6" label="Modular entries" description="Optional peers only when imported" />
                   <Stat
                     value={<span className="whitespace-nowrap">0 B</span>}
                     label="CSS-in-JS runtime"
@@ -416,11 +417,11 @@ export function App() {
                   </h2>
                   <p className="text-body-lg text-fg-secondary">
                     Every control below is rendered directly from @primecoderin/fast-ui-react. Pick a tenant brand
-                    colour, switch themes, or open the dedicated playground covering all 163 components.
+                    colour, switch themes, or open the dedicated playground covering all 182 components.
                   </p>
                 </div>
                 <a href={PLAYGROUND_URL} className={PRIMARY_LINK_CLS}>
-                  All 163 Components Playground
+                  All 182 Components Playground
                   <ArrowRight aria-hidden="true" className="size-4 rtl:rotate-180" />
                 </a>
               </div>
@@ -565,7 +566,7 @@ export function App() {
             </Container>
           </section>
 
-          {/* 163 Components Catalogue */}
+          {/* 182 Components Catalogue */}
           <section
             id="components"
             aria-labelledby="components-heading"
@@ -578,7 +579,7 @@ export function App() {
                     Complete Component Library
                   </span>
                   <h2 id="components-heading" className="text-h2 text-fg">
-                    163 components, patterns &amp; guides
+                    182 components, patterns &amp; guides
                   </h2>
                   <p className="text-body-lg text-fg-secondary">
                     Jump straight to any component&apos;s interactive Storybook page with live props controls, keyboard
@@ -862,7 +863,7 @@ export function App() {
                     </div>
                     <h2 className="text-h2 text-white">Ready to explore every component in action?</h2>
                     <p className="mt-2 text-body-lg text-white/85">
-                      Inspect all 163 components and 21 guides in Storybook — toggle light, dark, and RTL right in the
+                      Inspect all 182 components and 22 guides in Storybook — toggle light, dark, and RTL right in the
                       toolbar.
                     </p>
                   </div>

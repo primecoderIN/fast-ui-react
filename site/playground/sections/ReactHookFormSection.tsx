@@ -9,6 +9,7 @@ import {
   FormChipGroupField,
   FormColorField,
   FormComboboxField,
+  FormCurrencyField,
   FormDateInputField,
   FormDateRangeField,
   FormDateTimeField,
@@ -17,6 +18,7 @@ import {
   FormMentionsField,
   FormMultiSelectField,
   FormNumberField,
+  FormPasswordField,
   FormPhoneField,
   FormRadioGroupField,
   FormRatingField,
@@ -57,6 +59,8 @@ import {
 
 interface AllFormsValues {
   name: string;
+  password: string;
+  budget: number | null;
   bio: string;
   postalCode: string;
   role: string;
@@ -88,6 +92,8 @@ interface AllFormsValues {
 
 const DEFAULT_VALUES: AllFormsValues = {
   name: "Northwind Platform",
+  password: "FastUI#2026",
+  budget: 1450.5,
   bio: "Unified multi-tenant workspace.",
   postalCode: "94107-1234",
   role: "design",
@@ -134,13 +140,13 @@ export function ReactHookFormSection() {
       className="flex flex-col gap-5"
       onSubmit={(event) => {
         void handleSubmit(() => {
-          toast.success("All 28 react-hook-form fields validated!", { tone: "brand" });
+          toast.success("All 30 react-hook-form fields validated!", { tone: "brand" });
         })(event);
       }}
     >
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface px-4 py-3 shadow-card">
         <div className="text-body-sm text-fg-secondary">
-          All <strong className="text-fg">28</strong> <code className="font-mono text-fg">/forms</code> fields below
+          All <strong className="text-fg">30</strong> <code className="font-mono text-fg">/forms</code> fields below
           share one live <code className="font-mono text-fg">react-hook-form</code> instance.
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -148,20 +154,29 @@ export function ReactHookFormSection() {
             Reset form
           </Button>
           <Button type="submit" variant="primary" size="small">
-            Validate &amp; Submit all 28 fields
+            Validate &amp; Submit all 30 fields
           </Button>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <DemoCard
-          title="Text, TextArea, Masked & Select"
-          components={["FormTextField", "FormTextAreaField", "FormMaskedField", "FormSelectField"]}
+          title="Text, Password, Currency, Masked & Select"
+          components={[
+            "FormTextField",
+            "FormPasswordField",
+            "FormCurrencyField",
+            "FormTextAreaField",
+            "FormMaskedField",
+            "FormSelectField",
+          ]}
           entry="/forms"
           docsId="guides-forms--docs"
         >
           <div className="flex flex-col gap-3.5">
             <FormTextField control={control} name="name" label="Project name" rules={{ required: "Required" }} />
+            <FormPasswordField control={control} name="password" label="Account password" />
+            <FormCurrencyField control={control} name="budget" label="Monthly budget" currency="USD" locale="en-US" />
             <FormMaskedField control={control} name="postalCode" label="Postal code" mask="99999-9999" />
             <FormSelectField control={control} name="role" label="Owner role" options={ROLE_OPTIONS} />
             <FormTextAreaField control={control} name="bio" label="Summary" rows={2} />

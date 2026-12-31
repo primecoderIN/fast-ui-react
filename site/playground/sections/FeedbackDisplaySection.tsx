@@ -48,7 +48,7 @@ const INITIAL_NOTIFICATIONS: readonly NotificationItem[] = [
   {
     id: "n1",
     title: "Release 1.1.0 published",
-    description: "All 163 components and MCP catalog passed verification.",
+    description: "All 182 components and MCP catalog passed verification.",
     timestamp: "2m ago",
     unread: true,
     tone: "success",

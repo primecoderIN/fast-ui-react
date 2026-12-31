@@ -138,6 +138,8 @@ export const COMPONENT_CATEGORIES: readonly ComponentCategory[] = [
     guideId: "guides-forms--docs",
     items: [
       { name: "TextField", docsId: "patterns-form-fields-textfield--docs" },
+      { name: "PasswordField", docsId: "patterns-passwordfield--docs" },
+      { name: "CurrencyField", docsId: "patterns-currencyfield--docs" },
       { name: "MaskedTextField", docsId: "patterns-maskedtextfield--docs" },
       { name: "SelectField", docsId: "patterns-form-fields-selectfield--docs" },
       { name: "CheckboxGroupField", docsId: "patterns-form-fields-checkboxgroupfield--docs" },
@@ -202,6 +204,10 @@ export const COMPONENT_CATEGORIES: readonly ComponentCategory[] = [
     guideId: "guides-dates-files-data--docs",
     items: [
       { name: "DataTable", docsId: "patterns-datatable--docs" },
+      { name: "TreeTable", docsId: "patterns-treetable--docs" },
+      { name: "VirtualList", docsId: "patterns-virtuallist--docs" },
+      { name: "ReorderList", docsId: "patterns-reorderlist--docs" },
+      { name: "ImageLightbox", docsId: "patterns-imagelightbox--docs" },
       { name: "Table", docsId: "components-table--docs" },
       { name: "Card", docsId: "patterns-card-card--docs" },
       { name: "Stat", docsId: "patterns-stat--docs" },
@@ -288,9 +294,31 @@ export const COMPONENT_CATEGORIES: readonly ComponentCategory[] = [
       { name: "RichTextEditor", docsId: "patterns-richtexteditor--docs" },
       { name: "FormRichTextField", docsId: "patterns-form-fields-formrichtextfield--docs" },
       { name: "CodeSnippet", docsId: "components-codesnippet--docs" },
+      { name: "CodeBlock", docsId: "patterns-codeblock--docs" },
       { name: "Kbd", docsId: "components-kbd--docs" },
+      { name: "Watermark", docsId: "components-watermark--docs" },
+      { name: "Highlight", docsId: "components-highlight--docs" },
+      { name: "Sensitive", docsId: "components-sensitive--docs" },
+      { name: "Affix", docsId: "components-affix--docs" },
+      { name: "BackToTop", docsId: "components-backtotop--docs" },
       { name: "TransferList", docsId: "patterns-transferlist--docs" },
       { name: "Cascader", docsId: "patterns-cascader--docs" },
+    ],
+  },
+  {
+    id: "ai",
+    title: "AI & Chat Interfaces",
+    countLabel: "Streaming & traces",
+    summary:
+      "Role-aware chat bubbles, scrollable log viewports, auto-growing prompt composers, suggestions, and reasoning traces.",
+    guideId: "guides-advanced-components--docs",
+    items: [
+      { name: "MessageBubble", docsId: "patterns-messagebubble--docs" },
+      { name: "MessageScroller", docsId: "patterns-messagescroller--docs" },
+      { name: "PromptInput", docsId: "patterns-promptinput--docs" },
+      { name: "PromptSuggestions", docsId: "patterns-promptsuggestions--docs" },
+      { name: "Trace", docsId: "patterns-trace--docs" },
+      { name: "CodeBlock", docsId: "patterns-codeblock--docs" },
     ],
   },
   {
@@ -412,7 +440,7 @@ export const COMPARISONS: readonly ComparisonRow[] = [
   {
     library: "shadcn/ui",
     difference:
-      "shadcn/ui copies component source into your repo for you to own and maintain. fast-ui-react is a versioned package you upgrade, with one cohesive token system across all 163 components.",
+      "shadcn/ui copies component source into your repo for you to own and maintain. fast-ui-react is a versioned package you upgrade, with one cohesive token system across all 182 components.",
   },
   {
     library: "MUI & Chakra UI",

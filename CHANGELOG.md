@@ -9,6 +9,26 @@ instead.
 
 ### Added
 
+- **19 new enterprise, auth, finance, utility, and AI chat components (growing `@primecoderin/fast-ui-react` from 163 to 182 components for full parity with `@primecoderin/fast-ui-angular` v2.0).**
+  - **Auth & finance inputs (`main` + `/forms`):** `PasswordField` & `FormPasswordField` (visibility reveal toggle,
+    4-segment strength meter, customizable policy checklist, pure `evaluatePasswordStrength` helper), and
+    `CurrencyField` & `FormCurrencyField` (`Intl.NumberFormat` currency formatting on blur, locale-aware numeric
+    editing on focus via pure `parseLocaleNumber` / `formatEditableNumber` helpers, min/max clamping).
+  - **Enterprise data & media (`main`):** `TreeTable` (`role="treegrid"`, RTL-aware indentation and keyboard
+    navigation, selection, skeleton loading), `VirtualList` (SSR-safe windowed virtual scrolling with imperative
+    `scrollToIndex`), `ReorderList` (drag-and-drop plus `Alt+ArrowUp`/`Alt+ArrowDown`, move buttons, and polite
+    live-region announcements), and `ImageLightbox` (Base UI `Dialog` full-screen modal gallery with zoom, 90°
+    rotation, thumbnails, and RTL keyboard shortcuts).
+  - **Admin & page utilities (`main`):** `Affix` (`IntersectionObserver` sticky container with `data-affixed`),
+    `BackToTop` (reduced-motion-aware scroll-to-top button), `Watermark` (CSP-friendly tiled diagonal SVG overlay),
+    `Highlight` (XSS-safe `<mark>` query highlighter), and `Sensitive` (blur-masked PII/balance wrapper with optional
+    click/keyboard reveal toggle).
+  - **AI & chat interfaces (`main`):** `CodeBlock` (multi-line LTR code viewer with filename/language header, line
+    numbers, highlighted lines, word-wrap toggle, and copy confirmation), `MessageBubble` (role-aware `user` /
+    `assistant` / `system` chat bubbles with Base UI avatar image fallback, streaming cursor, and footer actions),
+    `MessageScroller` (`role="log"` conversation viewport with floating jump-to-latest control), `PromptInput`
+    (auto-growing IME-safe composer with `streaming` Stop state and header/footer/actions slots), `PromptSuggestions`
+    (clickable starter prompt pills and cards), and `Trace` (collapsible AI reasoning and tool-execution step viewer).
 - **New `@primecoderin/fast-ui-react/hooks` entry (29 zero-dependency, React 19 & SSR-safe hooks).**
   - **Design system context & feedback:** `useTheme` (reads live `themeMode`, `resolvedTheme`, `direction`, `branding`,
     and `insideProvider` from `DesignSystemProvider`) and `useAppToast` (also kept in the main entry for backward

@@ -7,10 +7,15 @@
 | Choosing files, by button or by drop                       | `FileUpload` (`accept`, `maxSize`, `maxFiles`, progress and errors by file) |
 | Rows of text with an avatar and actions, optionally chosen | `List`                                                                      |
 | A hierarchy that opens and closes, with the full keyboard  | `TreeView`                                                                  |
+| A hierarchical data table (`role="treegrid"`)              | `TreeTable`                                                                 |
+| Thousands of fixed-height rows without DOM bloat           | `VirtualList`                                                               |
+| Drag-and-drop and keyboard-reorderable items               | `ReorderList`                                                               |
 | One record's details as term and value pairs               | `DescriptionList`                                                           |
 | Events in order, joined by a line                          | `Timeline`                                                                  |
 | Slides that scroll and snap                                | `Carousel`                                                                  |
-| A keyboard key, code or a command                          | `Kbd`, `CodeSnippet` (a copy button)                                        |
+| Tiled SVG watermark, query highlight, or blurred PII       | `Watermark`, `Highlight`, `Sensitive`                                       |
+| Sticky observer bar or scroll-to-top button                | `Affix`, `BackToTop`                                                        |
+| A keyboard key, code or a command                          | `Kbd`, `CodeSnippet`, `CodeBlock`                                           |
 
 `Calendar` and `DateRangePicker` hold days as text, `"2026-10-24"`, like `DateTimePicker`, with no time zone. A day's
 button is named with its weekday and its number, "Saturday 24 October 2026", so the name contains what the button

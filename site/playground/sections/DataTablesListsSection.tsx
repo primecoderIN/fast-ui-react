@@ -224,7 +224,7 @@ export function DataTablesListsSection() {
               icon={<TrendingUp />}
             />
             <Stat label="Active tenants" value="1,284" description="Across 4 regions" icon={<Users />} tone="sky" />
-            <Stat label="Components" value="163" description="All 5 entries" icon={<Layers />} tone="brand" />
+            <Stat label="Components" value="182" description="All 6 entries" icon={<Layers />} tone="brand" />
           </StatGroup>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             <Card variant="standard" padding="medium">

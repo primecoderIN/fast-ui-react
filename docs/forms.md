@@ -9,6 +9,8 @@ react-hook-form never loads it.
 | Plain field (main entry) | Bound to react-hook-form (`/forms`) |
 | ------------------------ | ----------------------------------- |
 | `TextField`              | `FormTextField`                     |
+| `PasswordField`          | `FormPasswordField`                 |
+| `CurrencyField`          | `FormCurrencyField`                 |
 | `TextAreaField`          | `FormTextAreaField`                 |
 | `SelectField`            | `FormSelectField`                   |
 | `CheckboxField`          | `FormCheckboxField`                 |

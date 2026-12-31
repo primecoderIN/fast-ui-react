@@ -17,6 +17,7 @@ import { ButtonsActionsSection } from "./sections/ButtonsActionsSection";
 import { ChartsSection } from "./sections/ChartsSection";
 import { DataTablesListsSection } from "./sections/DataTablesListsSection";
 import { DatesTimeSection } from "./sections/DatesTimeSection";
+import { EnterpriseAiSection } from "./sections/EnterpriseAiSection";
 import { FeedbackDisplaySection } from "./sections/FeedbackDisplaySection";
 import { FormsPlainSection } from "./sections/FormsPlainSection";
 import { HooksSection } from "./sections/HooksSection";
@@ -50,6 +51,7 @@ const SECTION_RENDERERS: Record<string, () => ReactNode> = {
   "data-tables": () => <DataTablesListsSection />,
   "overlays-menus": () => <OverlaysMenusSection />,
   "layout-navigation": () => <LayoutNavigationSection />,
+  "enterprise-ai": () => <EnterpriseAiSection />,
   charts: () => <ChartsSection />,
   editor: () => <RichEditorSection />,
   "react-hook-form": () => <ReactHookFormSection />,
@@ -103,7 +105,7 @@ export function PlaygroundPage() {
       <div className="min-h-screen bg-page text-fg">
         <a
           href="#playground-main"
-          className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-200 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-body-sm focus:font-semibold focus:text-on-primary focus:shadow-md"
+          className="sr-only focus:not-sr-only focus:fixed focus:inset-s-4 focus:top-4 focus:z-200 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-body-sm focus:font-semibold focus:text-on-primary focus:shadow-md"
         >
           Skip to playground
         </a>
@@ -209,7 +211,7 @@ export function PlaygroundPage() {
                 <SearchInput
                   aria-label="Filter components and hooks by name"
                   clearLabel="Clear filter"
-                  placeholder="Filter 163 components & 29 hooks (e.g. DateInput, useHotkeys)..."
+                  placeholder="Filter 182 components & 29 hooks (e.g. PromptInput, TreeTable, useHotkeys)..."
                   size="small"
                   value={query}
                   onValueChange={setQuery}
@@ -265,7 +267,7 @@ export function PlaygroundPage() {
             <main id="playground-main" className="min-w-0">
               <div className="mb-6 flex flex-col gap-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h1 className="m-0 text-h2 text-fg">All 163 Components &amp; 29 Hooks — Interactive Playground</h1>
+                  <h1 className="m-0 text-h2 text-fg">All 182 Components &amp; 29 Hooks — Interactive Playground</h1>
                   <Tag tone="brand" size="small">
                     Showing {matchedComponentCount} item{matchedComponentCount === 1 ? "" : "s"}
                   </Tag>

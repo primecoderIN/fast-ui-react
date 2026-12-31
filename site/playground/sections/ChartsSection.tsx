@@ -100,7 +100,7 @@ export function ChartsSection() {
           valueLabel="Components"
           centerLabel={
             <div className="text-center">
-              <div className="text-h3 font-bold text-fg tabular-nums">163</div>
+              <div className="text-h3 font-bold text-fg tabular-nums">182</div>
               <div className="text-micro text-fg-secondary">Total</div>
             </div>
           }

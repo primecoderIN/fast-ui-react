@@ -9,6 +9,7 @@ import {
   CheckboxGroupField,
   ColorPicker,
   Combobox,
+  CurrencyField,
   EditableText,
   FieldFrame,
   FileUpload,
@@ -18,6 +19,7 @@ import {
   MultiSelect,
   NumberField,
   OtpInput,
+  PasswordField,
   PhoneField,
   RadioGroupField,
   Rating,
@@ -59,7 +61,8 @@ export function FormsPlainSection() {
   const bareCheckboxLabelId = useId();
 
   const [text, setText] = useState("Acme Operations");
-  const [password, setPassword] = useState("hunter2-secret");
+  const [password, setPassword] = useState("FastUI#2026");
+  const [amount, setAmount] = useState<number | null>(2450.75);
   const [notes, setNotes] = useState("Multi-tenant dashboard with instant light/dark and RTL support.");
   const [cardMask, setCardMask] = useState("4111 2222 3333 4444");
   const [role, setRole] = useState("design");
@@ -91,10 +94,10 @@ export function FormsPlainSection() {
   return (
     <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
       <DemoCard
-        title="TextField, TextAreaField & MaskedTextField"
-        description="Text, password reveal toggle, multiline area, and pattern-masked formatting."
-        components={["TextField", "TextAreaField", "MaskedTextField"]}
-        docsId="patterns-form-fields-textfield--docs"
+        title="TextField, PasswordField, CurrencyField, TextAreaField & MaskedTextField"
+        description="Text, password policy meter, Intl currency formatting, multiline area, and pattern masks."
+        components={["TextField", "PasswordField", "CurrencyField", "TextAreaField", "MaskedTextField"]}
+        docsId="patterns-passwordfield--docs"
       >
         <div className="flex flex-col gap-3.5">
           <TextField
@@ -104,12 +107,13 @@ export function FormsPlainSection() {
             successMessage={text.trim().length >= 3 ? "Looks good" : undefined}
             errorMessage={text.trim().length < 3 ? "Enter at least 3 characters" : undefined}
           />
-          <TextField
-            label="API secret"
-            type="password"
-            value={password}
-            onValueChange={setPassword}
-            passwordToggleLabels={{ show: "Show secret", hide: "Hide secret" }}
+          <PasswordField label="Account password" value={password} onValueChange={setPassword} />
+          <CurrencyField
+            label="Monthly budget"
+            value={amount}
+            onValueChange={setAmount}
+            currency="USD"
+            locale="en-US"
           />
           <MaskedTextField
             label="Card number"

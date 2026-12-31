@@ -227,7 +227,7 @@ export function LayoutNavigationSection() {
                   { label: "Main entry", description: "127 core components", href: "../storybook/" },
                   {
                     label: "Forms (/forms)",
-                    description: "28 react-hook-form fields",
+                    description: "30 react-hook-form fields",
                     href: "../storybook/?path=/docs/guides-forms--docs",
                   },
                 ],
